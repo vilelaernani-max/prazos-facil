@@ -945,6 +945,48 @@ M=[
  ('PZ14 Sexta-feira Santa um dia depois','src/paises/BR.js','p.dia - 2)','p.dia - 1)',"prazos"),
  ('PZ15 n fracionário aceito','src/prazos.js','return typeof n === "number" && isFinite(n) && Math.floor(n) === n;','return typeof n === "number" && isFinite(n);',"prazos"),
  ('PZ16 diasUteisA sem teto de dias','src/prazos.js','n > MAX_UTEIS) return null;','false) return null;',"prazos"),
+ ('T3-1 limite: o 6º passa (> no lugar de >=)','src/armazenamento.js','if (n >= opcoes.limite) throw semLimite(opcoes.limite); gravar();','if (n > opcoes.limite) throw semLimite(opcoes.limite); gravar();','t3'),
+ ('T3-2 limite ignorado na transação','src/armazenamento.js','if (!atual && opcoes && opcoes.limite !== undefined','if (false && opcoes && opcoes.limite !== undefined','t3'),
+ ('T3-3 plano grátis guarda 6','src/dados.js','var LIMITE_GRATIS = 5,','var LIMITE_GRATIS = 6,','t3'),
+ ('T3-4 podeCadastrarItem aceita o 6º','src/dados.js','return p === "pago" || quantidade < LIMITE_GRATIS;','return p === "pago" || quantidade <= LIMITE_GRATIS;','t3'),
+ ('T3-5 data aceita ano 0000','src/armazenamento.js','MIN_DATA = "1990-01-01"','MIN_DATA = "0000-01-01"','t3'),
+ ('T3-6 data aceita 30 de fevereiro','src/armazenamento.js','&& new Date(v + "T00:00:00Z").getUTCDate() === +v.slice(8); }','; }','t3'),
+ ('T3-7 comprovante de 3 MiB cabe','src/armazenamento.js','MAX_COMPROVANTE_BYTES = 2 * 1024 * 1024','MAX_COMPROVANTE_BYTES = 3 * 1024 * 1024','t3'),
+ ('T3-8 JPEG de 2 bytes passa','src/armazenamento.js','b.charCodeAt(2) === 0xFF) return','true) return','t3'),
+ ('T3-9 tipo declarado não confere com o conteúdo','src/armazenamento.js','if (assinaturaDoArquivo(c.dados) !== c.tipo) throw','if (false) throw','t3'),
+ ('T3-10 SVG aceito (tipo na lista e sem conferir o conteúdo)','src/armazenamento.js',['var TIPOS_ARQUIVO = ["image/jpeg", "image/png", "application/pdf"];','if (assinaturaDoArquivo(c.dados) !== c.tipo) throw'],['var TIPOS_ARQUIVO = ["image/jpeg", "image/png", "application/pdf", "image/svg+xml"];','if (false) throw'],'t3'),
+ ('T3-11 garantia com fim e meses juntos','src/armazenamento.js','if ((g.fim === undefined) === (g.meses === undefined)) throw','if (false) throw','t3'),
+ ('T3-12 garantia com fim antes do início','src/armazenamento.js','return dataOk(v) && v >= g.inicio; }','return dataOk(v); }','t3'),
+ ('T3-13 protocolo de 61 cabe','src/armazenamento.js','protocolo: 60,','protocolo: 61,','t3'),
+ ('T3-14 apagar item deixa as garantias','src/armazenamento.js','gs.forEach(function (g) { L("garantias").delete(g.id); });','','t3'),
+ ('T3-15 apagar item deixa o chamado ligado a um item que não existe','src/armazenamento.js','var o = Object.assign({}, c); delete o.itemId;','var o = Object.assign({}, c);','t3'),
+ ('T3-16 desfazer não religa os chamados','src/armazenamento.js','if (c && c.itemId === undefined && loja === "itens")','if (false)','t3'),
+ ('T3-17 desfazer esquece que tinha mais itens (veio do pago)','src/armazenamento.js','copia.itensAntes || 0','0','t3'),
+ ('T3-18 desfazer por cima de registro existente','src/armazenamento.js','if (r[0]) throw erro(t("armazenamento.erro.desfazer-existe"));','','t3'),
+ ('T3-19 apagar tudo só apaga os itens','src/armazenamento.js','LOJAS.forEach(function (n) { L(n).clear(); });','L("itens").clear();','t3'),
+ ('T3-20 assinatura de tudo só olha os itens','src/armazenamento.js','["garantias", "chamados", "comprovantes"].map(function (k) { return l[k]','[].map(function (k) { return l[k]','t3'),
+ ('T3-21 backup com garantia de item que não está','src/armazenamento.js','aponta("garantias", "itemId", "itens");','','t3'),
+ ('T3-22 gravar registro sem conferir o pai','src/armazenamento.js','if (!pais.length) return contar();','return contar();','t3'),
+ ('T3-23 restaurar só devolve os itens','src/armazenamento.js','LOJAS.forEach(function (l) { (pacote[l] || []).forEach(function (it) { L(l).put(','["itens"].forEach(function (l) { (pacote[l] || []).forEach(function (it) { L(l).put(','t3'),
+ ('T3-24 restaurar com a mesma rev em todos','src/armazenamento.js','{ rev: ++rev }','{ rev: rev }','t3'),
+ ('T3-25 selo da conferência volta à constante do molde','src/backup-conferir.js','selo: "0.1.0",','selo: "0.12.0",','t3'),
+ ('T3-26 Exportar só leva os itens','src/app.js','try { dados = Armazenamento.prepararImportacao(dados); }','try { dados = Armazenamento.prepararImportacao({ itens: dados.itens }); }','t3e2e'),
+ ('T3-27 recebimento antes da compra aceito','src/armazenamento.js','it.dataRecebimento < it.dataCompra)','false)','t3'),
+ ('T3-28 texto sem normalizar aceito','src/armazenamento.js','&& v === LimparTexto.limparTexto(v, { umaLinha: umaLinha })','','t3'),
+ ('T3-29 Dados não limpa o texto','src/dados.js','o[c] = LimparTexto.limparTexto(o[c], { umaLinha: k[c] });','','t3'),
+ ('T3-30 instante com Date.now()|0','src/dados.js','agora === undefined ? Date.now() : agora','agora === undefined ? Date.now() | 0 : agora','t3'),
+ ('T3-31 meses até 601','src/armazenamento.js','MAX_MESES = 600','MAX_MESES = 601','t3'),
+ ('T3-32 gravar registro sem conferir a rev','src/armazenamento.js','st.get(id), falhar, function (atual) {\n        if (!conferirEsperado(atual, esperado))','st.get(id), falhar, function (atual) {\n        if (false)','t3'),
+ ('T3-33 apagar registro sem conferir a rev','src/armazenamento.js','if (!conferirEsperado(atual, esperado)) throw mudou(MSG_APAGAR_MUDOU);\n        function fim','if (false) throw mudou(MSG_APAGAR_MUDOU);\n        function fim','t3'),
+ ('T3-34 comprovantes sem teto de quantidade','src/armazenamento.js','comprovantes: 200 }','comprovantes: 200000 }','t3'),
+ ('T3-35 campo em branco não apaga','src/dados.js','if (o[c] === "" && c !== "texto" && c !== "disse") o[c] = null;','','t3'),
+ ('T3-36 desligar chamado não desliga','src/dados.js','{ id: id, itemId: null }','{ id: id }','t3'),
+ ('T3-37 linha do tempo do mais velho para o mais novo','src/dados.js','return b.instante - a.instante ||','return a.instante - b.instante ||','t3'),
+ ('T3-38 compra sem durável aceita','src/dados.js','if (c.tipo === "compra" && typeof c.duravel !== "boolean") return','if (false) return','t3'),
+ ('T3-39 base64 sem conferir','src/armazenamento.js','|| !BASE64.test(c.dados)) throw','|| false) throw','t3'),
+ ('T3-40 o banco volta à versão 1 (lojas novas não são criadas)','src/armazenamento.js','open(NOME_BANCO, 2)','open(NOME_BANCO, 1)','t3e2e'),
+ ('T3-41 limite não vale no desfazer','src/armazenamento.js','if (r[1] >= teto) throw semLimite(opcoes.limite);','','t3'),
+ ('T3-42 apagar chamado deixa os comprovantes','src/armazenamento.js','fim(todos.filter(function (c) { return c.chamadoId === id; }))','fim([])','t3'),
 ]
 res=[]
 only=sys.argv[1:] 
@@ -960,6 +1002,13 @@ for nome,arq,a,b,suites in M:
     for x,y in zip(A,B): s=s.replace(x,y,1)
     open(d+'/'+arq,'w',encoding='utf8').write(s)
     out=[]
+    if suites in ("t3","t3e2e"):   # T-3: só os testes de dados (rápido); o que mexe na tela roda também o e2e de dados
+        r=subprocess.run("node --import ./tests/apoio/preparo.mjs --test tests/dados.test.mjs tests/aba-velha.test.mjs tests/armazenamento.test.mjs tests/limite-dinheiro.test.mjs tests/conferir2.test.mjs 2>&1 | grep -E '^not ok' ",shell=True,cwd=d,capture_output=True,text=True)
+        out.append("unit: "+(r.stdout.strip().replace("\n"," | ")[:150] or "PASSOU (não pegou)"))
+        if suites=="t3e2e":
+            r=subprocess.run("node --test --test-concurrency=1 tests/e2e/dados.e2e.mjs 2>&1 | grep -E '^not ok' ",shell=True,cwd=d,capture_output=True,text=True)
+            nots=r.stdout.strip().split("\n") if r.stdout.strip() else []
+            out.append("e2e: "+(str(len(nots))+" falhas, ex.: "+nots[0][:110] if nots else "PASSOU (não pegou)"))
     if suites in ("at100","tp100"):
         arqs="tests/termos.test.mjs" if suites=="tp100" else "tests/atualizacao-padrao.test.mjs tests/sw.test.mjs tests/atualizacao.test.mjs tests/seguranca.test.mjs"
         r=subprocess.run("node --import ./tests/apoio/preparo.mjs --test %s 2>&1 | grep -E '^not ok' "%arqs,shell=True,cwd=d,capture_output=True,text=True)

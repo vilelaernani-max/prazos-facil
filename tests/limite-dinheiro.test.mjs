@@ -60,7 +60,7 @@ test("CA-20 (propriedade): exportar nunca gera arquivo que o restaurar recusa; n
   // O que o banco guarda de uma versão antiga pode passar do teto de hoje: exportar recusa (a guarda de src/app.js) e Backup.exportar também.
   assert.throws(() => Armazenamento.prepararImportacao({ itens: [item("z", MAX + 1)] }));
   const guarda = readFileSync(new URL("../src/app.js", import.meta.url), "utf8");
-  assert.match(guarda, /itens = Armazenamento\.prepararImportacao\(\{ itens: itens \}\)\.itens/, "src/app.js: o Exportar passa pela mesma validação do Restaurar");
+  assert.match(guarda, /dados = Armazenamento\.prepararImportacao\(dados\)/, "src/app.js: o Exportar passa pela mesma validação do Restaurar");
 });
 
 test("CA-21: o campo da demonstração lê '1.250,50' como 125050 e o teto exato, e o que passa do teto volta maior que ele", () => {

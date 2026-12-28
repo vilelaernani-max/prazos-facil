@@ -65,10 +65,10 @@
     if (cifrar && !erro && senha !== senha2.value) { erro = t("senha.erro.diferente"); campo = senha2; }
     if (erro) { erroNoCampo(campo, erro); return Promise.resolve(); }
     if (cifrar) { btnExportar.disabled = true; progresso("exportar", t("backup.protegendo")); if (document.activeElement === btnExportar) senha1.focus({ preventScroll: true }); }
-    return Armazenamento.listarItens().then(function (itens) {
-      try { itens = Armazenamento.prepararImportacao({ itens: itens }).itens; } catch (e) { throw new Error(t("backup.recusado", { erro: e.detalhe || e.message })); }   // nunca sai arquivo que o Restaurar recusaria
+    return Armazenamento.listarTudo().then(function (dados) {
+      try { dados = Armazenamento.prepararImportacao(dados); } catch (e) { throw new Error(t("backup.recusado", { erro: e.detalhe || e.message })); }   // nunca sai arquivo que o Restaurar recusaria (itens, garantias, chamados e comprovantes)
       var opcoes = { app: APP, versaoApp: VERSAO, criadoEm: Datas.agoraLocalISO() };
-      return cifrar ? Backup.exportarCifrado({ itens: itens }, opcoes, senha) : Backup.exportar({ itens: itens }, opcoes);
+      return cifrar ? Backup.exportarCifrado(dados, opcoes, senha) : Backup.exportar(dados, opcoes);
     }).then(function (texto) {
       var url = URL.createObjectURL(new Blob([texto], { type: "application/json" }));
       var a = document.createElement("a");
@@ -97,8 +97,8 @@
     id: "backup",
     marcarVisto: function () { guardarAgora(LB); },
     ler: function () {   // "tem dados": troque pelo que o app novo conta
-      return Armazenamento.contarTudo().then(function (c) {
-        var s = Backup.situacao(lido(UB), lido(LB), Date.now(), c.itens > 0);
+      return Armazenamento.contar().then(function (c) {
+        var s = Backup.situacao(lido(UB), lido(LB), Date.now(), c.total > 0);
         return s.lembrar ? [{ id: "backup", nome: t("backup.lembrete"), texto: ultimo(s.dias), aoLer: irParaBackup, rotuloVisto: t("backup.dispensar"), rotuloLer: t("backup.agora") }] : [];
       });
     }
@@ -160,8 +160,8 @@
     Armazenamento.contarTudo().then(function (atual) {
       Restauro.pedir({
         onde: $("acoes-backup"),
-        arquivo: pacote.itens.length,
-        atual: atual.itens,
+        arquivo: pacote.itens.length + pacote.garantias.length + pacote.chamados.length + pacote.comprovantes.length,   // o texto da confirmação conta tudo como "itens" até a T-4/T-5 refazerem a tela de Backup
+        atual: atual.total,
         criadoEm: r.criadoEm,
         aoCancelar: function () { mostrar(t("backup.cancelado")); $("btn-restaurar").focus(); },
         aoConfirmar: function () {

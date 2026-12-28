@@ -197,6 +197,55 @@ test("CA-12: backup antigo, sem rev, restaura (rev passa a existir); e o arquivo
 });
 
 
+// ---------- T-3: salvarRegistro (E9), apagarRegistro (E10) e desfazerApagar (E7) ----------
+async function comItem(API) { return API.salvarItem({ texto: "dono" }, { esperado: null }); }
+test("E9a: salvarRegistro em aba única, sem falso alarme: gravar várias vezes com a rev que a própria gravação devolveu, em garantia, chamado e comprovante", async () => {
+  const { API } = carregarComBanco();
+  const it = await comItem(API);
+  let g = await API.salvarRegistro("garantias", { itemId: it.id, tipo: "legal", inicio: "2027-03-10", meses: 3 }, { esperado: null });
+  let c = await API.salvarRegistro("chamados", { disse: "a", instante: 1700000000000 }, { esperado: null });
+  for (let i = 0; i < 15; i++) { g = await API.salvarRegistro("garantias", { id: g.id, quem: "q" + i }, { esperado: g }); c = await API.salvarRegistro("chamados", { id: c.id, disse: "d" + i }, { esperado: c }); }
+  assert.deepEqual([g.rev, c.rev], [16, 16]);
+});
+test("E9b: salvarRegistro em duas abas: a gravação com a rev velha é recusada, a que leu o registro novo passa, e item novo com id que já existe é recusado", async () => {
+  const { API, loja } = carregarComBanco();
+  const c = await API.salvarRegistro("chamados", { disse: "original", instante: 1700000000000 }, { esperado: null });
+  await API.salvarRegistro("chamados", { id: c.id, disse: "da aba B" }, { esperado: c });
+  await assert.rejects(API.salvarRegistro("chamados", { id: c.id, disse: "da aba A" }, { esperado: c }), (e) => e.mudouEmOutraAba === true && MSG.test(e.message));
+  assert.equal(loja("chamados").get(c.id).disse, "da aba B");
+  await assert.rejects(API.salvarRegistro("chamados", { id: c.id, disse: "x", instante: 1700000000000 }, { esperado: null }), (e) => e.mudouEmOutraAba === true);
+  await assert.rejects(API.salvarRegistro("chamados", { disse: "sem esperado", instante: 1700000000000 }), (e) => e.regra === true, "sem `esperado` é erro de quem chama");
+  await assert.rejects(API.salvarRegistro("itens", { texto: "x" }, { esperado: null }), (e) => e.regra === true, "item não passa por aqui");
+});
+test("E10a: apagarRegistro em aba única apaga e devolve true; o que já não existe devolve false; o chamado leva os comprovantes dele", async () => {
+  const { API, loja } = carregarComBanco();
+  const c = await API.salvarRegistro("chamados", { disse: "a", instante: 1700000000000 }, { esperado: null });
+  assert.equal(await API.apagarRegistro("chamados", c.id, { esperado: c }), true);
+  assert.equal(await API.apagarRegistro("chamados", c.id, { esperado: c }), false);
+  assert.equal(loja("chamados").size, 0);
+  assert.equal(await API.apagarRegistro("garantias", "x", { esperado: 1 }), false);
+});
+test("E10b: apagarRegistro em duas abas: a rev velha é recusada e o registro fica; sem `esperado` também", async () => {
+  const { API, loja } = carregarComBanco();
+  const c = await API.salvarRegistro("chamados", { disse: "a", instante: 1700000000000 }, { esperado: null });
+  const novo = await API.salvarRegistro("chamados", { id: c.id, disse: "b" }, { esperado: c });
+  await assert.rejects(API.apagarRegistro("chamados", c.id, { esperado: c }), (e) => e.mudouEmOutraAba === true);
+  await assert.rejects(API.apagarRegistro("chamados", c.id), (e) => e.regra === true);
+  assert.equal(loja("chamados").size, 1);
+  assert.equal(await API.apagarRegistro("chamados", c.id, { esperado: novo }), true);
+});
+test("E7a: Desfazer em aba única devolve o item apagado com rev acima da que a tela leu; E7b: em duas abas, a tela que leu antes de apagar é recusada ao gravar e ao apagar", async () => {
+  const { API, dados } = carregarComBanco();
+  const it = await comItem(API);
+  const copia = await API.apagarItem(it.id, { esperado: it, copia: true });
+  const volta = await API.desfazerApagar(copia, {});
+  assert.ok(volta.rev > it.rev && dados.has(it.id));
+  await assert.rejects(API.salvarItem({ id: it.id, texto: "da aba velha" }, { esperado: it }), (e) => e.mudouEmOutraAba === true);
+  await assert.rejects(API.apagarItem(it.id, { esperado: it }), (e) => e.mudouEmOutraAba === true);
+  assert.equal(dados.get(it.id).texto, "dono");
+  await assert.rejects(API.desfazerApagar(copia, {}), (e) => e.regra === true, "o que já voltou não volta de novo por cima");
+});
+
 // Escritores: cada `api.<nome> = ` de src/armazenamento.js (função ou seta) cujo corpo abre transação de escrita ou chama put/add/delete/clear.
 function escritoresDoArmazenamento(codigo) {
   const { codigo: c } = lerCodigo(codigo);
@@ -222,7 +271,7 @@ test("CA-14: o inventário de escritores (docs/INVENTARIO-DE-ESCRITORES.md) list
   for (const l of linhas) assert.ok(l.length === 7 && l.every(Boolean), "linha incompleta: " + l.join(" | "));
   // todo `api.<nome> = ...` do armazenamento (função comum ou de seta) que escreve, e nenhum outro arquivo de src/ mexe no IndexedDB
   const escritores = escritoresDoArmazenamento(ler("src/armazenamento.js"));
-  assert.deepEqual(escritores.sort(), ["apagarItem", "apagarTudo", "salvarItem", "substituirTudo"], "escritores achados no código");
+  assert.deepEqual(escritores.sort(), ["apagarItem", "apagarRegistro", "apagarTudo", "desfazerApagar", "salvarItem", "salvarRegistro", "substituirTudo"], "escritores achados no código");
   for (const nome of escritores) assert.ok(linhas.some((l) => l[1].includes("Armazenamento." + nome)), "escritor fora do inventário: " + nome);
   for (const f of arquivosDeSrc().filter((x) => x !== "src/armazenamento.js")) assert.deepEqual(escritaFora(ler(f)), [], f + ": escreve no banco fora do escritor listado (Armazenamento)");
   // quem escreve em localStorage além do rascunho é só preferência do aparelho (docs/guardado-no-aparelho.json): o rascunho é o único que guarda texto da pessoa

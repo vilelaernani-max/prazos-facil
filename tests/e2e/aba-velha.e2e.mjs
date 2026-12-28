@@ -37,7 +37,7 @@ async function semear(pagina, lista) {
 // Item de um banco antigo: sem `rev`. (semear passa pelo restaurar, que dá rev a todos: para o item sem rev, grava direto no banco.)
 async function semearAntigos(pagina, lista) {
   await pagina.evaluate(async (l) => {
-    const db = await new Promise((ok, nok) => { const r = indexedDB.open(Armazenamento.NOME_BANCO, 1); r.onsuccess = () => ok(r.result); r.onerror = () => nok(r.error); });
+    const db = await new Promise((ok, nok) => { const r = indexedDB.open(Armazenamento.NOME_BANCO); r.onsuccess = () => ok(r.result); r.onerror = () => nok(r.error); });
     await new Promise((ok, nok) => { const t = db.transaction("itens", "readwrite"); t.objectStore("itens").clear(); l.forEach((i) => t.objectStore("itens").put(i)); t.oncomplete = ok; t.onerror = () => nok(t.error); });
     db.close();
     document.dispatchEvent(new CustomEvent("dados-mudaram"));
@@ -277,7 +277,7 @@ test("E6b: migração, duas abas: a aba velha de um item antigo (sem rev) é rec
 // A aba ainda na 0.12.0 grava sem `rev` (e muda o `atualizadoEm`): direto no banco, como ela faria.
 async function gravarComoAbaVelha(pagina, item) {
   await pagina.evaluate(async (i) => {
-    const db = await new Promise((ok, nok) => { const r = indexedDB.open(Armazenamento.NOME_BANCO, 1); r.onsuccess = () => ok(r.result); r.onerror = () => nok(r.error); });
+    const db = await new Promise((ok, nok) => { const r = indexedDB.open(Armazenamento.NOME_BANCO); r.onsuccess = () => ok(r.result); r.onerror = () => nok(r.error); });
     await new Promise((ok, nok) => { const t = db.transaction("itens", "readwrite"); t.objectStore("itens").put(i); t.oncomplete = ok; t.onerror = () => nok(t.error); });
     db.close();
   }, item);

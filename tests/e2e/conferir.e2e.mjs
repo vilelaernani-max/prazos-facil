@@ -71,7 +71,7 @@ const SENHA = "frase longa de teste";
 // 3 itens, com selo. A cópia é da 0.12.0 do molde; aqui ela leva a versão deste app (0.1.0) e o selo refeito, senão a conferência a trataria como "backup de versão mais nova".
 const VERSAO_DO_APP = /VERSAO = "([^"]+)"/.exec(readFileSync(path.resolve(AQUI, "../../src/versao.js"), "utf8"))[1];
 const VALIDO = (() => { const Backup = createRequire(import.meta.url)("../../src/backup.js"); const o = JSON.parse(fixture("copia-0.12.0.json")); o.versaoApp = VERSAO_DO_APP; o.selo = Backup.selo(o); return JSON.stringify(o); })();
-const ANTIGO = fixture("copia-0.6.1.json");    // 2 itens, sem selo
+const ANTIGO = (() => { const o = JSON.parse(fixture("copia-0.6.1.json")); o.versaoApp = "0.0.6"; return JSON.stringify(o); })();    // 2 itens, sem selo; a cópia do molde (0.6.1) vale como "de antes do selo": o Prazos Fácil grava selo desde a 0.1.0
 const mexer = (texto, f) => { const o = JSON.parse(texto); f(o); return JSON.stringify(o); };
 
 // ---------- último backup ----------
@@ -227,7 +227,7 @@ test("CA-6, CA-7, CA-8 e CA-9: arquivo válido mostra data, versão, contagem e 
     await escolher(pagina, "valido.json", VALIDO); r = await resultado(pagina);
     assert.match(r.texto, /Neste aparelho agora há 3 itens: a mesma quantidade\./);
     // antigo, sem selo: conferido, e diz que não dá para saber
-    await escolher(pagina, "antigo.json", ANTIGO); await pagina.waitForFunction(() => /0\.6\.1/.test(document.getElementById("resultado-conferir")?.innerText || ""));
+    await escolher(pagina, "antigo.json", ANTIGO); await pagina.waitForFunction(() => /0\.0\.6/.test(document.getElementById("resultado-conferir")?.innerText || ""));
     r = await resultado(pagina);
     assert.match(r.classe, /\bwarn\b/);
     assert.match(r.texto, /não tem selo de integridade[\s\S]*Não dá para saber se foi alterado depois/);
@@ -593,7 +593,7 @@ test("Z1 e Z2: 'Último backup' só é gravado depois que os dados foram lidos e
   try {
     await pagina.evaluate((k) => {
       window.__ev = [];
-      const l = Armazenamento.listarItens; Armazenamento.listarItens = function () { window.__ev.push(["ler", localStorage.getItem(k)]); return l.apply(this, arguments); };
+      const l = Armazenamento.listarTudo; Armazenamento.listarTudo = function () { window.__ev.push(["ler", localStorage.getItem(k)]); return l.apply(this, arguments); };
       const c = HTMLAnchorElement.prototype.click; HTMLAnchorElement.prototype.click = function () { window.__ev.push(["clicar", localStorage.getItem(k)]); return c.apply(this, arguments); };
     }, UB);
     await Promise.all([pagina.waitForEvent("download"), pagina.click("#btn-exportar")]);
@@ -602,12 +602,12 @@ test("Z1 e Z2: 'Último backup' só é gravado depois que os dados foram lidos e
     assert.deepEqual(ev.map((x) => x[0]), ["ler", "clicar"]);
     assert.deepEqual(ev.map((x) => x[1]), [null, null], "ainda sem gravar quando lê os dados e quando dispara o download");
     // leitura que falha: não grava, avisa
-    await pagina.evaluate((k) => { localStorage.removeItem(k); Armazenamento.listarItens = function () { return Promise.reject(new Error("banco indisponível")); }; }, UB);
+    await pagina.evaluate((k) => { localStorage.removeItem(k); Armazenamento.listarTudo = function () { return Promise.reject(new Error("banco indisponível")); }; }, UB);
     await pagina.click("#btn-exportar");
     await esperarStatus(pagina, /banco indisponível/);
     assert.equal(await pagina.evaluate((k) => localStorage.getItem(k), UB), null, "leitura falhou: nada gravado");
     // o disparo do download falha: não grava
-    await pagina.evaluate(() => { Armazenamento.listarItens = () => Promise.resolve([]); HTMLAnchorElement.prototype.click = function () { throw new Error("download recusado"); }; });
+    await pagina.evaluate(() => { Armazenamento.listarTudo = () => Promise.resolve({ itens: [], garantias: [], chamados: [], comprovantes: [] }); HTMLAnchorElement.prototype.click = function () { throw new Error("download recusado"); }; });
     await pagina.click("#btn-exportar");
     await esperarStatus(pagina, /download recusado/);
     assert.equal(await pagina.evaluate((k) => localStorage.getItem(k), UB), null, "clique falhou: nada gravado");
@@ -633,7 +633,7 @@ test("Z15 e B2: Restaurar não recusa por selo ruim nem por selo ausente; o Conf
   try {
     const selo_ruim = mexer(VALIDO, (o) => { o.selo = "00000000"; });
     const sem_selo_novo = mexer(VALIDO, (o) => { delete o.selo; o.versaoApp = "0.12.0"; });
-    const sem_selo_velho = mexer(VALIDO, (o) => { delete o.selo; o.versaoApp = "0.11.0"; });
+    const sem_selo_velho = mexer(VALIDO, (o) => { delete o.selo; o.versaoApp = "0.0.9"; });
     for (const [nome, arq] of [["selo ruim", selo_ruim], ["sem selo, versão nova", sem_selo_novo], ["sem selo, versão antiga", sem_selo_velho]]) {
       await restaurarArquivo(pagina, "r.json", arq);
       await pagina.waitForSelector("#confirmar-restauro");   // o Restaurar continua deixando a pessoa decidir

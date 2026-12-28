@@ -1016,3 +1016,52 @@ Os mutantes `M23`, `CH4`, `CJ9`, `CJ10`, `CJ11`, `CJ12` e `CJ26` tiveram o trech
 | PZ14 | Sexta-feira Santa um dia depois |
 | PZ15 | número fracionário de dias aceito |
 | PZ16 | `diasUteisA` sem teto de dias |
+
+## T-3 (dados e backup, `python3 tools/mutar.py T3-1 ...`; escopo `t3`: testes de dados; `t3e2e`: também `tests/e2e/dados.e2e.mjs`)
+
+Todas pegas na rodada de 28/12/2026 (T3-39 só passou na 1ª rodada: o teste trocava o 1º caractere do base64 e o tipo já barrava; o teste passou a trocar um caractere do meio). T3-40 e T3-26 são pegas pelo e2e (banco real e botão Exportar).
+
+| # | Defeito plantado |
+|---|---|
+| T3-1 | limite: o 6º passa (> no lugar de >=) |
+| T3-2 | limite ignorado na transação |
+| T3-3 | plano grátis guarda 6 |
+| T3-4 | podeCadastrarItem aceita o 6º |
+| T3-5 | data aceita ano 0000 |
+| T3-6 | data aceita 30 de fevereiro |
+| T3-7 | comprovante de 3 MiB cabe |
+| T3-8 | JPEG de 2 bytes passa |
+| T3-9 | tipo declarado não confere com o conteúdo |
+| T3-10 | SVG aceito (tipo na lista e sem conferir o conteúdo) |
+| T3-11 | garantia com fim e meses juntos |
+| T3-12 | garantia com fim antes do início |
+| T3-13 | protocolo de 61 cabe |
+| T3-14 | apagar item deixa as garantias |
+| T3-15 | apagar item deixa o chamado ligado a um item que não existe |
+| T3-16 | desfazer não religa os chamados |
+| T3-17 | desfazer esquece que tinha mais itens (veio do pago) |
+| T3-18 | desfazer por cima de registro existente |
+| T3-19 | apagar tudo só apaga os itens |
+| T3-20 | assinatura de tudo só olha os itens |
+| T3-21 | backup com garantia de item que não está |
+| T3-22 | gravar registro sem conferir o pai |
+| T3-23 | restaurar só devolve os itens |
+| T3-24 | restaurar com a mesma rev em todos |
+| T3-25 | selo da conferência volta à constante do molde |
+| T3-26 | Exportar só leva os itens |
+| T3-27 | recebimento antes da compra aceito |
+| T3-28 | texto sem normalizar aceito |
+| T3-29 | Dados não limpa o texto |
+| T3-30 | instante com Date.now()|0 |
+| T3-31 | meses até 601 |
+| T3-32 | gravar registro sem conferir a rev |
+| T3-33 | apagar registro sem conferir a rev |
+| T3-34 | comprovantes sem teto de quantidade |
+| T3-35 | campo em branco não apaga |
+| T3-36 | desligar chamado não desliga |
+| T3-37 | linha do tempo do mais velho para o mais novo |
+| T3-38 | compra sem durável aceita |
+| T3-39 | base64 sem conferir |
+| T3-40 | o banco volta à versão 1 (lojas novas não são criadas) |
+| T3-41 | limite não vale no desfazer |
+| T3-42 | apagar chamado deixa os comprovantes |

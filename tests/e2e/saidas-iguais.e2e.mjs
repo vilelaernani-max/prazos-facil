@@ -266,7 +266,7 @@ test("B2: o Exportar (sem e com senha) recusa de verdade, rodando, o banco com v
   try {
     await p.goto(site.url); await p.waitForSelector('html[data-pronto="1"]');
     await p.evaluate(async (item) => {   // um item como o de uma versão antiga: direto no banco, sem passar pela validação de hoje
-      const db = await new Promise((ok, nok) => { const r = indexedDB.open(Armazenamento.NOME_BANCO, 1); r.onsuccess = () => ok(r.result); r.onerror = () => nok(r.error); });
+      const db = await new Promise((ok, nok) => { const r = indexedDB.open(Armazenamento.NOME_BANCO); r.onsuccess = () => ok(r.result); r.onerror = () => nok(r.error); });
       await new Promise((ok, nok) => { const t = db.transaction("itens", "readwrite"); t.objectStore("itens").put(item); t.oncomplete = ok; t.onerror = () => nok(t.error); });
       db.close();
     }, { id: "velho", texto: "valor de uma versão antiga", valor: 100000000, criadoEm: 1700000000000, atualizadoEm: 1700000000000 });
@@ -293,7 +293,7 @@ test("B3: perto do limite de itens a tela avisa e diz o que fazer; passando dele
   try {
     await p.goto(site.url); await p.waitForSelector('html[data-pronto="1"]');
     const semear = (n) => p.evaluate(async (total) => {
-      const db = await new Promise((ok, nok) => { const r = indexedDB.open(Armazenamento.NOME_BANCO, 1); r.onsuccess = () => ok(r.result); r.onerror = () => nok(r.error); });
+      const db = await new Promise((ok, nok) => { const r = indexedDB.open(Armazenamento.NOME_BANCO); r.onsuccess = () => ok(r.result); r.onerror = () => nok(r.error); });
       await new Promise((ok, nok) => { const t = db.transaction("itens", "readwrite"); const s = t.objectStore("itens"); s.clear(); for (let i = 0; i < total; i++) s.put({ id: "m" + i, texto: "Item " + i, criadoEm: 1700000000000 + i, atualizadoEm: 1700000000000 + i }); t.oncomplete = ok; t.onerror = () => nok(t.error); });
       db.close();
       document.dispatchEvent(new CustomEvent("dados-mudaram"));

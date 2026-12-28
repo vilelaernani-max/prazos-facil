@@ -8,7 +8,7 @@ Spec aprovado por ele em 28/12/2026 (SPEC.md v0.2, com jsPDF, plugin de compra 1
 - [x] T-2: Datas e prazos: dias úteis com feriados nacionais (BR.js), garantia legal, contratual, estendida
   - Aceite: CA-3, CA-4, CA-5, CA-6 e exemplos 1 a 3 · Verificar: tabela de casos + propriedades
   - Ciclo: completo · Arquivos: src/prazos.js, src/paises/BR.js, tests/prazos.test.mjs
-- [ ] T-3: Dados e backup: item, garantia, chamado, comprovante em IndexedDB; exportar e restaurar; anexos
+- [x] T-3: Dados e backup: item, garantia, chamado, comprovante em IndexedDB; exportar e restaurar; anexos
   - Aceite: CA-12, CA-13, CA-15 · Ciclo: completo
 - [ ] T-4: Chamado: registrar, linha do tempo, ligar a item, busca
   - Aceite: CA-1, CA-2, CA-8, CA-10, CA-14 · Ciclo: completo (tela)

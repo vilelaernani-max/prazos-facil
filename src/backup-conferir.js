@@ -16,10 +16,13 @@
   // PONTOS DO APP: no app novo, troque estes quatro (o resto não muda).
   // validar: lança erro se o dado do backup não serve (a mesma regra do Restaurar); contar: a lista "o que conta" por tipo, cada um com `lista` (o nome da lista em `dados`); aparelho: o mesmo que há agora neste aparelho; selo: a versão do app que passou a gravar o selo.
   var Ponto = {
-    selo: "0.12.0",
+    selo: "0.1.0",   // o Prazos Fácil grava o selo desde a 0.1.0, a primeira versão: backup que se diz desta versão ou de uma mais nova e não tem selo está incompleto ou alterado
     validar: function (dados) { Armazenamento.prepararImportacao(dados); },
-    contar: function (dados) { return [{ rotulo: t("conferir.tipo-itens"), lista: "itens", n: Array.isArray(dados.itens) ? dados.itens.length : 0 }]; },
-    aparelho: function () { return Armazenamento.listarItens().then(function (itens) { return Ponto.contar({ itens: itens }); }); }
+    contar: function (dados) {
+      return [["itens", "conferir.tipo-itens"], ["garantias", "conferir.tipo-garantias"], ["chamados", "conferir.tipo-chamados"], ["comprovantes", "conferir.tipo-comprovantes"]]
+        .map(function (x) { return { rotulo: t(x[1]), lista: x[0], n: Array.isArray(dados[x[0]]) ? dados[x[0]].length : 0 }; });
+    },
+    aparelho: function () { return Armazenamento.contar().then(function (c) { return Ponto.contar({ itens: new Array(c.itens), garantias: new Array(c.garantias), chamados: new Array(c.chamados), comprovantes: new Array(c.comprovantes) }); }); }
   };
 
   function soma(tipos) { return tipos.reduce(function (a, x) { return a + x.n; }, 0); }

@@ -43,8 +43,9 @@ test("validarItem recusa protótipo estranho e __proto__ como chave própria", (
 });
 
 test("prepararImportacao: backup da versão anterior (0.1.0, sem itens) vira lista vazia", () => {
-  assert.deepEqual(A.prepararImportacao({}), { itens: [] });
-  assert.deepEqual(A.prepararImportacao({ qualquerCoisa: 1 }), { itens: [] });
+  const vazio = { itens: [], garantias: [], chamados: [], comprovantes: [] };   // T-3: o pacote leva as quatro listas
+  assert.deepEqual(A.prepararImportacao({}), vazio);
+  assert.deepEqual(A.prepararImportacao({ qualquerCoisa: 1 }), vazio);
 });
 
 test("prepararImportacao: aceita lista válida e recusa tudo ou nada", () => {
@@ -119,6 +120,7 @@ function bancoFalso() {
       const store = {
         get: (id) => pedido(() => (dados.has(id) ? structuredClone(dados.get(id)) : undefined)),
         getAll: () => pedido(() => [...dados.values()].map((v) => structuredClone(v))),
+        count: () => pedido(() => dados.size),
         put: (v) => { dados.set(v.id, structuredClone(v)); },
         delete: (id) => { dados.delete(id); },
         clear: () => { dados.clear(); }

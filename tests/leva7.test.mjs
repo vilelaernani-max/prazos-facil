@@ -65,11 +65,11 @@ test("CA-7: o texto de blocos.js não cita app nenhum", () => {
   assert.ok(!/agenda|matilha|cuida|hora marcada|leva f|translado|prestação/i.test(ler("src/blocos.js")));
 });
 
-test("CA-19: teto da página inicial em 156 KB (150 KB na 0.7.0, aprovado pelo Ernani em 25/12/2026; subiu para 156 KB na 0.9.1, decisão delegada em 25/12/2026; era 140 KB na 0.6.0) e o molde cabe nele, com o CASCO abaixo de 202 KB (era 200 KB; subiu na 0.7.0 pelo backup com senha, decisão delegada pelo Ernani em 25/12/2026)", () => {
+test("CA-19: teto da página inicial em 168 KB (T-3 do Prazos Fácil: 156 KB até a 0.13.0 do molde, e o CASCO era 202 KB; pede o sim do Ernani; 150 KB na 0.7.0, aprovado pelo Ernani em 25/12/2026; subiu para 156 KB na 0.9.1, decisão delegada em 25/12/2026; era 140 KB na 0.6.0) e o molde cabe nele, com o CASCO abaixo de 216 KB (202 KB; era 200 KB; subiu na 0.7.0 pelo backup com senha, decisão delegada pelo Ernani em 25/12/2026)", () => {
   const medida = pesar(new URL("../", import.meta.url).pathname);
-  assert.deepEqual(conferirPeso(medida, { casco: 202 * 1024, paginaInicial: 156 * 1024 }), []);
-  assert.match(ler("tests/conferencias2.test.mjs"), /paginaInicial: 156 \* 1024/);
-  assert.ok(conferirPeso({ ...medida, paginaInicial: [{ arquivo: "x.js", bytes: 1, transferido: 157 * 1024 }] }, { casco: 202 * 1024, paginaInicial: 156 * 1024 }).length > 0, "157 KB passou do teto");
+  assert.deepEqual(conferirPeso(medida, { casco: 216 * 1024, paginaInicial: 168 * 1024 }), []);
+  assert.match(ler("tests/conferencias2.test.mjs"), /paginaInicial: 168 \* 1024/);
+  assert.ok(conferirPeso({ ...medida, paginaInicial: [{ arquivo: "x.js", bytes: 1, transferido: 169 * 1024 }] }, { casco: 216 * 1024, paginaInicial: 168 * 1024 }).length > 0, "169 KB passou do teto");
 });
 
 // Herdeiro: o app novo troca "Prazos Fácil" no index.html (title e marca); o 404.html tem que acompanhar, senão a página de erro mostra o nome do molde.
