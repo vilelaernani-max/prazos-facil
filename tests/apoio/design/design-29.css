@@ -1,0 +1,2 @@
+/* Selo "Novo" (design 29). Tokens da família: o arquivo de regras usa --info-fundo e --info, que o app não tem, e o selo ficava sem fundo, só o texto do tamanho do botão. Verde da família sobre o fundo suave, contraste acima de 5:1 nos dois temas. */
+.selo-novo { display: inline-flex; align-items: center; min-height: 20px; padding: 0 8px; margin-left: 6px; border-radius: 999px; font-size: max(0.75rem, 12px); font-weight: 700; background: var(--accent-soft); color: var(--accent); vertical-align: middle; }

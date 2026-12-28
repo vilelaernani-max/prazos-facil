@@ -1,0 +1,8 @@
+/* Texto cortado com reticências (acessibilidade 69). Tokens da família: o arquivo de regras usa --foco, que o app não tem, e a declaração do foco caía inteira (o texto abrível ficava sem anel no teclado). No cabeçalho (`h1` a `h6`) o botão vai dentro dele e herda o corte (`.corta-botao`), para o título continuar título. */
+.corta   { display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.corta-2 { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
+[data-abre-inteiro] { cursor: pointer; }
+[data-abre-inteiro]:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.corta.inteiro, .corta-2.inteiro { display: block; white-space: normal; overflow: visible; -webkit-line-clamp: unset; line-clamp: none; overflow-wrap: anywhere; }
+.corta-botao { display: block; width: 100%; min-width: 0; margin: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: inherit; cursor: pointer; overflow: inherit; text-overflow: inherit; white-space: inherit; }
+.corta-botao:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; }

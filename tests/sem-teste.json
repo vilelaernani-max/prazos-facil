@@ -1,0 +1,12 @@
+{
+  "src/barra.js": "módulo de navegador que precisa de DOM e de Idioma, coberto por tests/e2e/pecas.e2e.mjs (barra fixa)",
+  "src/demo.js": "tela de demonstração do molde (o app apaga este arquivo), coberta por tests/e2e/pecas.e2e.mjs",
+  "src/janela.js": "depende de <dialog> e do histórico do navegador; coberto por tests/e2e/leva3.e2e.mjs (regra 30: Voltar, Esc, pergunta de descartar)",
+  "src/cartao-horario.js": "módulo de navegador que precisa de DOM, Idioma e Formatos, coberto por tests/e2e/leva7.e2e.mjs (cartão de horário)",
+  "src/aviso-perto.js": "módulo de navegador que precisa de DOM e de relógio de página, coberto por tests/e2e/leva7.e2e.mjs (acessibilidade 74)",
+  "src/barras-soltas.js": "mede a tela de verdade (innerHeight, estilo calculado), coberto por tests/e2e/leva7.e2e.mjs (acessibilidade 70)",
+  "src/nao-achou.js": "uma linha que traduz o 404.html no navegador, coberta por tests/e2e/leva7.e2e.mjs (404.html)",
+  "src/comece-por-aqui.js": "módulo de navegador que precisa de DOM e de Idioma, coberto por tests/e2e/leva9.e2e.mjs (Comece por aqui)",
+  "src/faixa-avisos.js": "módulo de navegador que precisa de DOM e de Idioma, coberto por tests/e2e/leva9.e2e.mjs (faixa de avisos)",
+  "src/item-menu.js": "módulo de navegador que precisa de DOM e de Idioma, coberto por tests/e2e/leva9.e2e.mjs (item de menu com dica)"
+}

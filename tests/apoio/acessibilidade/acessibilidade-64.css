@@ -1,0 +1,2 @@
+/* Acessibilidade 64: o que foi digitado aparece maior e sem quebrar no meio, para conferir de relance. O arquivo de regras tem a mesma regra; fica aqui para o prompt levar o CSS junto da nota. */
+.confere { margin: 4px 0 0; font-size: 1.125rem; font-weight: 600; overflow-wrap: anywhere; }

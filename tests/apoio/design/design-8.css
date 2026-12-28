@@ -1,0 +1,21 @@
+/* Tabela que se lê (design 8). Diferenças para o CSS do arquivo de regras: (1) os tokens são os da família: o arquivo usa --borda, --cor-fundo e --fundo-sutil, que o app não tem, e com eles a linha fina entre as linhas não aparece
+   e o cabeçalho fixo fica transparente, com as linhas passando por baixo; (2) as regras valem só para `.tabela-lida` (o `table` solto do arquivo mudaria também a tabela de cartões da tela Apps); (3) o cabeçalho só fica fixo dentro
+   de uma caixa que rola (`.tabela-rolagem`, com `tabindex="0"`, `role="region"` e `aria-label` no HTML): no celular a tabela larga rola por dentro da caixa e a página não ganha rolagem lateral; (4) texto sem espaço quebra
+   (`overflow-wrap: break-word`: a coluna curta, como a Data, não se parte letra por letra em tela estreita; a palavra enorme alarga a tabela e quem rola é a caixa), e o número não quebra; (5) quando a tabela é mais larga que a caixa, uma sombra na borda mostra de que lado ainda há coluna (some no fim da rolagem; só onde o navegador tem `animation-timeline`, os outros ficam como estavam). */
+.tabela-rolagem { max-height: 60vh; overflow: auto; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); display: grid; }
+.tabela-rolagem > *, .tabela-rolagem::before, .tabela-rolagem::after { grid-area: 1 / 1; }
+.tabela-rolagem::before, .tabela-rolagem::after { content: ""; position: sticky; z-index: 2; width: 16px; height: 100%; opacity: 0; pointer-events: none; }
+.tabela-rolagem::before { left: 0; justify-self: start; background: linear-gradient(to right, color-mix(in srgb, var(--ink) 28%, transparent), transparent); }
+.tabela-rolagem::after { right: 0; justify-self: end; background: linear-gradient(to left, color-mix(in srgb, var(--ink) 28%, transparent), transparent); }
+@keyframes sombra-esq { 0% { opacity: 0; } 8%, 100% { opacity: 1; } }
+@keyframes sombra-dir { 0%, 92% { opacity: 1; } 100% { opacity: 0; } }
+@supports (animation-timeline: scroll()) {
+  .tabela-rolagem::before { animation: sombra-esq linear both; animation-timeline: scroll(nearest inline); }
+  .tabela-rolagem::after { animation: sombra-dir linear both; animation-timeline: scroll(nearest inline); }
+}
+.tabela-rolagem:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.tabela-lida { border-collapse: collapse; width: 100%; }
+.tabela-lida th, .tabela-lida td { padding: 10px 12px; text-align: start; border-bottom: 1px solid var(--line); overflow-wrap: break-word; }
+.tabela-lida th { position: sticky; top: 0; z-index: 1; background: var(--surface); color: var(--ink); font-weight: 700; box-shadow: inset 0 -1px var(--line); }
+.tabela-lida td.num, .tabela-lida th.num { text-align: end; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tabela-lida.listrada tbody tr:nth-child(even) { background: var(--accent-soft); }

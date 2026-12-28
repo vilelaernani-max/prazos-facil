@@ -1,0 +1,7 @@
+/* Barras presas que soltam com zoom ou letra grande (acessibilidade 70). Só as classes com -a70: o topo e as barras do app não mudam. */
+.topo-a70 { position: sticky; top: 0; z-index: 10; background: var(--bg); }
+.barra-baixo-a70, .barra-acao-a70 { position: sticky; bottom: 0; z-index: 10; background: var(--bg); }
+html.barras-soltas { scroll-padding: 0; }
+html.barras-soltas :is(.topo-a70, .barra-baixo-a70, .barra-acao-a70, [data-fixa]) { position: static; }
+html.barras-soltas :is(.casca-a70, .casca-a70 > main) { overflow: visible; overflow-x: visible; overflow-y: visible; }
+html.barras-soltas .casca-a70 { height: auto; min-height: 100dvh; }

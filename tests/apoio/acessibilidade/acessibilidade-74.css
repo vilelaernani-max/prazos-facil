@@ -1,0 +1,8 @@
+/* A resposta aparece ao lado do botão tocado, onde a lupa e o zoom estão (acessibilidade 74). Tokens da família: o arquivo de regras usa --texto e --erro, que o app não tem. O aviso quebra o texto comprido e não passa da largura da linha. */
+.aviso-perto { display: inline-flex; align-items: center; gap: .25em; max-width: 100%; margin-inline-start: .75rem; font-size: 1rem; font-weight: 600; color: var(--ink); overflow-wrap: anywhere; }
+.aviso-perto[data-tipo="erro"] { color: var(--bad); }
+.aviso-perto[hidden] { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .aviso-perto:not([hidden]) { animation: aviso-perto-entra .2s ease-out; }
+  @keyframes aviso-perto-entra { from { opacity: 0; } }
+}

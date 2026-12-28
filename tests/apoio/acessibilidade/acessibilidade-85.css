@@ -1,0 +1,5 @@
+/* Erro do servidor no mesmo lugar e com o mesmo desenho do erro do campo; o geral fica no topo, à vista (acessibilidade 85). Tokens da família: o arquivo de regras usa --erro com cor de reserva clara (#b3261e), que no tema escuro fica abaixo de 4,5:1. A região `[data-erro-falado]` só fala: fica escondida da vista. */
+.erro-campo { color: var(--bad); font-weight: 700; margin: 4px 0 0; overflow-wrap: anywhere; }
+.erro-campo::before { content: "⚠ "; }
+[data-erro-geral]:not(:empty) { border: 2px solid var(--bad); border-radius: 8px; padding: 0.75rem; font-weight: 700; color: var(--bad); overflow-wrap: anywhere; }
+[data-erro-falado] { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

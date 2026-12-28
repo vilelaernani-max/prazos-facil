@@ -1,0 +1,76 @@
+{
+ "fontes": {
+  "atkinson-hyperlegible-400.woff": {
+   "GDEF": "88ce3db92e6d5932",
+   "GPOS": "5d2e1c39424c58ae",
+   "GSUB": "686ba3ed89d25be1",
+   "OS/2": "e6383d75b315bffb",
+   "cmap": "de08ca627453eeca",
+   "gasp": "4ca731f86ad506ac",
+   "glyf": "881e01136b4b9a77",
+   "head": "f6c0379c5b583a28",
+   "hhea": "6e0e9ad6d4c17fd1",
+   "hmtx": "dc04479f182350ad",
+   "loca": "706336e0f9e6f793",
+   "maxp": "96d0855c488ed405",
+   "name": "72afb32c5d48f326",
+   "post": "4b952a0bc4edabed"
+  },
+  "atkinson-hyperlegible-700.woff": {
+   "GDEF": "88ce3db92e6d5932",
+   "GPOS": "9169752fc6009010",
+   "GSUB": "686ba3ed89d25be1",
+   "OS/2": "dfe85115e9be494f",
+   "cmap": "de08ca627453eeca",
+   "gasp": "4ca731f86ad506ac",
+   "glyf": "3f0182d26ac511b1",
+   "head": "022ddce94bc5e418",
+   "hhea": "eb6d03657c7fd626",
+   "hmtx": "e93d80dd4b05adb1",
+   "loca": "963dbb2896b289a6",
+   "maxp": "41d0df6eefd5879a",
+   "name": "77f8e89078b36e96",
+   "post": "4b952a0bc4edabed"
+  },
+  "bricolage-grotesque-700.woff": {
+   "GDEF": "7ccca5a8d080767a",
+   "GPOS": "87b9bae5b5af9580",
+   "GSUB": "8f016ec4851ed3b1",
+   "OS/2": "08ea0212c1b5d1cc",
+   "STAT": "ac01a68eb753db7c",
+   "cmap": "2d8d7ab326db20c8",
+   "gasp": "4ca731f86ad506ac",
+   "glyf": "16804b0b77cef225",
+   "head": "adddf2fe9eace669",
+   "hhea": "f32321f89b1ab005",
+   "hmtx": "0b9483cdac8569c2",
+   "loca": "3006fc0a0ea58df8",
+   "maxp": "94825c2ad5e63577",
+   "name": "38208766e2eacafd",
+   "post": "4fdc83d5e42fe446"
+  }
+ },
+ "icones": {
+  "apple-touch-icon.png": [
+   180,
+   180,
+   "2483ec669a5d344b"
+  ],
+  "icone-192.png": [
+   192,
+   192,
+   "55824c32cc41c037"
+  ],
+  "icone-512.png": [
+   512,
+   512,
+   "637f978c43d3b80f"
+  ],
+  "icone-maskable-512.png": [
+   512,
+   512,
+   "b1f4468f3542f491"
+  ]
+ },
+ "_leiame": "Impressões do que NÃO pode mudar na 0.8.0 (recompressão sem perda): hash das tabelas descomprimidas de cada .woff e hash dos pixels RGBA (canvas do Chromium) de cada PNG, tirados dos arquivos da 0.7.2."
+}

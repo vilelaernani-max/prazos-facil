@@ -1,0 +1,20 @@
+/* Linha de lista com o mesmo desenho em todo o app (design 66). Diferenças para o CSS do arquivo de regras: (1) tokens da família (o arquivo usa --texto-secundario, que o app não tem: o detalhe saía da mesma cor do nome, e a
+   linha fina entre as linhas não existia); (2) as colunas são `auto minmax(0, 1fr) auto`, com sempre três filhos (foto ou iniciais, meio, direita): sem a foto o meio caía na coluna `auto` e o nome ficava deslocado;
+   (3) a classe é `.linha-lista`, porque `.linha` já é a linha deslizável da demonstração 39; (4) a coluna da direita não passa de 30% da largura da tela e quebra o que não couber, para uma situação longa não esmagar o nome; só o valor e a data (`.valor`, posta pelo JavaScript) passam a 45% e não se partem ("R$ 1.234.567,89" ficava em duas linhas, e o nome ficava com 5 letras no celular de 320 px); (5) foco e toque: a linha toda é o alvo (56 px), com o anel de foco da família. */
+.lista-de-linhas { list-style: none; margin: 0; padding: 0; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); overflow: hidden; }
+.lista-de-linhas > li + li { border-top: 1px solid var(--line); }
+.linha-lista { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: .5rem; min-height: 56px; padding: .5rem .75rem; color: inherit; text-decoration: none; }
+.linha-lista:focus-visible { outline-offset: -3px; }
+@media (hover: hover) { .linha-lista:hover { background: var(--accent-soft); } }
+.linha-lista > img, .linha-lista .avatar { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; }
+.linha-lista .avatar { display: grid; place-items: center; background: var(--accent-soft); color: var(--accent); font-weight: 700; font-size: .875rem; }
+.linha-lista .meio { min-width: 0; }
+.linha-lista .nome, .linha-lista .detalhe { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.linha-lista .nome { font-weight: 700; }
+.linha-lista .detalhe { color: var(--muted); font-size: .875rem; }
+.linha-lista .direita { max-width: 30vw; text-align: end; font-variant-numeric: tabular-nums; overflow-wrap: break-word; }
+.linha-lista .direita.valor { max-width: 45vw; white-space: nowrap; }
+.linha-lista .situacao { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: .875rem; font-weight: 700; }
+.linha-lista .situacao.ok { background: var(--ok-soft); color: var(--ok); }
+.linha-lista .situacao.atencao { background: var(--warn-soft); color: var(--warn); }
+.linha-lista .situacao.erro { background: var(--bad-soft); color: var(--bad); }

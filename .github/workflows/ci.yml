@@ -1,0 +1,45 @@
+name: CI
+# Economia de minutos (22/11/2026):
+# - push só na main (a branch do PR já roda pelo pull_request; antes rodava duas vezes);
+# - no PR, mudança só de documentação não roda (a main roda sempre, sem filtro);
+# - PR em rascunho roda só os testes rápidos; o e2e roda quando o PR fica pronto e na main;
+# - um push novo no mesmo PR cancela a execução anterior;
+# - o e2e roda em 2 partes em paralelo (shard por arquivo, mesmos testes de `npm run test:e2e`) e o teto de cada job é de 30 min (a main da 0.12.0 foi cancelada aos 15 min e o PR da 0.13.0 fechou em 14m34s).
+on:
+  push:
+    branches: [main]
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths:
+      - '**'
+      - '!**/*.md'
+      - '!docs/**'
+      - '!marca-*/**'
+      - 'CHANGELOG.md'
+      - 'DESIGN.md'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+jobs:
+  testes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ['1/2', '2/2']
+    env:
+      TZ: America/Sao_Paulo
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm test
+      - if: github.event_name != 'pull_request' || !github.event.pull_request.draft
+        run: npm install --no-audit --no-fund
+      - if: github.event_name != 'pull_request' || !github.event.pull_request.draft
+        run: node --test --test-concurrency=1 --test-shard=${{ matrix.shard }} "tests/e2e/**/*.e2e.mjs"   # o que `npm run test:e2e` roda, uma metade por job (a opção vai antes do padrão: depois dele o node a ignora)

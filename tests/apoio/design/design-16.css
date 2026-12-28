@@ -1,0 +1,21 @@
+/* Barra de navegação embaixo (design 16). Diferenças para o CSS do arquivo de regras: (1) tokens da família (o arquivo usa --cor-fundo, --borda, --texto-2, --cor-destaque e --destaque-sutil, que o app não tem: a barra ficava transparente,
+   sem a linha de cima e com o item atual sem cor nem fundo); (2) as colunas são `minmax(0, 1fr)` e o nome quebra (`overflow-wrap: anywhere`): com `1fr` um nome comprido alargava a barra; (3) o `main` solto do arquivo vira
+   `.com-nav-baixo main` (a classe vai no `body`), para o espaço de baixo não valer para quem não tem a barra; (4) a barra some ao digitar só quando o foco está num campo de texto: botão, arquivo e controle de faixa
+   não escondem a barra; (5) o ícone é um SVG de traço (`.icone`, da família) dentro de `.nav-icone`, e o item atual ganha o fundo e o traço mais grosso; o prompt leva a definição do `.icone` (sem ela o SVG sai com 0 × 0 num app que não a tenha). */
+.nav-baixo { position: fixed; inset: auto 0 0 0; z-index: 10; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); padding-bottom: env(safe-area-inset-bottom);
+  background: var(--surface); border-top: 1px solid var(--line); }
+.nav-baixo a { display: grid; justify-items: center; align-content: start; gap: 2px; min-width: 0; min-height: 56px; padding: 8px 4px 0; font-size: max(.75rem, 12px); color: var(--muted); text-decoration: none; text-align: center; overflow-wrap: anywhere; }
+.nav-baixo a[aria-current="page"] { color: var(--accent); font-weight: 700; }
+.nav-baixo .icone { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.nav-baixo a[aria-current="page"] .icone { stroke-width: 2.1; }
+.nav-baixo .nav-icone { display: grid; place-items: center; padding: 2px 16px; border-radius: 999px; }
+.nav-baixo a[aria-current="page"] .nav-icone { background: var(--accent-soft); }
+.com-nav-baixo main { padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
+@media screen and (max-width: 959px) {
+  .com-nav-baixo:has(textarea:focus, input:is([type="text"], [type="search"], [type="email"], [type="tel"], [type="url"], [type="number"], [type="password"], [type="date"], [type="time"], :not([type])):focus) .nav-baixo { display: none; }
+}
+@media screen and (min-width: 960px) {
+  .nav-baixo { inset: 0 auto 0 0; width: 220px; grid-auto-flow: row; align-content: start; border-top: 0; border-right: 1px solid var(--line); }
+  .nav-baixo a { grid-auto-flow: column; justify-content: start; align-content: center; min-height: 48px; padding: 0 12px; text-align: start; }
+  .com-nav-baixo main { padding-bottom: 0; margin-left: 220px; }
+}

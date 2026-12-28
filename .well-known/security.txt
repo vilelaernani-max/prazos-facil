@@ -1,0 +1,5 @@
+# Achou uma falha de segurança? Escreva para o contato abaixo. Respondemos em até 5 dias úteis.
+Contact: mailto:contato@gruposolufacil.com.br
+Expires: 2027-12-17T03:00:00Z
+Preferred-Languages: pt-BR, en
+Canonical: https://prazos-facil.example/.well-known/security.txt

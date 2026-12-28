@@ -1,0 +1,9 @@
+{
+  "termos": [
+    { "proibido": "clique", "use": "toque", "motivo": "O app é para celular: a pessoa toca, não clica." },
+    { "proibido": "clicar", "use": "tocar", "motivo": "O app é para celular: a pessoa toca, não clica." },
+    { "proibido": "deletar", "use": "apagar", "motivo": "A palavra do molde para tirar um dado é apagar (botão Apagar, confirmação APAGAR)." },
+    { "proibido": "deletado", "use": "apagado", "motivo": "A palavra do molde para tirar um dado é apagar (botão Apagar, confirmação APAGAR)." },
+    { "proibido": "logar", "use": "entrar", "motivo": "Português do dia a dia: entrar no app, não logar." }
+  ]
+}

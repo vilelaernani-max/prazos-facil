@@ -1,0 +1,26 @@
+{
+  "descricao": "Cenário fixo do teste de saídas iguais (dados fictícios): 6 registros, um pago, um cancelado, um vencido, um de 1.250,50, um removido e um em aberto sem data de vencimento. O relógio é o de `agora`: 26/12/2026, meio-dia, hora local.",
+  "agora": [2026, 12, 26, 12, 0],
+  "itens": [
+    { "id": "c1", "texto": "Aluguel de novembro", "valor": 80000, "situacao": "pago", "vence": "2026-11-05", "criadoEm": 1790000000001, "atualizadoEm": 1790000000001 },
+    { "id": "c2", "texto": "Taxa cancelada", "valor": 50000, "situacao": "cancelado", "vence": "2026-12-01", "criadoEm": 1790000000002, "atualizadoEm": 1790000000002 },
+    { "id": "c3", "texto": "Conserto do portão", "valor": 30000, "situacao": "aberto", "vence": "2026-12-10", "criadoEm": 1790000000003, "atualizadoEm": 1790000000003 },
+    { "id": "c4", "texto": "Mensalidade de janeiro", "valor": 125050, "situacao": "aberto", "vence": "2027-01-10", "criadoEm": 1790000000004, "atualizadoEm": 1790000000004 },
+    { "id": "c5", "texto": "Cobrança removida", "valor": 99900, "situacao": "removido", "vence": "2026-12-15", "criadoEm": 1790000000005, "atualizadoEm": 1790000000005 },
+    { "id": "c6", "texto": "Taxa sem vencimento", "valor": 20000, "situacao": "aberto", "criadoEm": 1790000000006, "atualizadoEm": 1790000000006 }
+  ],
+  "esperado": {
+    "rotulo.total": 255050,
+    "rotulo.pago": 80000,
+    "rotulo.a-receber": 175050,
+    "rotulo.vencido": 30000,
+    "rotulo.registros": 4
+  },
+  "linhas": [
+    ["Aluguel de novembro", "800,00", "Quitada", "2026-11-05"],
+    ["Taxa cancelada", "500,00", "Cancelada", "2026-12-01"],
+    ["Conserto do portão", "300,00", "Em atraso", "2026-12-10"],
+    ["Mensalidade de janeiro", "1.250,50", "Em aberto", "2027-01-10"],
+    ["Taxa sem vencimento", "200,00", "Em aberto", ""]
+  ]
+}

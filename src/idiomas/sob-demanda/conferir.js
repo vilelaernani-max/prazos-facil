@@ -1,0 +1,76 @@
+// Textos da conferência de backup (src/backup-conferir.js), peça sob demanda: baixa junto com ela, só quando a pessoa toca "Conferir um backup", e entra nos catálogos que já estão na página.
+// Mesmas regras de src/idiomas/pt-BR.js (en e es nascem vazios). Fica numa subpasta de src/idiomas/ para o catálogo da abertura não pesar com texto que quase ninguém abre.
+(function (raiz, catalogos) {
+  if (typeof module === "object" && module.exports) module.exports = catalogos;
+  else { Object.keys(catalogos).forEach(function (l) { var c = raiz.Idiomas && raiz.Idiomas[l]; if (c) Object.assign(c, catalogos[l]); }); (raiz.PECAS = raiz.PECAS || {})["src/idiomas/sob-demanda/conferir.js"] = "0.1.0"; }
+})(this, {
+  "pt-BR": {
+    "conferir.titulo-ok": "Backup conferido: o formato, o selo de integridade e cada item estão certos. O selo só detecta dano por acidente; não prova quem fez o arquivo.",
+    "conferir.titulo-sem-selo": "Backup conferido: o formato e cada item estão certos, mas ele não tem selo de integridade (foi feito por uma versão antiga do app). Não dá para saber se foi alterado depois.",
+    "conferir.erro-selo": "Este backup foi alterado depois de gerado ou está corrompido: o selo de integridade não bate. Não use para restaurar.",
+    "conferir.erro-totais": "Este backup está corrompido: o total declarado no arquivo não bate com o que ele contém. Não use para restaurar.",
+    "conferir.erro-itens": "Este backup tem um item inválido: {motivo}. Não use para restaurar.",
+    "conferir.feito-em": "Feito em: {data}.",
+    "conferir.versao": "Versão do app que fez o backup: {versao}.",
+    "conferir.versao-sem": "não informada",
+    "conferir.versao-nova": "Este backup veio de uma versão mais nova do app. Atualize o app antes de restaurar.",
+    "conferir.contem": "O backup contém:",
+    "conferir.tipo-itens": "Itens",
+    "conferir.linha": "{tipo}: {n}",
+    "conferir.total": "Total no backup: {itens}.",
+    "conferir.aparelho-igual": "Neste aparelho agora há {itens}: a mesma quantidade.",
+    "conferir.aparelho-diferente": "Neste aparelho agora há {aparelho}; o backup tem {backup}. É só informação.",
+    "conferir.aparelho-erro": "Não foi possível contar o que há neste aparelho agora.",
+    "conferir.nada-gravado": "Nada foi gravado nem restaurado.",
+    "conferir.proximo": "Para usar este backup, toque em Restaurar backup.",
+    "conferir.extras": "Atenção: o backup traz listas que esta conferência não conta: {listas}.",
+    "conferir.erro-sem-selo": "Este backup está incompleto ou foi alterado: o app que o fez sempre grava o selo de integridade, e ele não está aqui. Não use para restaurar.",
+    "conferir.fechar": "Fechar a conferência"
+  },
+  en: {
+    "conferir.titulo-ok": "",
+    "conferir.titulo-sem-selo": "",
+    "conferir.erro-selo": "",
+    "conferir.erro-totais": "",
+    "conferir.erro-itens": "",
+    "conferir.feito-em": "",
+    "conferir.versao": "",
+    "conferir.versao-sem": "",
+    "conferir.versao-nova": "",
+    "conferir.contem": "",
+    "conferir.tipo-itens": "",
+    "conferir.linha": "",
+    "conferir.total": "",
+    "conferir.aparelho-igual": "",
+    "conferir.aparelho-diferente": "",
+    "conferir.aparelho-erro": "",
+    "conferir.nada-gravado": "",
+    "conferir.proximo": "",
+    "conferir.extras": "",
+    "conferir.erro-sem-selo": "",
+    "conferir.fechar": ""
+  },
+  es: {
+    "conferir.titulo-ok": "",
+    "conferir.titulo-sem-selo": "",
+    "conferir.erro-selo": "",
+    "conferir.erro-totais": "",
+    "conferir.erro-itens": "",
+    "conferir.feito-em": "",
+    "conferir.versao": "",
+    "conferir.versao-sem": "",
+    "conferir.versao-nova": "",
+    "conferir.contem": "",
+    "conferir.tipo-itens": "",
+    "conferir.linha": "",
+    "conferir.total": "",
+    "conferir.aparelho-igual": "",
+    "conferir.aparelho-diferente": "",
+    "conferir.aparelho-erro": "",
+    "conferir.nada-gravado": "",
+    "conferir.proximo": "",
+    "conferir.extras": "",
+    "conferir.erro-sem-selo": "",
+    "conferir.fechar": ""
+  }
+});

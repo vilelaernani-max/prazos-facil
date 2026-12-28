@@ -1,0 +1,38 @@
+# Estado do Prazos Fácil
+
+Atualizado em: 2026-12-28 (versão 0.1.0, branch `main`, um commit, sem remoto ainda). Atualizar a cada entrega.
+
+## No ar
+- Nada publicado. O repositório remoto ainda não existe.
+
+## Em andamento
+- T-1 do plano (`docs/plano.md`) feita: base do APP-MOLDE 0.13.0 com o nome "Prazos Fácil", versão 0.1.0 nos cinco lugares, spec em `docs/spec/0.1.0.md`. A demonstração do molde segue na tela; as tarefas T-2 em diante a substituem.
+
+## Pendências conhecidas
+- Ícone e marca: o desenho é o do molde (mira); só o `aria-label` mudou. Logo e ícone próprios só com o sim do Ernani.
+- Nome provisório: sem busca de INPI, domínio nem alias de e-mail (usa `contato@gruposolufacil.com.br`). Sem id no MONITOR DEV.
+- O histórico do molde (até a 0.13.0) está no fim do `CHANGELOG.md`; `docs/spec/0.2.1.md` a `0.13.0.md` e `docs/REGRAS-NO-MOLDE.md` são do molde.
+- Risco conhecido herdado do molde (0.13.0): uma aba de versão anterior apaga campos que não conhece (`docs/decisoes.md` do molde, resumido em `docs/INVENTARIO-DE-ESCRITORES.md`). Não vale para este app, que nasce na 0.1.0.
+
+## O que o molde fez até a 0.13.0 (herdado)
+Uma linha por versão do APP-MOLDE (detalhes no fim do `CHANGELOG.md`); o estado do molde em si ficou para trás quando o Prazos Fácil nasceu.
+
+- 0.13.0 (2026-12-26): Saídas iguais, aba velha e limite do dinheiro. Spec em `docs/spec/0.13.0.md`, padrões em `docs/REGRAS-NO-MOLDE.md`. Origem: Translado 0.49.9 (número diferente por saída), aba velha que apaga a nova e
+- 0.12.0 (2026-12-26): Backup que se prova. Spec em `docs/spec/0.12.0.md`, padrão em `docs/REGRAS-NO-MOLDE.md`. Origem: pedido do Ernani (relatório da Veeam: confiança não é recuperação provada). Sem dependência nova.
+- 0.11.0 (2026-12-25): Prévia do PDF antes de salvar. Spec em `docs/spec/0.11.0.md`, guia em `docs/PREVIA-PDF.md`. Origem: pedido do Ernani (uns apps mostram a prévia ao apertar PDF e outros não). Sem dependência nova (nem
+- 0.10.0 (2026-12-25): A atualização que chega. Spec em `docs/spec/0.10.0.md`, padrão e diagnóstico em `docs/ATUALIZACAO.md`. Origem: a auditoria do Ernani achou "a atualização que não chega" em dois apps (Hora Marcada pres
+- 0.9.1 (2026-12-25): Correções do ataque e da revisão visual da 0.9.0. Spec em `docs/spec/0.9.1.md`. **Decisão de 25/12/2026 (delegada pelo Ernani): o teto da página inicial sobe de 150 KB para 156 KB** (a página estava e
+- 0.9.0 (2026-12-25): Cinco peças de tela que o Ernani aprovou nos apps (Gestão Matilha, PRs 94 e 97, e Cuida Fácil, PR 28), escritas de forma ampla, sem citar app. Spec em `docs/spec/0.9.0.md`. Sem dependência nova, sem t
+- 0.8.2 (2026-12-25): Achado da revisão visual da 0.8.1: em 160 e 195 px o valor do resumo encolhia para 5 a 12 px. Spec em `docs/spec/0.8.2.md`. Sem dependência nova, sem token novo; nenhum teto subiu (página 150 KB, CASC
+- 0.8.1 (2026-12-25): Correções dos achados do ataque e da revisão visual da 0.8.0. Spec em `docs/spec/0.8.1.md`. Sem dependência nova, sem token novo; nenhum teto subiu (página inicial 150 KB, CASCO 202 KB). Cada item tem
+- 0.8.0 (2026-12-25): Peso aberto sem perda e componente "resumo no topo". Spec em `docs/spec/0.8.0.md`. Sem dependência nova no app, sem token novo, sem mudar o desenho; nenhum teto subiu (página inicial 150 KB, CASCO 202
+- 0.7.2 (2026-12-25): Correções dos achados do reataque da 0.7.1 (backup com senha). Spec em `docs/spec/0.7.2.md`. Sem dependência nova, sem token novo; o formato do arquivo não muda. Cada item tem teste que falha na 0.7.1
+- 0.7.1 (2026-12-25): Correções dos achados do ataque e da revisão visual da 0.7.0 (backup com senha). Spec em `docs/spec/0.7.1.md`. Sem dependência nova, sem token novo; o formato do arquivo não muda (a cópia da 0.7.0 e a
+- 0.7.0 (2026-12-25): Backup com senha, opcional, trazido do Prestação de Contas Fácil 1.15.0 (já atacado lá), e teto de peso da página em 150 KB. Spec em `docs/spec/0.7.0.md`. Sem dependência nova (só WebCrypto), sem toke
+- 0.6.1 (2026-12-24): Correções dos achados do ataque e da revisão visual da 0.6.0. Sem dependência nova, sem token novo; formato do backup igual (o da 0.5.0 e o da 0.6.0 restauram). Cada item com teste que falha na 0.6.0
+- 0.6.0 (2026-12-24): Três pedidos do Ernani de 24/12/2026 e uma decisão: blocos recolhidos com a contagem no título, o cartão de horário do visual da Agenda Fácil e a leva 7 de `docs/REGRAS-NO-MOLDE.md`. **Decisão do Erna
+- 0.5.0 (2026-12-17): Regras testadas do Repositório SoluFácil que valem para todo app, em levas por assunto (pedido do Ernani de 17/12/2026). Sem dependência nova e sem token novo. Spec em `docs/spec/0.5.0.md`; o mapa de
+- 0.3.0 (2026-12-06): Molde pronto para vários idiomas e países. Esta versão só prepara: não traduz nada e não publica nada. Spec em `docs/spec/0.3.0.md`, guia em `docs/IDIOMAS.md`. Sem dependência nova; o formato do backu
+- 0.2.1 (2026-11-28): - Erro de campo: o campo nasce com `aria-invalid="false"` e volta a `"false"` quando a pessoa corrige (antes o atributo era removido). No Safari e no Firefox, campo obrigatório sem o atributo é anunci
+- 0.2.0 (2026-11-02): Peças genéricas trazidas do RN Fácil, sem cor, fonte ou tamanho de toque novo. Cada peça tem teste unitário e teste de tela medido (320×640, 390×844, 1280×800, claro e escuro). Mutações em `tests/muta
+- 0.1.0 (2026-11-01): - Primeira versão do molde: PWA sem build, CSP sem inline, service worker versionado que invalida o cache antigo, versão visível e conferida por teste.

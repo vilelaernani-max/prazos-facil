@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; style-src 'self'; script-src 'self'; connect-src 'self'; frame-src blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="theme-color" content="#1D6B58">
+<script src="src/idiomas/pt-BR.js"></script>
+<script src="src/idiomas/en.js"></script>
+<script src="src/idiomas/es.js"></script>
+<script src="src/idioma.js"></script>
+<script src="src/tema.js"></script>
+<script src="src/guarda.js"></script>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icones/favicon.ico" sizes="32x32">
+<link rel="icon" href="icones/icone.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icones/apple-touch-icon.png">
+<link rel="stylesheet" href="estilo.css">
+<title>Prazos Fácil</title>
+</head>
+<body>
+<a class="pular" href="#app" data-t="pular.texto">Pular para o conteúdo</a>
+<header class="topo">
+  <p class="marca" data-marca>Prazos Fácil</p>
+  <span class="versao" data-marca id="versao">v0.1.0</span>
+</header>
+<main id="app" tabindex="-1">
+  <h1 id="t-tela" data-t="app.titulo">Início</h1>
+  <p class="vazio" data-t="app.vazio">Molde da fábrica de apps. Troque este texto pelas telas do app novo.</p>
+  <section class="card" aria-labelledby="t-aparencia">
+    <h2 id="t-aparencia" data-t="tema.titulo">Aparência</h2>
+    <div class="acoes">
+      <button type="button" class="btn" id="tema-claro" aria-pressed="true" data-t="tema.claro">Claro</button>
+      <button type="button" class="btn" id="tema-escuro" aria-pressed="false" data-t="tema.escuro">Escuro</button>
+    </div>
+  </section>
+  <section class="card" aria-labelledby="t-itens">
+    <h2 id="t-itens" data-t="itens.titulo">Itens (demonstração)</h2>
+    <p class="dica" data-t="itens.intro">Tela de exemplo das peças do molde: barra fixa de ação, aviso de alterações não salvas, controle de duas abas e apagar em dois passos. Troque pelas telas do app.</p>
+    <form id="form-item" novalidate>
+      <div class="campo">
+        <label class="rotulo" for="item-texto" data-t="item.rotulo">Texto do item</label>
+        <input id="item-texto" name="texto" type="text" autocomplete="off" spellcheck="true" autocorrect="on" autocapitalize="sentences" aria-describedby="erro-texto modo-item aviso-limite">
+        <p class="contador-limite" id="contador-limite" aria-hidden="true" hidden></p>
+        <p class="so-leitor" id="aviso-limite" role="status"></p>
+        <p class="erro" id="erro-texto" role="alert"></p>
+        <p class="dica" id="modo-item" data-t="item.novo">Novo item</p>
+      </div>
+      <div class="acoes">
+        <button type="button" class="btn sm" id="btn-novo" data-t="item.cancelar-edicao" hidden>Cancelar edição</button>
+      </div>
+    </form>
+    <p id="status-itens" class="dica" role="status" aria-live="polite"></p>
+    <p class="vazio" id="vazio-itens" data-t="itens.vazio">Nenhum item ainda.</p>
+    <ul class="lista" id="lista-itens"></ul>
+    <div class="acoes">
+      <button type="button" class="btn perigo" id="btn-apagar-tudo" data-t="itens.apagar-tudo" hidden>Apagar tudo</button>
+    </div>
+  </section>
+  <section class="card" aria-labelledby="t-padrao">
+    <h2 id="t-padrao" data-t="padrao.titulo">Padrão de tela (demonstração)</h2>
+    <p class="dica" data-t="padrao.intro">Faixa de avisos, Comece por aqui, resumo no topo, blocos recolhidos com a contagem no título, cartões, item de menu com dica e confirmação com prévia. O app lembra quais blocos ficaram abertos.</p>
+    <div id="demo-agenda"></div>
+  </section>
+  <section class="card" aria-labelledby="t-aparelho">
+    <h2 id="t-aparelho" data-t="aparelho.titulo">Neste aparelho</h2>
+    <p id="guardado-estado" class="dica" role="status"></p>
+    <div class="acoes">
+      <button type="button" class="btn" id="btn-instalar" data-t="aparelho.instalar" hidden>Instalar o app</button>
+    </div>
+    <div id="passos-instalar"></div>
+  </section>
+  <section class="card" aria-labelledby="t-backup">
+    <h2 id="t-backup" tabindex="-1" data-t="backup.titulo">Backup</h2>
+    <p class="dica" id="ultimo-backup"></p>
+    <button type="button" class="btn" id="btn-senha" aria-pressed="false" aria-controls="bloco-exportar" data-t="senha.proteger">Proteger com senha (opcional)</button>
+    <div id="bloco-exportar" hidden>
+      <p class="dica" id="senha-dica" data-t="senha.aviso">Mínimo de 8 caracteres. Sem a senha o backup não abre, e não há recuperação.</p>
+      <div class="campo">
+        <label class="rotulo" for="senha-1" data-t="senha.rotulo">Senha</label>
+        <input id="senha-1" type="password" autocomplete="new-password" autocapitalize="off" autocorrect="off" spellcheck="false" aria-required="true" aria-invalid="false" aria-describedby="senha-dica senha-erro">
+      </div>
+      <div class="campo">
+        <label class="rotulo" for="senha-2" data-t="senha.repita">Repita a senha</label>
+        <input id="senha-2" type="password" autocomplete="new-password" autocapitalize="off" autocorrect="off" spellcheck="false" aria-required="true" aria-invalid="false" aria-describedby="senha-dica senha-erro">
+      </div>
+      <p class="erro" id="senha-erro" role="alert"></p>
+      <button type="button" class="btn sm" data-ver aria-pressed="false" data-t="senha.ver">Mostrar senha</button>
+    </div>
+    <div class="acoes" id="acoes-backup">
+      <button type="button" class="btn" id="btn-exportar" data-t="backup.exportar">Exportar backup</button>
+      <button type="button" class="btn" id="btn-restaurar" data-t="backup.restaurar">Restaurar backup</button>
+      <button type="button" class="btn" id="btn-conferir" data-t="backup.conferir">Conferir um backup</button>
+      <input type="file" id="arquivo-backup" accept="application/json,.json" hidden>
+      <input type="file" id="arquivo-conferir" accept="application/json,.json" hidden>
+    </div>
+    <div id="bloco-abrir" hidden>
+      <p class="dica" id="abrir-dica" data-t="senha.abrir.aviso">Este backup tem senha.</p>
+      <div class="campo">
+        <label class="rotulo" for="senha-abrir" data-t="senha.rotulo">Senha</label>
+        <input id="senha-abrir" type="password" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false" aria-required="true" aria-invalid="false" aria-describedby="abrir-dica abrir-erro">
+      </div>
+      <p class="erro" id="abrir-erro" role="alert"></p>
+      <button type="button" class="btn sm" data-ver aria-pressed="false" data-t="senha.ver">Mostrar senha</button>
+      <div class="acoes">
+        <button type="button" class="btn primario" id="btn-abrir-senha" data-t="senha.abrir">Abrir backup</button>
+        <button type="button" class="btn" id="btn-cancelar-senha" data-t="comum.cancelar">Cancelar</button>
+      </div>
+    </div>
+    <p id="status" role="status" aria-live="polite"></p>
+  </section>
+  <div id="novidades" role="status" data-t-aria-label="novidades.titulo" aria-label="O que mudou nesta versão"></div>
+</main>
+<!-- Um lugar só para os avisos falados (acessibilidade 3): as duas regiões nascem vazias e fora do main; o texto entra depois, por AvisoFalado.avisar. -->
+<div class="so-leitor" id="aviso-falado" role="status" aria-live="polite" aria-atomic="true"></div>
+<div class="so-leitor" id="alerta-falado" role="alert"></div>
+<script src="src/versao.js"></script>
+<script src="src/datas.js"></script>
+<script src="src/paises/BR.js"></script>
+<script src="src/pais.js"></script>
+<script src="src/formatos.js"></script>
+<script src="src/backup.js"></script>
+<script src="src/limpar-texto.js"></script>
+<script src="src/limite.js"></script>
+<script src="src/armazenamento.js"></script>
+<script src="src/barra.js"></script>
+<script src="src/apagar.js"></script>
+<script src="src/dom.js"></script>
+<script src="src/blocos.js"></script>
+<script src="src/cartao-horario.js"></script>
+<script src="src/resumo.js"></script>
+<script src="src/aviso-perto.js"></script>
+<script src="src/barras-soltas.js"></script>
+<script src="src/envio.js"></script>
+<script src="src/persistencia.js"></script>
+<script src="src/rascunho.js"></script>
+<script src="src/erro.js"></script>
+<script src="src/nome.js"></script>
+<script src="src/dia-vira.js"></script>
+<script src="src/janela.js"></script>
+<script src="src/previa-pdf.js"></script>
+<script src="src/atualizacao.js"></script>
+<script src="src/anuncio-de-tela.js"></script>
+<script src="src/aviso-falado.js"></script>
+<script src="src/comece-por-aqui.js"></script>
+<script src="src/faixa-avisos.js"></script>
+<script src="src/item-menu.js"></script>
+<script src="src/previa.js"></script>
+<script src="src/novidades.js"></script>
+<script src="src/instalar.js"></script>
+<script src="src/app.js"></script>
+<script src="src/demo.js"></script>
+<script src="src/demo-agenda.js"></script>
+</body>
+</html>

@@ -1,0 +1,20 @@
+/* Barra de baixo que vira menu lateral no computador (design 40). Diferenças para o CSS do arquivo de regras: (1) os nomes de classe são próprios (`.layout-menu`, `.menu-lateral`, `.menu-rotulo`, `.menu-conteudo`, `.lista-e-detalhe`), porque `.app`, `.nav` e `.rotulo` já existem no app e no molde com outro sentido (`.rotulo` é o rótulo de campo); (2) as consultas de largura valem só na tela (`screen and`) e o menu some ao imprimir; (3) a coluna do conteúdo tem `min-width: 0` e as palavras quebram: com `1fr` solto, uma tabela ou um nome comprido alargava a coluna e a página ganhava rolagem lateral; (4) os itens da barra dividem a largura (`flex: 1 1 0`, `min-width: 0`) e o rótulo quebra: com seis itens ou um nome comprido a barra estourava; (5) o item da seção atual (`aria-current="page"`) ganha cor e fundo pelos tokens (o arquivo não dizia como ele aparece); (6) a altura usa `100vh` com `100dvh` por cima (navegador sem `dvh` não perde o menu) e o menu respeita a área segura da esquerda no celular deitado; (7) o rótulo da faixa de tablet tem 12,75 px (0,75 rem do app), não menos; (8) a lista e o detalhe ficam lado a lado só a partir de 1200 px, 2 partes para 3. Cores só por tokens; controles de 48 px. */
+.layout-menu { display: grid; grid-template-rows: minmax(0, 1fr) auto; min-height: 100vh; min-height: 100dvh; }
+.menu-lateral { order: 2; position: sticky; bottom: 0; display: flex; justify-content: space-around; padding-bottom: env(safe-area-inset-bottom); background: var(--surface); border-top: 1px solid var(--line); }
+.menu-lateral a { flex: 1 1 0; min-width: 0; min-height: 48px; padding: 8px 4px; display: flex; flex-direction: column; align-items: center; gap: 4px; color: var(--muted); text-align: center; text-decoration: none; }
+.menu-lateral a[aria-current="page"] { color: var(--accent); background: var(--accent-soft); font-weight: 700; }
+.menu-rotulo { min-width: 0; font-size: .875rem; overflow-wrap: anywhere; }
+.menu-conteudo { min-width: 0; width: 100%; max-width: 1200px; margin-inline: auto; overflow-wrap: anywhere; }
+@media screen and (min-width: 768px) {
+  .layout-menu { grid-template-columns: 80px minmax(0, 1fr); grid-template-rows: none; }
+  .menu-lateral { order: 0; top: 0; bottom: auto; height: 100vh; height: 100dvh; flex-direction: column; justify-content: flex-start; gap: 8px; padding: 16px 0 16px env(safe-area-inset-left); border-top: 0; border-right: 1px solid var(--line); }
+  .menu-lateral a { flex: 0 0 auto; }
+  .menu-rotulo { font-size: .75rem; }
+}
+@media screen and (min-width: 1200px) {
+  .layout-menu { grid-template-columns: 240px minmax(0, 1fr); }
+  .menu-lateral a { flex-direction: row; justify-content: flex-start; gap: 12px; padding: 12px 16px; text-align: start; }
+  .menu-rotulo { font-size: 1rem; }
+  .lista-e-detalhe { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 24px; }
+}
+@media print { .menu-lateral { display: none; } }

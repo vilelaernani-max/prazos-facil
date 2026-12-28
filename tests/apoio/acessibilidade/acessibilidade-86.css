@@ -1,0 +1,3 @@
+/* O aviso do que o campo recusou fica colado no campo, à vista, e não empurra o resto quando some (acessibilidade 86). Tokens da família: o arquivo de regras usa --atencao com cor de reserva #8a5a00, que no tema escuro fica abaixo de 4,5:1. */
+.aviso-recusa { color: var(--warn); font-weight: 700; min-height: 1.4em; margin: 0.25rem 0 0; overflow-wrap: anywhere; }
+.aviso-recusa:empty::before { content: "\00a0"; }

@@ -1,0 +1,14 @@
+{
+  "name": "prazos-facil",
+  "version": "0.1.0",
+  "private": true,
+  "engines": { "node": "22.x" },
+  "description": "Molde da fábrica de apps: PWA sem build com padrões embutidos.",
+  "scripts": {
+    "test": "node --import ./tests/apoio/preparo.mjs --test \"tests/**/*.test.mjs\"",
+    "test:e2e": "node --test --test-concurrency=1 \"tests/e2e/**/*.e2e.mjs\""
+  },
+  "devDependencies": {
+    "playwright": "1.63.0"
+  }
+}
