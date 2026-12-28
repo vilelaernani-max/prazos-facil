@@ -24,45 +24,25 @@
   <p class="marca" data-marca>Prazos Fácil</p>
   <span class="versao" data-marca id="versao">v0.1.0</span>
 </header>
+<nav class="nav" data-t-aria-label="nav.nome" aria-label="Principal">
+  <a href="#/" data-nav="inicio" data-t="nav.inicio">Início</a>
+  <a href="#/chamados" data-nav="chamados" data-t="nav.chamados">Chamados</a>
+  <a href="#/itens" data-nav="itens" data-t="nav.itens">Itens</a>
+  <a href="#/mais" data-nav="mais" data-t="nav.mais">Mais</a>
+</nav>
 <main id="app" tabindex="-1">
-  <h1 id="t-tela" data-t="app.titulo">Início</h1>
-  <p class="vazio" data-t="app.vazio">Molde da fábrica de apps. Troque este texto pelas telas do app novo.</p>
-  <section class="card" aria-labelledby="t-aparencia">
+  <h1 id="t-tela" data-titulo="Início" data-t="app.titulo">Início</h1>
+  <div id="avisos-tela" role="status"></div>
+  <p id="status" role="status" aria-live="polite"></p>
+  <div id="tela"></div>
+  <section class="card" id="sec-aparencia" hidden aria-labelledby="t-aparencia">
     <h2 id="t-aparencia" data-t="tema.titulo">Aparência</h2>
     <div class="acoes">
       <button type="button" class="btn" id="tema-claro" aria-pressed="true" data-t="tema.claro">Claro</button>
       <button type="button" class="btn" id="tema-escuro" aria-pressed="false" data-t="tema.escuro">Escuro</button>
     </div>
   </section>
-  <section class="card" aria-labelledby="t-itens">
-    <h2 id="t-itens" data-t="itens.titulo">Itens (demonstração)</h2>
-    <p class="dica" data-t="itens.intro">Tela de exemplo das peças do molde: barra fixa de ação, aviso de alterações não salvas, controle de duas abas e apagar em dois passos. Troque pelas telas do app.</p>
-    <form id="form-item" novalidate>
-      <div class="campo">
-        <label class="rotulo" for="item-texto" data-t="item.rotulo">Texto do item</label>
-        <input id="item-texto" name="texto" type="text" autocomplete="off" spellcheck="true" autocorrect="on" autocapitalize="sentences" aria-describedby="erro-texto modo-item aviso-limite">
-        <p class="contador-limite" id="contador-limite" aria-hidden="true" hidden></p>
-        <p class="so-leitor" id="aviso-limite" role="status"></p>
-        <p class="erro" id="erro-texto" role="alert"></p>
-        <p class="dica" id="modo-item" data-t="item.novo">Novo item</p>
-      </div>
-      <div class="acoes">
-        <button type="button" class="btn sm" id="btn-novo" data-t="item.cancelar-edicao" hidden>Cancelar edição</button>
-      </div>
-    </form>
-    <p id="status-itens" class="dica" role="status" aria-live="polite"></p>
-    <p class="vazio" id="vazio-itens" data-t="itens.vazio">Nenhum item ainda.</p>
-    <ul class="lista" id="lista-itens"></ul>
-    <div class="acoes">
-      <button type="button" class="btn perigo" id="btn-apagar-tudo" data-t="itens.apagar-tudo" hidden>Apagar tudo</button>
-    </div>
-  </section>
-  <section class="card" aria-labelledby="t-padrao">
-    <h2 id="t-padrao" data-t="padrao.titulo">Padrão de tela (demonstração)</h2>
-    <p class="dica" data-t="padrao.intro">Faixa de avisos, Comece por aqui, resumo no topo, blocos recolhidos com a contagem no título, cartões, item de menu com dica e confirmação com prévia. O app lembra quais blocos ficaram abertos.</p>
-    <div id="demo-agenda"></div>
-  </section>
-  <section class="card" aria-labelledby="t-aparelho">
+  <section class="card" id="sec-aparelho" hidden aria-labelledby="t-aparelho">
     <h2 id="t-aparelho" data-t="aparelho.titulo">Neste aparelho</h2>
     <p id="guardado-estado" class="dica" role="status"></p>
     <div class="acoes">
@@ -70,7 +50,7 @@
     </div>
     <div id="passos-instalar"></div>
   </section>
-  <section class="card" aria-labelledby="t-backup">
+  <section class="card" id="sec-backup" hidden aria-labelledby="t-backup">
     <h2 id="t-backup" tabindex="-1" data-t="backup.titulo">Backup</h2>
     <p class="dica" id="ultimo-backup"></p>
     <button type="button" class="btn" id="btn-senha" aria-pressed="false" aria-controls="bloco-exportar" data-t="senha.proteger">Proteger com senha (opcional)</button>
@@ -107,7 +87,6 @@
         <button type="button" class="btn" id="btn-cancelar-senha" data-t="comum.cancelar">Cancelar</button>
       </div>
     </div>
-    <p id="status" role="status" aria-live="polite"></p>
   </section>
   <div id="novidades" role="status" data-t-aria-label="novidades.titulo" aria-label="O que mudou nesta versão"></div>
 </main>
@@ -128,7 +107,6 @@
 <script src="src/apagar.js"></script>
 <script src="src/dom.js"></script>
 <script src="src/blocos.js"></script>
-<script src="src/cartao-horario.js"></script>
 <script src="src/resumo.js"></script>
 <script src="src/aviso-perto.js"></script>
 <script src="src/barras-soltas.js"></script>
@@ -136,21 +114,16 @@
 <script src="src/persistencia.js"></script>
 <script src="src/rascunho.js"></script>
 <script src="src/erro.js"></script>
-<script src="src/nome.js"></script>
 <script src="src/dia-vira.js"></script>
 <script src="src/janela.js"></script>
 <script src="src/previa-pdf.js"></script>
 <script src="src/atualizacao.js"></script>
 <script src="src/anuncio-de-tela.js"></script>
 <script src="src/aviso-falado.js"></script>
-<script src="src/comece-por-aqui.js"></script>
 <script src="src/faixa-avisos.js"></script>
 <script src="src/item-menu.js"></script>
-<script src="src/previa.js"></script>
 <script src="src/novidades.js"></script>
 <script src="src/instalar.js"></script>
 <script src="src/app.js"></script>
-<script src="src/demo.js"></script>
-<script src="src/demo-agenda.js"></script>
 </body>
 </html>

@@ -6,7 +6,7 @@ Atualizado em: 2026-12-28 (versão 0.1.0, branch `main`, um commit, sem remoto a
 - Nada publicado. O repositório remoto ainda não existe.
 
 ## Em andamento
-- T-1 do plano (`docs/plano.md`) feita: base do APP-MOLDE 0.13.0 com o nome "Prazos Fácil", versão 0.1.0 nos cinco lugares, spec em `docs/spec/0.1.0.md`. A demonstração do molde segue na tela; as tarefas T-2 em diante a substituem.
+- T-1 do plano (`docs/plano.md`) feita: base do APP-MOLDE 0.13.0 com o nome "Prazos Fácil", versão 0.1.0 nos cinco lugares, spec em `docs/spec/0.1.0.md`. T-2 e T-3 feitas (prazos, dados e backup). T-4, T-5 e T-6 feitas: as telas reais (Início com Decisões do dia, Chamados, Itens, item com garantias e comprovantes, Mais, Backup, Plano, Ajuda, Meus dados) e o .ics substituíram a demonstração do molde. Faltam T-7 (dossiê em PDF), T-8 (cobrança) e T-9. Peso: CASCO 221072 B de 221184 B (margem de 112 B); o dossiê com jsPDF não cabe sem decisão nova do Ernani. Os testes e2e antigos do molde rodam contra `tests/apoio/hospedeira/` (cópia do app demonstração de f8b0911). O teste de saídas iguais precisa ser refeito na T-7.
 
 ## Pendências conhecidas
 - Ícone e marca: o desenho é o do molde (mira); só o `aria-label` mudou. Logo e ícone próprios só com o sim do Ernani.

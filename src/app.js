@@ -1,4 +1,4 @@
-// Ponto de entrada. Troque a tela de demonstração (src/demo.js) pelas telas do app novo; mantenha tema e backup.
+// Ponto de entrada: tema, backup e a carga das telas (src/telas.js e as peças que ela usa).
 (function () {
   var APP = "prazos-facil";
   var t = Idioma.t;
@@ -92,7 +92,7 @@
   function ultimo(d) { return d === null ? t("backup.nunca") : t("backup.ultimo", { n: d }); }
   function mostrarUltimo() { $("ultimo-backup").textContent = ultimo(Backup.situacao(lido(UB), 0, Date.now()).dias); }
   // Sem # (passaria pela Guarda e pelo roteador): só rola e leva o foco.
-  function irParaBackup() { var h = $("t-backup"); h.scrollIntoView({ block: "start" }); h.focus({ preventScroll: true }); }
+  function irParaBackup() { if (location.hash === "#/backup") { var h = $("t-backup"); h.scrollIntoView({ block: "start" }); h.focus({ preventScroll: true }); } else location.hash = "#/backup"; }
   var lembrete = FaixaAvisos.montar({
     id: "backup",
     marcarVisto: function () { guardarAgora(LB); },
@@ -107,11 +107,11 @@
   // Dia vira, aba volta, outra aba exporta ou dados mudam: refaz.
   function recalcular() { mostrarUltimo(); lembrete.atualizar(true); }
   recalcular();
-  VigiarDia.vigiarODia({ hoje: Datas.hojeLocal, aoVirar: recalcular });
+  VigiarDia.vigiarODia({ hoje: Datas.hojeLocal, aoVirar: function () { recalcular(); document.dispatchEvent(new CustomEvent("dia-virou")); } });
   // Gravou ("dados-gravados") ou restaurou ("dados-mudaram"): refaz aqui e nas outras abas (o evento storage não vê o banco).
   var canal = window.BroadcastChannel && new BroadcastChannel(PREFIXO_APP + ":dados");
   ["dados-mudaram", "dados-gravados"].forEach(function (n) { document.addEventListener(n, function () { recalcular(); if (canal) canal.postMessage(1); }); });
-  if (canal) canal.onmessage = recalcular;
+  if (canal) canal.onmessage = function () { recalcular(); document.dispatchEvent(new CustomEvent("dados-de-outra-aba")); };
   window.addEventListener("storage", function (e) { if (!e.key || e.key.indexOf(PREFIXO_APP + ":backup:") === 0) recalcular(); });
 
   // Peças sob demanda (docs/REGRAS-NO-MOLDE.md): cada uma registra PECAS[caminho] = versão no fim. 0 pronta, 1 falhou, 2 versão diferente (aba antiga), 3 sem resposta em 10 s.
@@ -146,9 +146,9 @@
   }
   // Troca de tela (acessibilidade 2): o app novo chama `AppMolde.tela.anunciarTela()` no fim do desenho de cada tela (e `guardarFoco()` antes de navegar por código).
   var tela = AnuncioDeTela.criarAnuncioDeTela({ nomeDoApp: document.title });
-  tela.anunciarTela();
+  // a primeira tela é anunciada por src/telas.js ao terminar de desenhar (aqui seria cedo: ainda não há tela)
   // `AppMolde.avisar`: lugar único dos avisos falados (acessibilidade 3).
-  window.AppMolde = { exportar: exportar, mostrar: mostrar, lerGuardado: lerGuardado, tela: tela, avisar: AvisoFalado.avisar, carregar: function (lista) { return pecas(lista).then(pecaPronta); }, prazos: function () { return AppMolde.carregar(["src/idiomas/sob-demanda/prazos.js", "src/prazos.js"]); } };
+  window.AppMolde = { exportar: exportar, mostrar: mostrar, lerGuardado: lerGuardado, tela: tela, avisar: AvisoFalado.avisar, carregar: function (lista) { return pecas(lista).then(pecaPronta); }, plano: "gratis" };   // plano: "gratis" até a cobrança da Play (T-8) dizer outra coisa
 
   // Depois de importar: conferir e só trocar quando a pessoa confirmar.
   function continuar(r) {
@@ -160,7 +160,7 @@
     Armazenamento.contarTudo().then(function (atual) {
       Restauro.pedir({
         onde: $("acoes-backup"),
-        arquivo: pacote.itens.length + pacote.garantias.length + pacote.chamados.length + pacote.comprovantes.length,   // o texto da confirmação conta tudo como "itens" até a T-4/T-5 refazerem a tela de Backup
+        arquivo: pacote.itens.length + pacote.garantias.length + pacote.chamados.length + pacote.comprovantes.length,   // o texto da confirmação conta tudo como "itens"
         atual: atual.total,
         criadoEm: r.criadoEm,
         aoCancelar: function () { mostrar(t("backup.cancelado")); $("btn-restaurar").focus(); },
@@ -278,6 +278,10 @@
     alvo.focus({ preventScroll: true });
     alvo.scrollIntoView({ block: "start" });
   });
+
+  // As telas (rotas por #) baixam depois da página: ficam fora do peso da página inicial.
+  var TELAS = ["src/idiomas/sob-demanda/prazos.js", "src/prazos.js", "src/idiomas/sob-demanda/telas.js", "src/telas.js", "src/tela-chamados.js", "src/tela-itens.js"];
+  AppMolde.carregar(TELAS).then(function (ok) { if (ok) Telas.iniciar(); });
 
   lerGuardado();
   Persistencia.uso().then(function (u) { if (u && u.fracao > 0.8) mostrar(t("persistencia.pouco-espaco")); });

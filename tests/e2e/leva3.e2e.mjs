@@ -6,7 +6,7 @@ import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:f
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { servir, abrirNavegador, TELAS } from "./ajuda.mjs";
+import { servirHospedeira as servir, abrirNavegador, TELAS } from "./ajuda.mjs";
 import { medirLayout } from "./medidas.mjs";
 
 const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
@@ -519,7 +519,7 @@ test("regra 13: versão nova no ar: o aviso aparece, nada recarrega sozinho, e o
   const copia = mkdtempSync(path.join(tmpdir(), "molde-sw-"));
   cpSync(RAIZ, copia, { recursive: true, filter: (o) => !/[\\/](node_modules|test-results|\.git)([\\/]|$)/.test(o) });
   process.env.MOLDE_RAIZ = copia;
-  const { servir: servirCopia } = await import("./ajuda.mjs?copia-sw");
+  const { servirHospedeira: servirCopia } = await import("./ajuda.mjs?copia-sw");
   delete process.env.MOLDE_RAIZ;
   const servidor = await servirCopia();
   const { contexto, pagina, problemas } = await abrir(TELAS[1], { url: servidor.url });
@@ -529,7 +529,7 @@ test("regra 13: versão nova no ar: o aviso aparece, nada recarrega sozinho, e o
     assert.equal(await pagina.locator("#aviso-versao").count(), 0, "a versão atual não avisa");
     await pagina.fill("#item-texto", "digitado antes da versão nova");
     // publica a versão nova: o sw.js muda
-    const arq = path.join(copia, "sw.js");
+    const arq = path.join(copia, "tests/apoio/hospedeira/sw.js");   // a página de demonstração tem o sw.js dela
     writeFileSync(arq, readFileSync(arq, "utf8").replace('const VERSAO = "0.1.0";', 'const VERSAO = "9.9.9";'));
     await pagina.evaluate(() => { window.__marca = "mesma-pagina"; return navigator.serviceWorker.getRegistration().then((r) => r.update()); });
     await pagina.waitForSelector("#aviso-versao");

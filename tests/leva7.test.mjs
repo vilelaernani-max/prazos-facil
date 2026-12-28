@@ -22,7 +22,7 @@ test("CA-20: versão 0.1.0 nos cinco lugares e a 0.1.0 na frente do CHANGELOG", 
 
 test("CA-15 e CA-18: 404.html e os arquivos novos de src/ estão no CASCO e existem", () => {
   const casco = cascoDoSw(ler("sw.js"));
-  for (const f of ["404.html", "src/blocos.js", "src/cartao-horario.js", "src/aviso-perto.js", "src/barras-soltas.js", "src/demo-agenda.js", "src/nao-achou.js"]) {
+  for (const f of ["404.html", "src/blocos.js", "src/aviso-perto.js", "src/barras-soltas.js", "src/nao-achou.js"]) {
     assert.ok(casco.includes(f), "fora do CASCO: " + f);
     assert.ok(existsSync(new URL("../" + f, import.meta.url)), "não existe: " + f);
   }
@@ -34,14 +34,14 @@ test("CA-15: o 404.html tem a mesma CSP do index.html, h1 com frase de gente, te
   assert.ok(!/unsafe-inline/.test(html) && !/<script>[^<]/.test(html) && !/\sstyle=/.test(html), "script ou estilo dentro da página");
   assert.match(html, /<h1 data-t="naoachou\.titulo">Esta página não existe ou mudou de lugar\.<\/h1>/);
   const hrefs = [...html.matchAll(/<a [^>]*href="([^"]+)"/g)].map((m) => m[1]);
-  assert.deepEqual(hrefs, ["./", "./#t-backup"]);
+  assert.deepEqual(hrefs, ["./", "./#/backup"]);
   assert.match(ler("index.html"), /id="t-backup"/);
   const D33 = nota(33);
   assert.deepEqual(D33.conferirRedirectsD33("", { tem404: existsSync(new URL("../404.html", import.meta.url)) }), []);
 });
 
 test("CA-10 e CA-13: o CSS novo só usa tokens da família (nenhuma cor fixa) e traz os componentes do PR 18", () => {
-  const blocos = [/\.item\.v-cartao\{[^}]*\}/, /\.avatar\{[^}]*\}/, /\.destaque\{[^}]*\}/, /\.pilula\{[^}]*\}/, /\.horario[^{]*\{[^}]*\}/g, /\.selo[^{]*\{[^}]*\}/g, /\.bloco[^{]*\{[^}]*\}/g, /\.aviso-perto[^{]*\{[^}]*\}/g, /\.titulo-grupo\{[^}]*\}/, /mark\.achado\{[^}]*\}/];
+  const blocos = [/\.item\.v-cartao\{[^}]*\}/, /\.avatar\{[^}]*\}/, /\.destaque\{[^}]*\}/, /\.pilula\{[^}]*\}/, /\.selo[^{]*\{[^}]*\}/g, /\.bloco[^{]*\{[^}]*\}/g, /\.aviso-perto[^{]*\{[^}]*\}/g, /\.titulo-grupo\{[^}]*\}/, /mark\.achado\{[^}]*\}/];
   for (const re of blocos) { const achados = CSS.match(re); assert.ok(achados, "falta " + re); for (const a of [].concat(achados)) assert.ok(!/#[0-9a-fA-F]{3,8}\b|rgba?\(|hsla?\(/.test(a), "cor fixa em " + a.slice(0, 40)); }
   for (const [s, v] of [["ok", "ok"], ["warn", "warn"], ["bad", "bad"], ["accent", "accent"]]) {
     assert.match(CSS, new RegExp("\\.v-cartao\\.sit-" + s + "\\{border-left-color:var\\(--" + v + "\\)\\}"));
@@ -51,7 +51,6 @@ test("CA-10 e CA-13: o CSS novo só usa tokens da família (nenhuma cor fixa) e 
   assert.match(CSS, /\.titulo-grupo\{[^}]*position:sticky[^}]*top:0[^}]*background:var\(--bg\)/);
   assert.match(CSS, /mark\.achado\{[^}]*background:var\(--accent-soft\)[^}]*font-weight:700/);
   assert.match(CSS, /\.bloco > summary\{[^}]*min-height:var\(--alvo\)/);
-  assert.match(CSS, /\.horario-nome,\.horario-valor,\.horario-servico\{[^}]*overflow-wrap:anywhere/);
   assert.match(CSS, /\.selo\{[^}]*overflow-wrap:anywhere/);
 });
 

@@ -143,6 +143,24 @@
     }).map(function (x) { return x.d; });
   }
 
-  return { somarDias: somarDias, somarMeses: somarMeses, diasEntreDatas: diasEntreDatas, ehDiaUtil: ehDiaUtil, diasUteisA: diasUteisA,
+  // Registros do banco (T-3) -> o formato das contas acima. item: { id, texto, dataRecebimento, duravel }; garantia: { itemId, tipo, inicio, fim | meses, quem }; chamado: { id, itemId, empresa, protocolo, prazo }.
+  function paraCalculo(item, garantias) {
+    return { id: item.id, nome: item.texto, tipo: item.tipo, recebidoEm: item.dataRecebimento, duravel: item.duravel,
+      garantias: (Array.isArray(garantias) ? garantias : []).filter(function (g) { return g && g.itemId === item.id; }).map(function (g) { return { tipo: g.tipo, inicio: g.inicio, fim: g.fim, meses: g.meses, quem: g.quem }; }) };
+  }
+  // As decisões do dia a partir do que está guardado. Nada resolvido fica de fora aqui: quem dispensa uma decisão é a tela (a lista `vistas` guarda a chave de cada uma).
+  function decisoesDosRegistros(itens, garantias, chamados, hoje) {
+    var lista = (Array.isArray(itens) ? itens : []).filter(function (i) { return i && typeof i === "object"; }).map(function (i) { return paraCalculo(i, garantias); });
+    var cs = (Array.isArray(chamados) ? chamados : []).filter(function (c) { return c && typeof c === "object"; }).map(function (c) { return { id: c.id, protocolo: c.protocolo, itemId: c.itemId, prazoPrometido: c.prazo }; });
+    return decisoesDoDia(lista, cs, hoje).map(function (d) { return Object.assign({ chave: d.tipo + ":" + (d.chamadoId !== undefined ? d.chamadoId : d.itemId) + ":" + d.data }, d); });
+  }
+  // Situação de um prazo em relação a hoje: "vencido" (já passou), "hoje", "perto" (até 30 dias) ou "longe"; `dias` é quantos faltam (negativo se passou).
+  function situacao(fim, hoje) {
+    var dias = diasEntreDatas(hoje, fim);
+    if (dias === null) return null;
+    return { dias: dias, estado: dias < 0 ? "vencido" : dias === 0 ? "hoje" : dias <= ANTECEDENCIA ? "perto" : "longe" };
+  }
+
+  return { paraCalculo: paraCalculo, decisoesDosRegistros: decisoesDosRegistros, situacao: situacao, somarDias: somarDias, somarMeses: somarMeses, diasEntreDatas: diasEntreDatas, ehDiaUtil: ehDiaUtil, diasUteisA: diasUteisA,
     prazoPrometido: prazoPrometido, garantiaLegal: garantiaLegal, garantiasDoItem: garantiasDoItem, decisoesDoDia: decisoesDoDia };
 });

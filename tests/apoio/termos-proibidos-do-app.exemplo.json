@@ -1,6 +1,6 @@
 {
   "termos": [
     { "proibido": "corrida", "use": "viagem", "motivo": "No Translado a palavra do produto é viagem.", "exceto": [] },
-    { "proibido": "cliente", "use": "passageiro", "motivo": "Exemplo com limite: só no catálogo pt-BR e liberado numa chave.", "idiomas": ["pt-BR"], "exceto": ["app.vazio"] }
+    { "proibido": "cliente", "use": "passageiro", "motivo": "Exemplo com limite: só no catálogo pt-BR e liberado numa chave.", "idiomas": ["pt-BR"], "exceto": ["nav.inicio"] }
   ]
 }

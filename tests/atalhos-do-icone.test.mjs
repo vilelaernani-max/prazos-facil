@@ -20,6 +20,7 @@ export function conferirAtalhos(manifest, html) {
     try { u = new URL(a.url, "https://app.exemplo.test/"); } catch { problemas.push(`"${a.name}": endereço inválido`); continue; }
     if (u.origin !== "https://app.exemplo.test" || a.url.startsWith("/") || /^[a-z]+:/i.test(a.url)) { problemas.push(`"${a.name}": o atalho tem de ficar dentro do app`); continue; }
     const ancora = decodeURIComponent(u.hash.slice(1));
+    if (ancora.startsWith("/")) continue; // rota do roteador do app (#/item/novo): não é id, e o e2e abre cada uma
     if (ancora && !new RegExp(`\\bid="${ancora.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}"`).test(html)) problemas.push(`"${a.name}": a âncora #${ancora} não existe no index.html`);
   }
   return problemas;
@@ -41,6 +42,7 @@ test("a conferência pega cada defeito (o atalho ruim não passa)", () => {
   assert.match(conferirAtalhos({ shortcuts: [bom[0], { name: "Fora", url: "https://outro.exemplo/" }] }, html).join(), /dentro do app/);
   assert.match(conferirAtalhos({ shortcuts: [bom[0], { name: "Raiz", url: "/#t-backup" }] }, html).join(), /dentro do app/);
   assert.match(conferirAtalhos({ shortcuts: [bom[0], { name: "Some", url: "./#nao-existe" }] }, html).join(), /não existe no index\.html/);
+  assert.deepEqual(conferirAtalhos({ shortcuts: [bom[0], { name: "Rota", url: "./#/item/novo" }] }, html), []);
   assert.match(conferirAtalhos({ shortcuts: [bom[0], { name: "Com ícone", url: "./", icons: [] }] }, html).join(), /ícone do atalho/);
   assert.match(conferirAtalhos({ shortcuts: [bom[0], { name: "", url: "./" }] }, html).join(), /sem nome/);
 });

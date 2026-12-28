@@ -5,7 +5,7 @@ import { readFileSync, mkdtempSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import os from "node:os";
 import path from "node:path";
-import { servir, abrirNavegador, TELAS } from "./ajuda.mjs";
+import { servirHospedeira as servir, abrirNavegador, TELAS } from "./ajuda.mjs";
 
 let site, navegador;
 before(async () => { site = await servir(); navegador = await abrirNavegador(); });

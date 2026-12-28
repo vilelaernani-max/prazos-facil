@@ -105,10 +105,10 @@ test("todo arquivo de src/ está no casco do service worker (arquivo novo entra 
 });
 
 // Peças sob demanda (0.12.0, docs/REGRAS-NO-MOLDE.md): fora do index.html de propósito; o app.js as baixa quando a pessoa pede e cada uma está no CASCO.
-const SOB_DEMANDA = ["src/restauro.js", "src/backup-conferir.js", "src/idiomas/sob-demanda/conferir.js", "src/idiomas/sob-demanda/dinheiro.js", "src/rotulos-de-dinheiro.js", "src/demo-dinheiro.js", "src/prazos.js", "src/idiomas/sob-demanda/prazos.js"];
+const SOB_DEMANDA = ["src/restauro.js", "src/backup-conferir.js", "src/idiomas/sob-demanda/conferir.js", "src/prazos.js", "src/idiomas/sob-demanda/prazos.js", "src/idiomas/sob-demanda/telas.js", "src/valor.js", "src/ics.js", "src/telas.js", "src/tela-chamados.js", "src/tela-itens.js"];
 test("todo arquivo de src/ é carregado pelo index.html (menos as peças sob demanda, que o app.js baixa e estão no CASCO)", () => {
   const html = ler("index.html") + ler("404.html");   // o 404.html carrega o src/nao-achou.js
-  const app = ler("src/app.js") + ler("src/demo-agenda.js");   // quem baixa as peças: o app.js (backup) e a demonstração (cobranças)
+  const app = ler("src/app.js") + ler("src/telas.js") + ler("src/tela-itens.js");   // quem baixa as peças: o app.js (backup, telas) e as telas (valor, agenda .ics)
   for (const f of FONTES_JS) {
     if (SOB_DEMANDA.includes(f)) {
       assert.ok(!html.includes('src="' + f + '"'), "sob demanda não vai no index.html: " + f);

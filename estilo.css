@@ -98,18 +98,6 @@ input[aria-invalid="true"],textarea[aria-invalid="true"]{border:2px solid var(--
 .avatar-m{width:44px;height:44px}
 .destaque{border:2px solid var(--accent);background:var(--accent-soft)}
 .pilula{display:inline-flex;align-items:center;min-height:28px;padding:2px 12px;border-radius:999px;background:var(--accent);color:var(--on-accent);font-size:.9rem;font-weight:700}
-/* Cartão de horário (src/cartao-horario.js): hora à esquerda, nome, valor, serviço e selos; texto dinâmico quebra em qualquer lugar. */
-.horario{display:flex;flex-wrap:wrap;align-items:flex-start;gap:4px 8px}
-.horario-hora{display:flex;flex:none;flex-direction:column;min-width:min(3.5rem,100%);max-width:100%;font-variant-numeric:tabular-nums}
-.horario-ini{font:700 1.1rem/1.2 var(--display);overflow-wrap:anywhere}
-.horario-fim{color:var(--muted);font-size:.875rem;overflow-wrap:anywhere}
-.horario-corpo{flex:1 1 5rem;min-width:0}
-.horario-topo{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 12px}
-.horario-nome,.horario-valor,.horario-servico{margin:0;min-width:0;overflow-wrap:anywhere}
-.horario-nome{font-weight:700}
-.horario-valor{font-variant-numeric:tabular-nums}
-.horario-servico{color:var(--muted);font-size:.9rem}
-.horario-selos{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0}
 .selo{display:inline-flex;max-width:100%;align-items:center;min-height:28px;padding:2px 8px;border-radius:999px;font-size:.875rem;font-weight:700;overflow-wrap:anywhere}
 .selo.ok{background:var(--ok-soft);color:var(--ok)}
 .selo.warn{background:var(--warn-soft);color:var(--warn)}
@@ -163,8 +151,6 @@ body:has(#aviso-versao) #aviso-instalar{display:none}
 .contador-limite{margin:6px 0 0;font-size:.875rem;font-variant-numeric:tabular-nums;color:var(--muted)}
 input[aria-invalid="true"]~.contador-limite{color:var(--bad);font-weight:700}
 /* Aviso do nome arrumado (src/nome.js). */
-.nome-aviso:not(:empty){display:flex;flex-wrap:wrap;align-items:center;gap:8px}
-.nome-aviso button{min-height:var(--alvo);padding:6px 16px;border:1px solid var(--accent);border-radius:12px;background:transparent;color:var(--accent);font-weight:700;cursor:pointer}
 
 /* ---- Peças do molde 0.5.0, leva 4 (acessibilidade): só tokens da família ---- */
 /* Regiões dos avisos falados (src/aviso-falado.js): fora da vista, mas dentro da janela (o .so-leitor comum tem margem de -1px). */
@@ -187,17 +173,14 @@ mark.achado{background:var(--accent-soft);color:inherit;font-weight:700;border-r
 .nao-achou .btn{display:inline-flex;align-items:center;text-decoration:none}
 
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
-/* ---- Peças do molde 0.9.0 (src/comece-por-aqui.js, faixa-avisos.js, item-menu.js e a lista de cartões): só tokens da família; nenhuma cor, fonte ou tamanho de toque novo ---- */
+/* ---- Peças do molde 0.9.0 (src/faixa-avisos.js, item-menu.js e a lista de cartões): só tokens da família; nenhuma cor, fonte ou tamanho de toque novo ---- */
+.faixa-avisos{min-width:0;margin:12px 0 0;padding:12px 16px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+.faixa-titulo{margin:0 0 4px;overflow-wrap:anywhere}
+.faixa-nome{margin:0;min-width:0;font-weight:700;overflow-wrap:anywhere}
+.faixa-avisos .acoes{margin-top:8px}
 a.btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
 /* Comece por aqui e faixa de avisos: cartão com título, lista e botões de 44 px; o texto do usuário quebra em qualquer lugar. */
-.comece,.faixa-avisos{min-width:0;margin:12px 0 0;padding:12px 16px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
 .faixa-avisos{border-color:var(--accent)}
-.comece-titulo,.faixa-titulo{margin:0 0 4px;overflow-wrap:anywhere}
-.comece-progresso{margin:0}
-.comece-lista{list-style:decimal;margin-top:8px;padding-left:1.5rem}
-.comece-passo-topo{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 8px}
-.comece-passo-titulo,.faixa-nome{margin:0;min-width:0;font-weight:700;overflow-wrap:anywhere}
-.comece-passo .acoes,.faixa-avisos .acoes{margin-top:8px}
 .faixa-avisos .lista{margin-top:4px}
 .faixa-texto{margin:2px 0 0}
 .faixa-avisos .item:first-child{border-top:0}
@@ -221,7 +204,7 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
 .cartao-campos dd{margin:0;overflow-wrap:anywhere}
 .titulo-secao{margin:24px 0 0;font:700 1.1rem/1.25 var(--display);overflow-wrap:anywhere}
 /* Tela estreita (abaixo de 200 px: zoom de 400% em 640 px ou mais): menos recuo para o botão e o valor caberem sem partir palavra. */
-@media screen and (max-width:200px){:root{--gutter:8px}.card{padding:12px}.comece,.faixa-avisos,.resumo{padding:8px}.comece-lista{padding-left:1.25rem}.item.v-cartao{padding:8px}.btn,.btn.sm{padding-left:8px;padding-right:8px}.bloco > summary{padding:8px}}
+@media screen and (max-width:200px){:root{--gutter:8px}.card{padding:12px}.faixa-avisos,.resumo{padding:8px}.item.v-cartao{padding:8px}.btn,.btn.sm{padding-left:8px;padding-right:8px}.bloco > summary{padding:8px}}
 /* Peças do molde 0.11.0: janela com a prévia do PDF (src/previa-pdf.js), só tokens da família. */
 .previa-pdf{width:min(720px,100%);overflow-x:hidden;overflow-y:auto;padding-top:0;padding-bottom:0}
 .previa-pdf-nome{margin:0 0 8px;overflow-wrap:anywhere}
@@ -232,3 +215,21 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
 .previa-pdf .folha-topo,.previa-pdf-acoes{position:sticky;z-index:1;margin:0;padding:12px 0;background:var(--surface)}
 .previa-pdf .folha-topo{top:0}
 .previa-pdf-acoes{bottom:0;padding-bottom:calc(12px + env(safe-area-inset-bottom))}
+
+/* ---- Telas do Prazos Fácil (T-4 a T-6): só tokens da família ---- */
+.nav{display:flex;gap:4px;padding:0 var(--gutter);border-bottom:1px solid var(--line);background:var(--surface)}
+.nav a{display:flex;flex:1 1 0;min-width:0;align-items:center;justify-content:center;min-height:var(--alvo);padding:4px 2px;border-bottom:3px solid transparent;color:var(--muted);font-weight:700;font-size:.95rem;text-align:center;text-decoration:none;overflow-wrap:break-word}
+@media screen and (max-width:359px){.nav a{font-size:.8rem}}
+.nav a[aria-current="page"]{border-bottom-color:var(--accent);color:var(--accent)}
+@media (hover:hover){.nav a:hover{background:var(--accent-soft)}}
+.btn.grande{flex:1 1 100%;min-height:56px}
+#avisos-tela:empty{display:none}
+#avisos-tela .banner:first-child{margin-top:0}
+#status:empty{display:none}
+.chamado-disse{margin:8px 0 0;overflow-wrap:anywhere;white-space:pre-line}
+.miniatura{display:block;max-width:100%;max-height:160px;margin:0 0 8px;border-radius:8px;object-fit:contain}
+input[type=file]{max-width:100%;font-size:.9rem}
+select{max-width:100%}
+h1,h2,.item-menu-titulo{overflow-wrap:anywhere}
+#tela > .acoes:first-child{margin-top:12px}
+html:is([data-tela-atual="chamado-novo"],[data-tela-atual="chamado"],[data-tela-atual="item-novo"],[data-tela-atual="item-editar"]) .faixa-avisos{display:none}

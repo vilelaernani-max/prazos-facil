@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { servir, abrirNavegador, TELAS } from "./ajuda.mjs";
+import { servirHospedeira as servir, abrirNavegador, TELAS } from "./ajuda.mjs";
 
 const AQUI = path.dirname(fileURLToPath(import.meta.url));
 const FIXTURE = path.resolve(AQUI, "../fixtures/copia-0.1.0.json");

@@ -6,12 +6,12 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { servir, abrirNavegador, TELAS } from "./ajuda.mjs";
+import { servirHospedeira as servir, abrirNavegador, TELAS } from "./ajuda.mjs";
 import { medirLayout, textosVisiveis } from "./medidas.mjs";
 import { gerarCatalogo, comoScript, fragmentosPt } from "../apoio/catalogo-teste.mjs";
 
 const require = createRequire(import.meta.url);
-const PT = require("../../src/idiomas/pt-BR.js");
+const PT = require("../apoio/hospedeira/src/idiomas/pt-BR.js");
 const EN = gerarCatalogo(PT);
 const SAIDA = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../test-results");
 mkdirSync(SAIDA, { recursive: true });

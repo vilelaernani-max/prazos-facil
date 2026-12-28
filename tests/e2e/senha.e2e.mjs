@@ -5,7 +5,7 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import nodeCrypto from "node:crypto";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { servir, abrirNavegador, TELAS } from "./ajuda.mjs";
+import { servirHospedeira as servir, abrirNavegador, TELAS } from "./ajuda.mjs";
 import { medirLayout } from "./medidas.mjs";
 
 const PREFIXO = /PREFIXO_APP = "([^"]+)"/.exec(readFileSync(path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../src/versao.js"), "utf8"))[1];

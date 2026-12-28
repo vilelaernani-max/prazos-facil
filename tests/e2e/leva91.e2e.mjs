@@ -1,7 +1,7 @@
 // 0.9.1 (docs/spec/0.9.1.md), no navegador de verdade: achados do ataque (M1, M2, m1, m2, m4, m5, m8, m12) e da revisão visual (1 a 9) da 0.9.0.
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
-import { servir, abrirNavegador } from "./ajuda.mjs";
+import { servirHospedeira as servir, abrirNavegador } from "./ajuda.mjs";
 import { ACEITOS, RECUSADOS } from "../apoio/enderecos.mjs";
 
 let site, navegador;

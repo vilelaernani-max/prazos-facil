@@ -10,7 +10,7 @@ import { lerCodigo } from "./apoio/sem-comentarios.mjs";
 const require = createRequire(import.meta.url);
 const Limite = require("../src/limite.js");
 const Backup = require("../src/backup.js");
-const D = require("../src/demo-dinheiro.js");
+const D = require("../src/valor.js");
 const Armazenamento = require("../src/armazenamento.js");
 const MAX = Limite.VALOR_MAXIMO;
 const OPCOES = { app: "prazos-facil", versaoApp: "0.13.0", criadoEm: "2026-12-26T10:00:00-03:00" };
@@ -112,5 +112,6 @@ test("M1 (propriedade): tudo que o Exportar aceita o Restaurar aceita, com acent
 test("B3: recusar itens demais diz o que fazer, e a mensagem do limite existe nos três catálogos", () => {
   const lista = Array.from({ length: Armazenamento.MAX_ITENS + 1 }, (_, i) => item("d" + i, 100));
   assert.throws(() => Armazenamento.prepararImportacao({ itens: lista }), /itens demais no backup \(limite 10000\); apague os que não precisa mais e tente de novo/);
-  for (const chave of ["armazenamento.erro.demais", "item.quase-cheio", "backup.erro.exportar-grande"]) for (const l of ["pt-BR", "en", "es"]) assert.ok(chave in require("../src/idiomas/" + l + ".js"), l + " sem " + chave);
+  for (const chave of ["armazenamento.erro.demais", "backup.erro.exportar-grande"]) for (const l of ["pt-BR", "en", "es"]) assert.ok(chave in require("../src/idiomas/" + l + ".js"), l + " sem " + chave);
+  assert.match(require("../src/idiomas/sob-demanda/telas.js")["pt-BR"]["plano.limite-aviso"], /continua aqui/);   // a mensagem do limite do plano grátis vive no catálogo das telas (a do molde, item.quase-cheio, saiu com a demonstração)
 });

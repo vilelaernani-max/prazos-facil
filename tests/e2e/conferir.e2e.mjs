@@ -32,9 +32,10 @@ async function abrir(tela, tema = "claro", lista, { semSw = false, antes } = {})
   const problemas = [];
   pagina.on("pageerror", (e) => problemas.push("erro de página: " + e.message));
   pagina.on("console", (m) => { if (m.type() === "error") problemas.push("console: " + m.text()); });
-  await pagina.goto(site.url);
+  await pagina.goto(site.url + "#/backup");   // o backup mora na tela Backup (#/backup) do Prazos Fácil, não na página inicial
   await pagina.waitForSelector('html[data-pronto="1"]');
-  if (tema === "escuro") await pagina.click("#tema-escuro");
+  await pagina.waitForSelector("#sec-backup:not([hidden])");
+  if (tema === "escuro") await pagina.evaluate(() => Tema.escolher("escuro"));
   if (lista) await pagina.evaluate(async (l) => { await Armazenamento.substituirTudo(Armazenamento.prepararImportacao({ itens: l })); document.dispatchEvent(new CustomEvent("dados-mudaram")); await new Promise((r) => setTimeout(r, 50)); }, lista);
   if (antes) { await pagina.evaluate(antes); await pagina.reload(); await pagina.waitForSelector('html[data-pronto="1"]'); }
   return { contexto, pagina, problemas };
@@ -196,7 +197,7 @@ test("CA-14 e CA-15: a peça é sob demanda: nada de conferir nem de restaurar b
     for (const f of ["/src/backup-conferir.js", "/src/restauro.js", "/src/idiomas/sob-demanda/conferir.js"]) assert.equal(depois.filter((x) => x === f).length, 1, "baixou uma vez: " + f);
     // Restaurar numa página nova baixa só o restauro
     const outra = await contexto.newPage();
-    await outra.goto(site.url); await outra.waitForSelector('html[data-pronto="1"]');
+    await outra.goto(site.url + "#/backup"); await outra.waitForSelector("#sec-backup:not([hidden])");
     const [fc] = await Promise.all([outra.waitForEvent("filechooser"), outra.click("#btn-restaurar")]);
     await fc.setFiles({ name: "r.json", mimeType: "application/json", buffer: Buffer.from(VALIDO) });
     await outra.waitForSelector("#confirmar-restauro");
@@ -527,7 +528,7 @@ test("M3: com o app aberto o dia vira (relógio avança 9 dias): 'Último backup
     const t0 = new Date(2026, 11, 26, 10, 0, 0);
     await pagina.clock.install({ time: t0 });
     await pagina.addInitScript(([k, v]) => { if (!localStorage.getItem(k)) localStorage.setItem(k, v); }, [UB, String(t0.getTime())]);
-    await pagina.goto(site.url);
+    await pagina.goto(site.url + "#/backup");
     await pagina.waitForSelector('html[data-pronto="1"]');
     await pagina.evaluate(async (l) => { await Armazenamento.substituirTudo(Armazenamento.prepararImportacao({ itens: l })); document.dispatchEvent(new CustomEvent("dados-mudaram")); }, MUITOS);
     await pagina.clock.runFor(200);
@@ -555,7 +556,7 @@ test("B6: exportar numa aba atualiza a outra (evento storage): 'hoje' e o lembre
     await pagina.waitForFunction((sel) => { const s = document.querySelector(sel); return s && !s.hidden; }, LEMBRETE);
     assert.equal(await pagina.textContent("#ultimo-backup"), "Último backup: há 30 dias.");
     const outra = await contexto.newPage();
-    await outra.goto(site.url); await outra.waitForSelector('html[data-pronto="1"]');
+    await outra.goto(site.url + "#/backup"); await outra.waitForSelector("#sec-backup:not([hidden])");
     await Promise.all([outra.waitForEvent("download"), outra.click("#btn-exportar")]);
     await pagina.waitForFunction(() => document.getElementById("ultimo-backup").textContent === "Último backup: hoje.", null, { timeout: 10000 });
     await pagina.waitForFunction((sel) => document.querySelector(sel).hidden, LEMBRETE);
@@ -699,7 +700,7 @@ test("M3: o dia que vira é o do fuso do aparelho, não o UTC (22h em São Paulo
     const t0 = new Date("2026-12-26T22:00:00-03:00");
     await pagina.clock.install({ time: t0 });
     await pagina.addInitScript(([k, v]) => { if (!localStorage.getItem(k)) localStorage.setItem(k, v); }, [UB, String(t0.getTime())]);
-    await pagina.goto(site.url);
+    await pagina.goto(site.url + "#/backup");
     await pagina.waitForSelector('html[data-pronto="1"]');
     await pagina.clock.runFor(200);
     assert.equal(await pagina.textContent("#ultimo-backup"), "Último backup: hoje.");

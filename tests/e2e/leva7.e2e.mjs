@@ -2,7 +2,7 @@
 // aviso ao lado do botão (CA-16, acessibilidade 74) e barras que soltam com zoom (CA-17, acessibilidade 70). 320, 390x844, 1280 (e as telas da 4b onde a medida muda), claro e escuro.
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
-import { servir, abrirNavegador, TELAS } from "./ajuda.mjs";
+import { servirHospedeira as servir, abrirNavegador, TELAS } from "./ajuda.mjs";
 import { carregar, chamar } from "../apoio/design/carregar.mjs";
 import { readFileSync } from "node:fs";
 

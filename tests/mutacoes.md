@@ -14,24 +14,18 @@ Cada linha é um defeito plantado numa cópia do molde (`python3 tools/mutar.py`
 | M8 | apagar sem trava de toque duplo (flag e `disabled` removidos) | e2e apagar item (conta chamadas a `apagarItem`) |
 | M9 | "APAGAR" comparado com `trim().toUpperCase()` | unit `apagar.test`; e2e apagar tudo |
 | M10 | restauração aplica antes da confirmação | e2e restaurar (3 falhas) |
-| M11 | erro de campo sem `scrollIntoView` | e2e erro de campo (7 falhas) |
 | M12 | restaurar sem validar os itens do arquivo | e2e arquivo forjado |
-| M13 | erro de campo sem `aria-invalid` | e2e erro de campo (7 falhas) |
 | M14 | `.item-texto` sem `overflow-wrap` (e-mail de 120 caracteres) | e2e tudo aberto + barra (19 falhas) |
 | M15 | `.banner` sem `overflow-wrap` | e2e apagar item / tudo aberto (7 falhas) |
 | M16 | apagar tudo sem conferir a assinatura (dados mudaram em outra aba) | e2e apagar tudo com outra aba |
 | M17 | `Date.now() \| 0` ao gravar | só o e2e do carimbo (a primeira versão do teste NÃO pegou: o valor truncado ainda cabia na faixa; o teste "carimbo é a hora real" foi acrescentado e agora pega) |
 | M18 | restauração engole o erro de gravação (parcial) | e2e restaurar com disco cheio |
-| M19 | foco do campo com erro removido | e2e erro de campo (8 falhas) |
 | A5 | `apagarItem` ignora `esperado` (achado do atacante) | unit `armazenamento.test` (2, com IndexedDB falso); e2e "Apagar" na aba B depois de editar na A |
 | M20 | classe de invisíveis antiga (sem Hangul, braille vazio, tags, U+034F, U+061C, U+180B-D) | unit `armazenamento.test` (tabela de invisíveis); o e2e não pega sozinho |
 | M21 | texto sem glifo aceito pela validação | unit `armazenamento.test` (2) |
-| M22 | tela não confere glifo ("ㅤ⠀" grava) | e2e texto sem glifo na tela e no backup |
-| M23 | restaurar backup limpa o texto digitado e não salvo | e2e restaurar com rascunho |
 | M24 | `prepararImportacao` volta a usar objeto (`vistos = {}`): id `constructor` dá "id repetido" falso | unit `armazenamento.test` |
 | M25 | fuso `+99:99` aceito em `formatarData` | unit `restauro.test` |
 | M26 | rótulo longo em "Exportar backup" (quebra em 2 linhas em 320) | e2e aviso de apagar em 320 (altura ≤ 48 px) |
-| M27 | Enter bloqueado no campo (só o botão da barra grava) | e2e tela baixa 390×420 com 30 itens |
 
 Observações
 - M8 só passou a ser pego depois de contar chamadas a `Armazenamento.apagarItem`: apagar duas vezes é idempotente no banco, então contar `delete` não bastava.
@@ -56,7 +50,6 @@ Rodada de 06/12/2026 com `python3 tools/mutar.py N1 ... N14` (cada defeito numa 
 | N10 | frase solta no HTML (`data-t` removido de um título) | unit `textos.test` (HTML) |
 | N11 | data do restauro convertida para o fuso do aparelho (sem `timeZone: "UTC"`) | unit `formatos.test` e `compat.test` (trocam o `TZ` do processo) |
 | N12 | valor passado a `t` lido como chave | unit `idioma.test` (critério 5) |
-| N13 | texto pt-BR fixo na tela com o catálogo `en` | unit `textos.test`; e2e `idioma.e2e` (3 falhas, uma por tamanho de tela) |
 | N14 | `.banner` sem `overflow-wrap` (e-mail de 120 caracteres no aviso de apagar, catálogo `en` 40% mais longo) | unit `css.test`; e2e `idioma.e2e` (3 falhas, uma por tamanho de tela) |
 
 Observações
@@ -85,7 +78,6 @@ N1 a N14 rodadas de novo depois das correções: todas pegas (N1 agora só pelo 
 | N27 | `validarCpf` em `src/app.js` | unit `textos.test` (critério 12) |
 | N28 | `data-pix` no `index.html` | unit `textos.test` (critério 12) |
 | N29 | `.campo-cep` no `estilo.css` | unit `textos.test` (critério 12) |
-| N30 | `modo.textContent = "novo"` (uma palavra, minúscula) | unit `textos.test` (5a); o verificador antigo deixava passar |
 | N31 | `setAttribute("aria-label", ... "barra")` | unit `textos.test` (5a) |
 | N32 | `alert("ok")` | unit `textos.test` (5a) |
 | N33 | `"3 itens"` no código | unit `textos.test` (5b) |
@@ -661,7 +653,6 @@ Achados do reataque da 0.7.1. Suíte `senha`. `python3 tools/mutar.py SN47 SN48 
 | RS4 | detalhe e período sem `overflow-wrap:anywhere` | unit `leva8` (CSS) e e2e `leva8` (texto de 120 letras) |
 | RS5 | detalhe vazio continua à vista | e2e `leva8` (atualizar) |
 | RS6 | `atualizar` troca também o que não veio | e2e `leva8` (atualizar) |
-| RS7 | resumo depois dos blocos na demonstração | e2e `leva8` e unit `leva8` |
 | RS8 | `src/resumo.js` fora do CASCO | unit `leva8` e `sw` |
 | RS9 | detalhe e período com cor sem contraste | e2e `leva8` (contraste nos dois temas) |
 | RS10 | valor sem `aria-live` | e2e `leva8` |
@@ -703,13 +694,8 @@ Todos rodam `tests/leva9.test.mjs` (sem navegador) e, se ele não pegar, `tests/
 | Mutante | Defeito plantado | Quem pega |
 |---|---|---|
 | CP1, FA1 | peça aceita qualquer id | e2e (RangeError) |
-| CP2 | "feito" vale qualquer valor verdadeiro | e2e CA-4 |
-| CP3 | não some quando tudo está feito | e2e CA-4 |
 | CP4, FA18, FA21 | passo sem título, aviso sem nome ou sem id entra | e2e |
-| CP5 | link `javascript:` fica como botão sem endereço | e2e (conta os links) |
 | CP6, FA19 | mesma lista reescreve a tela (o foco se perde) | e2e CA-5 e CA-9 |
-| CP7 | foco no link se perde ao atualizar com lista nova | e2e CA-5 |
-| CP8 | contagem de feitos errada | e2e CA-2 |
 | CP9, FA20, IM5 | texto do usuário entra como HTML | e2e (nenhum `img`, texto igual ao digitado) |
 | CP10 | lista sem número | e2e CA-2 |
 | CP11, IM6, LC3, LC4 | texto longo sem quebra | e2e (160 a 1280 px, texto fora da caixa) |
@@ -729,14 +715,12 @@ Todos rodam `tests/leva9.test.mjs` (sem navegador) e, se ele não pegar, `tests/
 | IM4 | item sem altura mínima de 44 px | e2e (item sem dica) |
 | PV1, PV10, PV11 | prévia sem "até", singular no plural, zero sem frase própria | unit CA-12 |
 | PV2, PV3, PV4, PV5 | destaque passa do total, zero aparece, decimal arredonda para cima, texto numérico vale | unit CA-12 |
-| PV6 | chaves próprias do app ignoradas | unit CA-12 |
 | PV7, PV8 | confirmação neutra continua em perigo; rótulo do app ignorado | e2e CA-13 |
 | PV9 | `Apagar` sem opções vira neutro (regressão) | e2e CA-13 |
 | PV13 | o foco da confirmação não começa em Cancelar | e2e CA-13 |
 | LC1 | valor e data podem quebrar | e2e (e unit) |
 | LC2 | valor sem rolagem própria (passa do cartão a 160 px) | e2e |
 | LC6 | link com cara de botão volta a ficar sublinhado | e2e CA-3 |
-| LC7 | demonstração sem a lista de cartões | e2e |
 
 ## 0.9.1: correções do ataque e da revisão visual da 0.9.0 (`RA2` a `RA25`; o RA1, "clique repetido chama `marcarVisto` de novo", é defesa dupla: o botão pendente já está desligado, então o mutante não muda nada que se veja)
 
@@ -758,7 +742,6 @@ Rodam `tests/leva91.test.mjs` (sem navegador) e, se ele não pegar, `tests/e2e/l
 | RA20 | "Marcar como visto" vazado | e2e V8 |
 | RA21, RA22, RA23 | Histórico volta a parágrafo; menu sem seta; menu colado no botão seguinte | e2e V5 e V6 |
 | RA24 | tela estreita sem menos recuo (palavra partida em 160 e 195 px) | e2e V1 e V2 |
-| RA25 | faixa fora do topo na demonstração | e2e V7 |
 
 ## 0.10.0: atualização que chega e termos proibidos (rodada de 25/12/2026, um por vez com `python3 tools/mutar.py AT1 ...`)
 Cada defeito foi plantado numa cópia. "unit" = `tests/atualizacao-padrao.test.mjs`, `sw.test`, `atualizacao.test` e `seguranca.test` (ou `termos.test` nos TP); "e2e" = `tests/e2e/atualizacao-real.e2e.mjs`.
@@ -813,7 +796,6 @@ Cada linha: o resultado da rodada de 25/12/2026 está no relatório da entrega; 
 | PD13 | título de 120 caracteres sem quebra | e2e (medidas em 320) |
 | PD14 | o botão Fechar não fecha | unit; e2e |
 | PD15 | CSP sem `frame-src blob:` | e2e (iframe bloqueado, erro de console) |
-| PD16 | PDF de exemplo com `xref` torto | e2e (download conferido) |
 | PD17 | botões da janela de 30 px | e2e (alvos de 44 px) |
 | PD18 | título entra por `innerHTML` | unit (peça sem `innerHTML`; título hostil) |
 | PD19 | o foco não fica preso na janela | e2e (Tab e Shift+Tab) |
@@ -926,7 +908,6 @@ Rodados com `python3 tools/mutar.py CH1 ... CH26` (suíte `lembrete`: `tests/lem
 | Mutante | O que muda | Quem pegou |
 |---|---|---|
 | CH1, CH2, CH3 | salvar, apagar item ou Apagar tudo não avisa o lembrete | e2e (A1) |
-| CH4 | a demonstração escuta `dados-gravados` e fecha a edição | e2e (A1, edição aberta) |
 | CH5, CH6 | a gravação não avisa as outras abas; a aba não as ouve | e2e (A1, duas abas) |
 | CH7 | o lembrete não ouve `dados-gravados` | e2e (A1) |
 | CH8, CH9, CH10, CH11, CH12 | "Fazer backup agora" volta a ser link com `#`; sem foco; sem rolar; muda a rota; seção sem `tabindex` | e2e (A2) |
@@ -942,19 +923,12 @@ Rodados um por vez com `python3 tools/mutar.py CI1 ... CI14` (suítes `ciu`, `ci
 
 | Mutante | O que muda | Quem pegou |
 |---|---|---|
-| CI1 | a soma do CSV inclui o cancelado | unit (`CA-3`, `CA-4`) |
-| CI2 | frase antiga ("Falta receber") no PDF | unit (`CA-3`, `CA-4`) |
 | CI3 | sem a conferência da `rev` | unit (`E1b`) |
 | CI4 | restaurar não atualiza a `rev` | unit (`E4a e E4b`) |
 | CI5 | a mescla apaga o campo pesado | unit (`CA-9`) |
 | CI6 | o Exportar não passa pela validação do Restaurar | unit (`CA-20`) |
 | CI7, CI8 | teto com 1 centavo a mais; teto de outro valor | unit (`CA-18`, `CA-19`, `CA-21`, Regra C) |
-| CI9 | o campo ignora o teto | e2e (`CA-19`: mensagem junto do campo, foco, `aria-invalid`) |
-| CI10 | PDF sem quebra de linha | unit (Regra C, pior caso) |
-| CI11 | CSV sem neutralizar fórmula | unit (CSV com fórmula) |
-| CI12 | link do WhatsApp sem codificar | unit (`CA-3`: texto codificado) |
 | CI13 | `rev` sempre 1 | unit (`CA-8`, `E1a`) |
-| CI14 | sem o botão Recarregar | e2e (`E1b`, 4 falhas) |
 
 ## 0.13.0, 2º commit: token composto, painel que acompanha e saídas iguais mais duras (CJ1 a CJ33)
 Rodados um por vez com `python3 tools/mutar.py CJ1 ... CJ33` (suítes `ciu`, `cia` e `cis`: a suíte sem navegador e, se ela não pegou, o e2e de aba velha ou de saídas iguais). Resultado: todos pegos. `CJ4` (o painel sem ouvir `dados-gravados`: o canal entre abas cobria), `CJ20` (o `innerText` de elemento escondido devolve o texto) e `CJ33` (a leitura lenta era a de outro leitor) sobreviveram na 1ª rodada e ganharam teste (e2e sem `BroadcastChannel`, `isVisible` da nota e leitura lenta por bandeira). O `CI3` e o `CI10` foram reescritos para o código novo (a troca não se aplicava mais) e seguem pegos.
@@ -964,22 +938,15 @@ Rodados um por vez com `python3 tools/mutar.py CJ1 ... CJ33` (suítes `ciu`, `ci
 | CJ1 | confere só a `rev` (sem o `atualizadoEm`) | unit (`A2`) |
 | CJ2, CJ3 | Apagar item e Editar guardam só a `rev` | e2e (`A2`, aba 0.12.0) |
 | CJ4, CJ5, CJ6 | o painel não ouve `dados-gravados`, outra aba nem a virada do dia | e2e (`A1`) |
-| CJ7 | adicionar cobrança volta a disparar `dados-mudaram` | e2e (`M1`) |
-| CJ8 | a lista de itens não ouve `dados-gravados` | e2e (`M1`) |
 | CJ9 | Exportar sem conferir o tamanho do arquivo | unit (`M2`) |
-| CJ10 | Recarregar de item apagado continua em "Editando" | e2e (`B4`) |
-| CJ11 | valor com espaço no meio (`10 20`) volta a valer | unit (leitor de valor) |
 | CJ12, CJ13 | emoji vai ao PDF sem aviso; quebra de linha antes da troca | unit (emoji no PDF) |
 | CJ14, CJ15 | leitor de PDF sem `/Count`; ignora texto em `TJ` | unit (leitor de PDF) |
 | CJ16, CJ17 | soma própria no CSV com `+=` e com `reduce` | unit (só o registro soma) |
 | CJ18, CJ19 | CSV sem marcar o cancelado; some a cobrança sem `vence` | unit (`M3`) |
 | CJ20 a CJ23 | sem nota do cancelado, sem confirmação falada, sem confirmação visível, formulário colado no cartão | e2e (`M3`, `B6`, margem) |
 | CJ24, CJ25 | Exportar sem a guarda só sem senha / só com senha | e2e (`B2`) |
-| CJ26 | sem aviso perto do limite de itens | e2e (`B3`) |
 | CJ27, CJ28 | recusa de itens demais e aba velha sem dizer o que fazer | unit (`B3`, texto da aba velha) |
 | CJ29, CJ30, CJ31 | escritor novo (função, seta) fora do inventário; outro arquivo abre o banco | unit (`CA-14`) |
-| CJ32 | o teto escrito como `1e8 - 1` em outro arquivo | unit (`CA-17`) |
-| CJ33 | leitura velha desfaz a nova | e2e (`A1`, leitura atrasada) |
 
 ## 0.13.0, 3º commit: bytes do backup, texto mantido, PDF em WinAnsi (CK)
 Os mutantes `M23`, `CH4`, `CJ9`, `CJ10`, `CJ11`, `CJ12` e `CJ26` tiveram o trecho de código atualizado (o texto trocado mudou de lugar); a defesa é a mesma.
@@ -987,15 +954,9 @@ Os mutantes `M23`, `CH4`, `CJ9`, `CJ10`, `CJ11`, `CJ12` e `CJ26` tiveram o trech
 |---|---|---|
 | CK1 | Exportar mede caracteres e não bytes UTF-8 | unit (`M1`, acentos no teto) |
 | CK2, CK3 | Recarregar de item apagado perde o texto / sem a frase nova | e2e (`B4`) |
-| CK4 | © ® ™ voltam a virar `[emoji]` | unit (`M3`) |
 | CK5, CK6 | PDF sem o mapa WinAnsi / código deslocado | unit (`M3`, pdftotext e leitor próprio) |
-| CK7 | largura dos símbolos do WinAnsi volta a 1000 | unit (`M3`, AFM e caixa do pdftotext) |
-| CK8 | CJK sai com `?` calado | unit (emoji no PDF) |
-| CK9 | o seletor de variação (FE0F) sobra no PDF | unit (`M3`) |
-| CK10 | tabulação ou espaço fino separa milhar no valor | unit (leitor de valor) |
 | CK11, CK12 | o aviso de 90% apaga o "Item salvo." / volta a dizer "antes de chegar" | e2e (`B3`) |
 | CK13, CK14 | CSV soma com `s = s + Number(...)` / com for-of e `+=` | unit (só o registro soma) |
-| CK15 | teto escrito como `999999.99 * 100` em outro arquivo | unit (`CA-17`) |
 | CK16 | leitor próprio de PDF lê como latin1 | unit (`M3`) |
 
 ## T-2: prazos (PZ1 a PZ16, `python3 tools/mutar.py PZ1 ... PZ16`; todos pelo unit `tests/prazos.test.mjs` e `tests/pais.test.mjs`)
@@ -1065,3 +1026,27 @@ Todas pegas na rodada de 28/12/2026 (T3-39 só passou na 1ª rodada: o teste tro
 | T3-40 | o banco volta à versão 1 (lojas novas não são criadas) |
 | T3-41 | limite não vale no desfazer |
 | T3-42 | apagar chamado deixa os comprovantes |
+
+| PT1 | ics: vírgula sem escapar | testes das telas (`tests/telas-prazos`, unit `ics`/`valor`/`prazos`); provado com `tools/mutar.py` |
+| PT2 | ics: ponto e vírgula sem escapar | testes das telas (`tests/telas-prazos`, unit `ics`/`valor`/`prazos`); provado com `tools/mutar.py` |
+| PT3 | ics: quebra de linha vira linha do arquivo | testes das telas (`tests/telas-prazos`, unit `ics`/`valor`/`prazos`); provado com `tools/mutar.py` |
+| PT4 | ics: linha longa sem dobrar | testes das telas (`tests/telas-prazos`, unit `ics`/`valor`/`prazos`); provado com `tools/mutar.py` |
+| PT5 | ics: dia inclusivo vira intervalo vazio (DTEND = início) | testes das telas (`tests/telas-prazos`, unit `ics`/`valor`/`prazos`); provado com `tools/mutar.py` |
+| PT6 | ics: controles passam | testes das telas (`tests/telas-prazos`, unit `ics`/`valor`/`prazos`); provado com `tools/mutar.py` |
+| PT7 | valor: ponto decimal aceito | testes das telas (`tests/telas-prazos`, unit `ics`/`valor`/`prazos`); provado com `tools/mutar.py` |
+| PT8 | 'Já resolvi' não grava | testes das telas (`tests/telas-prazos`, unit `ics`/`valor`/`prazos`); provado com `tools/mutar.py` |
+| PT9 | Apagar tudo deixa as decisões vistas | testes das telas (`tests/telas-prazos`, unit `ics`/`valor`/`prazos`); provado com `tools/mutar.py` |
+| PT10 | erro de campo sem scrollIntoView | testes das telas (`tests/telas-prazos`, unit `ics`/`valor`/`prazos`); provado com `tools/mutar.py` |
+| PT11 | erro de campo sem aria-invalid | testes das telas (`tests/telas-prazos`, unit `ics`/`valor`/`prazos`); provado com `tools/mutar.py` |
+| PT12 | erro de campo sem foco | testes das telas (`tests/telas-prazos`, unit `ics`/`valor`/`prazos`); provado com `tools/mutar.py` |
+| PT13 | foto guarda o arquivo original (com EXIF) | testes das telas (`tests/telas-prazos`, unit `ics`/`valor`/`prazos`); provado com `tools/mutar.py` |
+| PT14 | foto sem limite de 1600 px | testes das telas (`tests/telas-prazos`, unit `ics`/`valor`/`prazos`); provado com `tools/mutar.py` |
+| PT15 | busca sem tirar acento | testes das telas (`tests/telas-prazos`, unit `ics`/`valor`/`prazos`); provado com `tools/mutar.py` |
+| PT16 | 'disse' entra como HTML | testes das telas (`tests/telas-prazos`, unit `ics`/`valor`/`prazos`); provado com `tools/mutar.py` |
+| PT17 | dias úteis aceita zero | testes das telas (`tests/telas-prazos`, unit `ics`/`valor`/`prazos`); provado com `tools/mutar.py` |
+| PT18 | plano grátis com 6 itens | testes das telas (`tests/telas-prazos`, unit `ics`/`valor`/`prazos`); provado com `tools/mutar.py` |
+| PT19 | menu sem aria-current | testes das telas (`tests/telas-prazos`, unit `ics`/`valor`/`prazos`); provado com `tools/mutar.py` |
+| PT20 | decisão só no dia seguinte ao prazo | testes das telas (`tests/telas-prazos`, unit `ics`/`valor`/`prazos`); provado com `tools/mutar.py` |
+| PT21 | salvar deixa o rascunho renascer | testes das telas (`tests/telas-prazos`, unit `ics`/`valor`/`prazos`); provado com `tools/mutar.py` |
+| PT23 | Recarregar de item apagado perde o texto digitado | testes das telas (`tests/telas-prazos`, unit `ics`/`valor`/`prazos`); provado com `tools/mutar.py` |
+| PT24 | aba velha sem aria-invalid no campo (item) | testes das telas (`tests/telas-prazos`, unit `ics`/`valor`/`prazos`); provado com `tools/mutar.py` |

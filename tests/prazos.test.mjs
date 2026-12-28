@@ -301,3 +301,42 @@ test("hora local: o fuso do aparelho não muda a conta (TZ de Tóquio e de Los A
 });
 
 void Datas; void FERIADOS_2026;
+
+// ---------- T-4/T-6: do que está guardado para as decisões do dia ----------
+const _item = (o = {}) => ({ id: "i1", texto: "Geladeira", tipo: "compra", dataRecebimento: "2027-03-10", duravel: true, ...o });
+const _cham = (o = {}) => ({ id: "c1", empresa: "Loja X", protocolo: "2026-889", disse: "x", prazo: "2026-12-30", instante: 1, ...o });
+
+test("decisoesDosRegistros: exemplo 2 (retorno em 5 dias úteis, terça 22/12/2026) aparece em 30/12/2026, não antes; hoje conta (exemplo 3); atrasado continua", () => {
+  const prazo = Prazos.prazoPrometido("2026-12-22", { diasUteis: 5 });
+  assert.equal(prazo, "2026-12-30");
+  const c = [_cham({ prazo })];
+  assert.deepEqual(Prazos.decisoesDosRegistros([], [], c, "2026-12-29"), []);
+  const hoje = Prazos.decisoesDosRegistros([], [], c, "2026-12-30");
+  assert.equal(hoje.length, 1);
+  assert.equal(hoje[0].texto, "Prometeram até 30/12/2026: cobrar com o protocolo 2026-889");
+  assert.equal(hoje[0].chave, "prazo:c1:2026-12-30");
+  assert.equal(Prazos.decisoesDosRegistros([], [], c, "2027-01-15").length, 1);
+});
+
+test("decisoesDosRegistros: a garantia legal da geladeira (exemplo 1) entra faltando 30 dias e as garantias digitadas só do próprio item", () => {
+  const itens = [_item(), _item({ id: "i2", texto: "Sofá", dataRecebimento: "2027-03-10" })];
+  const gs = [{ id: "g1", itemId: "i1", tipo: "contratual", inicio: "2027-03-10", meses: 12, quem: "Fabricante" }];
+  assert.deepEqual(Prazos.decisoesDosRegistros(itens, gs, [], "2027-05-08").filter((d) => d.tipo === "garantia"), []);
+  const d = Prazos.decisoesDosRegistros(itens, gs, [], "2027-05-09");
+  assert.deepEqual(d.map((x) => [x.itemId, x.data]), [["i1", "2027-06-08"], ["i2", "2027-06-08"]]);
+  assert.match(d[0].texto, /^Garantia legal de Geladeira acaba em 08\/06\/2027: testar o produto agora$/);
+  const c = Prazos.decisoesDosRegistros(itens, gs, [], "2028-02-09");
+  assert.deepEqual(c.map((x) => [x.itemId, x.data]), [["i1", "2028-03-10"]]);
+  assert.match(c[0].texto, /^Garantia contratual de Geladeira/);
+});
+
+test("decisoesDosRegistros: registro torto (null, texto, sem campos) é ignorado sem lançar; hoje inválido devolve vazio", () => {
+  assert.deepEqual(Prazos.decisoesDosRegistros([null, 3, {}], [undefined], [null, "x", {}], "2026-12-30"), []);
+  assert.deepEqual(Prazos.decisoesDosRegistros(undefined, undefined, undefined, "2026-12-30"), []);
+  assert.deepEqual(Prazos.decisoesDosRegistros([_item()], [], [_cham()], "30/12/2026"), []);
+});
+
+test("situacao: vencido, hoje, perto (até 30 dias), longe, e data torta vira null", () => {
+  for (const [fim, hoje, estado, dias] of [["2026-12-29", "2026-12-30", "vencido", -1], ["2026-12-30", "2026-12-30", "hoje", 0], ["2027-01-29", "2026-12-30", "perto", 30], ["2027-01-30", "2026-12-30", "longe", 31]]) assert.deepEqual(Prazos.situacao(fim, hoje), { estado, dias }, fim);
+  assert.equal(Prazos.situacao("2026-02-30", "2026-12-30"), null);
+});

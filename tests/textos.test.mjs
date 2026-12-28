@@ -19,7 +19,7 @@ function listarJS(dir) {
 }
 const FONTES = listarJS("src/").filter((f) => !f.startsWith("src/idiomas/"));
 // Catálogos de peças sob demanda (src/idiomas/sob-demanda/*.js, 0.12.0): entram nos catálogos da página só quando a peça baixa; para as conferências valem como parte deles.
-const SOB_DEMANDA = ["conferir", "dinheiro", "prazos"].map((n) => ({ arquivo: "src/idiomas/sob-demanda/" + n + ".js", catalogo: require("../src/idiomas/sob-demanda/" + n + ".js") }));   // 0.13.0: mais um (as cobranças)
+const SOB_DEMANDA = ["conferir", "telas", "prazos"].map((n) => ({ arquivo: "src/idiomas/sob-demanda/" + n + ".js", catalogo: require("../src/idiomas/sob-demanda/" + n + ".js") }));   // 0.13.0: mais um (as cobranças)
 const CATALOGOS = Object.fromEntries(["pt-BR", "en", "es"].map((c) => [c, Object.assign({}, require("../src/idiomas/" + c + ".js"), ...SOB_DEMANDA.map((s) => s.catalogo[c]))]));
 const TEXTOS_CAT = Object.fromEntries(["pt-BR", "en", "es"].map((c) => [c, ler("src/idiomas/" + c + ".js") + SOB_DEMANDA.map((s) => ler(s.arquivo)).join("")]));
 const classes = classesDoCSS(ler("estilo.css"));

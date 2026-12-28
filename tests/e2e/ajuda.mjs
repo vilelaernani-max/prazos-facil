@@ -1,6 +1,7 @@
 // Ajudas dos testes de tela: servidor estático sem dependência e navegador via Playwright.
 import http from "node:http";
 import { readFile } from "node:fs/promises";
+import { existsSync } from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -19,19 +20,25 @@ const TIPOS = {
   ".svg": "image/svg+xml"
 };
 
-export function servir() {
+// `servirHospedeira()`: o mesmo servidor, mas o que existe em tests/apoio/hospedeira/ vale no lugar do app (a página de demonstração do molde,
+// com os cartões de itens, cobranças e agenda que as peças usavam de palco). As peças (src/barra.js, apagar.js, guarda.js...) são as reais do app.
+// Ver tests/apoio/hospedeira/LEIA-ME.md.
+const HOSPEDEIRA = path.join(RAIZ, "tests/apoio/hospedeira");
+export const servirHospedeira = () => servir({ hospedeira: true });
+export function servir({ hospedeira = false } = {}) {
   const servidor = http.createServer(async (req, res) => {
     try {
       let rel = decodeURIComponent(new URL(req.url, "http://x").pathname);
       if (rel.endsWith("/")) rel += "index.html";
-      const arquivo = path.resolve(RAIZ, "." + rel);
-      if (!arquivo.startsWith(RAIZ + path.sep)) { res.writeHead(403).end(); return; }
+      const daHospedeira = hospedeira && !rel.startsWith("/tests/") && existsSync(path.resolve(HOSPEDEIRA, "." + rel)) ? path.resolve(HOSPEDEIRA, "." + rel) : null;
+      const arquivo = daHospedeira || path.resolve(RAIZ, "." + rel);
+      if (!daHospedeira && !arquivo.startsWith(RAIZ + path.sep)) { res.writeHead(403).end(); return; }
       const corpo = await readFile(arquivo);
       res.writeHead(200, { "content-type": TIPOS[path.extname(arquivo)] || "application/octet-stream", "cache-control": "no-store" });
       res.end(corpo);
     } catch (e) {
       // Como Netlify e GitHub Pages: endereço que não existe devolve o 404.html, com o código 404.
-      const pagina404 = await readFile(path.join(RAIZ, "404.html")).catch(() => null);
+      const pagina404 = await readFile(path.join(hospedeira && existsSync(path.join(HOSPEDEIRA, "404.html")) ? HOSPEDEIRA : RAIZ, "404.html")).catch(() => null);
       res.writeHead(404, pagina404 ? { "content-type": TIPOS[".html"] } : {}).end(pagina404 || "não encontrado");
     }
   });
@@ -47,7 +54,10 @@ export async function abrirNavegador() {
   const opcoes = { headless: true, args: process.env.E2E_SEM_SANDBOX ? ["--no-sandbox"] : [] };
   if (process.env.CHROME_PATH) opcoes.executablePath = process.env.CHROME_PATH;
   else opcoes.channel = "chrome";
-  return chromium.launch(opcoes);
+  const navegador = await chromium.launch(opcoes);
+  // E2E_TIMEOUT (ms): só para triagem rápida de falhas; sem a variável nada muda (padrão do Playwright, 30 s por ação).
+  if (process.env.E2E_TIMEOUT) { const nova = navegador.newContext.bind(navegador); navegador.newContext = async (...a) => { const c = await nova(...a); c.setDefaultTimeout(+process.env.E2E_TIMEOUT); return c; }; }
+  return navegador;
 }
 
 export const TELAS = [

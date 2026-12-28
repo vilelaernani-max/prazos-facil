@@ -56,14 +56,14 @@ test("CA-4, CA-6, CA-9: src/resumo.js existe, está no CASCO e no index.html, e 
   assert.ok(existsSync(new URL("../src/resumo.js", import.meta.url)));
   assert.ok(cascoDoSw(ler("sw.js")).includes("src/resumo.js"), "fora do CASCO");
   assert.match(ler("index.html"), /<script src="src\/resumo\.js"><\/script>/);
-  assert.ok(ler("index.html").indexOf("src/resumo.js") < ler("index.html").indexOf("src/demo-agenda.js"), "resumo.js carrega antes da demonstração");
-  for (const f of ["pt-BR.js", "en.js", "es.js"]) for (const k of ["resumo.periodo", "resumo.sem-valor", "padrao.resumo.titulo", "padrao.resumo.detalhe", "padrao.resumo.periodo"]) assert.match(ler("src/idiomas/" + f), new RegExp('"' + k.replace(/\./g, "\\.") + '":'), f + " " + k);
+  assert.ok(ler("index.html").indexOf("src/resumo.js") < ler("index.html").indexOf("src/app.js"), "resumo.js carrega antes do app");
+  for (const f of ["pt-BR.js", "en.js", "es.js"]) for (const k of ["resumo.periodo", "resumo.sem-valor"]) assert.match(ler("src/idiomas/" + f), new RegExp('"' + k.replace(/\./g, "\\.") + '":'), f + " " + k);
   assert.match(ler("src/idiomas/pt-BR.js"), /"resumo\.periodo": "Período: \{periodo\}"/);
 });
 
-test("CA-9: a demonstração monta o resumo antes dos blocos recolhidos", () => {
-  const demo = ler("src/demo-agenda.js");
-  assert.ok(demo.indexOf("Resumo.montar") > 0 && demo.indexOf("Resumo.montar") < demo.indexOf('bloco("horarios"'), "o resumo vem primeiro");
+test("CA-9: a tela de itens monta o resumo antes dos blocos recolhidos", () => {
+  const tela = ler("src/tela-itens.js");
+  assert.ok(tela.indexOf("Resumo.montar") > 0 && tela.indexOf("Resumo.montar") < tela.indexOf('Blocos.montar({ id: "itens-"'), "o resumo vem primeiro");
 });
 
 test("CA-8: o CSS do resumo usa só tokens (var(--...)), sem hexadecimal, sem unsafe-inline e com quebra de texto (o valor não quebra, o resto quebra em qualquer lugar)", () => {
