@@ -16,8 +16,8 @@ Spec aprovado por ele em 28/12/2026 (SPEC.md v0.2, com jsPDF, plugin de compra 1
   - Aceite: CA-9 e exemplo 4 · Ciclo: completo (tela + plano)
 - [x] T-6: Decisões do dia e "Pôr na minha agenda" (.ics)
   - Aceite: CA-2, CA-6, CA-7 · Ciclo: completo
-- [ ] T-7: Dossiê em PDF com prévia (jsPDF local, sem CDN)
-  - Aceite: CA-11 · Ciclo: completo
+- [x] T-7: Dossiê em PDF com prévia (gerador de PDF do molde, `src/dossie.js` sob demanda; jsPDF não entrou: não cabia no peso e não era preciso). Só no plano pago; no grátis, convite sem preço
+  - Aceite: CA-11 · Ciclo: completo · Peso: `src/ics.js`, `src/dossie.js` e o catálogo do dossiê saíram do CASCO para a lista `TARDIO` do `sw.js` (baixadas em segundo plano depois da instalação e guardadas no cache na primeira busca); CASCO 220868 B de 221184 B (margem 316 B). Teto não subiu
 - [ ] T-8: Casca Android (Capacitor) + cobrança pela Play (mensal e anual, preço lido da Play) + plano vencido
   - Aceite: CA-16, CA-17 e exemplo 5 · Ciclo: completo · depende de T-5
 - [ ] T-9: Backup no Drive (login do Google opcional, pasta privada do app)

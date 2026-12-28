@@ -152,6 +152,15 @@
       descricao: t("agenda.garantia.corpo", { tipo: tipo, item: item.texto }) + (g.quem ? " " + t("agenda.garantia.quem", { quem: g.quem }) : "") };
   };
 
+  // Dossiê em PDF (src/dossie.js, peça sob demanda): só o plano pago abre; no grátis o botão mostra o convite, sem preço. `escopo` é uma função (a lista pode mudar).
+  T.botaoDossie = function (escopo, rotulo) {
+    var b = el("button", { type: "button", classe: "btn", "data-acao": "dossie", texto: t(rotulo) });
+    b.addEventListener("click", function () {
+      if (plano() !== "pago") { raiz.AvisoPerto.avisar(b, t("dossie.convite")); falar(t("dossie.convite")); return; }
+      raiz.AppMolde.carregar(["src/idiomas/sob-demanda/dossie.js", "src/dossie.js"]).then(function (ok) { if (ok) raiz.Dossie.abrir(b, escopo()); });
+    });
+    return b;
+  };
   T.limiteDoPlano = function () { return raiz.Dados.situacao(plano()); };
 
   // ---------- decisões vistas (só neste aparelho) ----------

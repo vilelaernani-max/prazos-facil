@@ -22,11 +22,11 @@
   // ---------- Chamados: linha do tempo e busca ----------
   function montarLista() {
     var no = el("div"), busca = T.campo({ nome: "busca", rotulo: t("chamados.buscar"), tipo: "search", auto: "livre", atributos: { enterkeyhint: "search", autocapitalize: "off" } });
-    var contagem = el("p", { classe: "dica", id: "chamados-contagem", role: "status" }), ul = el("ul", { classe: "lista", id: "lista-chamados" }), todos = [], itens = {};
+    var visiveis = [], contagem = el("p", { classe: "dica", id: "chamados-contagem", role: "status" }), ul = el("ul", { classe: "lista", id: "lista-chamados" }), todos = [], itens = {};
     function pintar() {
       var q = U.norm(busca.ctl.value).trim().split(/\s+/).filter(Boolean);
       var achados = todos.filter(function (c) { var tx = textoBusca(c, itens[c.itemId]); return q.every(function (p) { return tx.indexOf(p) !== -1; }); });
-      ul.textContent = "";
+      ul.textContent = ""; visiveis = achados.map(function (c) { return c.id; });
       var h = U.hoje();
       achados.forEach(function (c) { ul.appendChild(cartao(c, itens, h)); });
       contagem.textContent = todos.length === 0 ? t("chamados.vazio") : q.length ? t("chamados.achados", { n: achados.length }) : t("chamados.contagem", { n: todos.length });
@@ -34,7 +34,7 @@
     function carregar() { return Promise.all([raiz.Dados.listarChamados(), raiz.Dados.listarItens()]).then(function (r) { todos = r[0]; itens = {}; r[1].forEach(function (i) { itens[i.id] = i; }); pintar(); }); }
     busca.ctl.addEventListener("input", pintar);
     no.appendChild(el("div", { classe: "acoes" }, el("a", { classe: "btn primario grande", id: "registrar-chamado", href: "#/chamado/novo", texto: t("inicio.registrar") })));
-    no.appendChild(el("section", { classe: "card", "aria-labelledby": "t-linha" }, el("h2", { id: "t-linha", texto: t("chamados.linha") }), busca.no, contagem, ul));
+    no.appendChild(el("section", { classe: "card", "aria-labelledby": "t-linha" }, el("h2", { id: "t-linha", texto: t("chamados.linha") }), busca.no, contagem, ul, el("div", { classe: "acoes" }, T.botaoDossie(function () { return { chamados: visiveis }; }, "dossie.botao-chamados"))));
     var solta = T.aoMudar(carregar);
     return carregar().then(function () { return { titulo: "chamados.titulo", nav: "chamados", no: no, refazer: carregar, destruir: solta }; });
   }

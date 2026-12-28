@@ -210,6 +210,8 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
 .previa-pdf-iframe{display:block;width:100%;height:min(60vh,520px);border:1px solid var(--line);border-radius:12px;background:var(--surface)}
 .previa-pdf-paginas{max-height:min(60vh,520px);overflow:auto;border:1px solid var(--line);border-radius:12px}
 .previa-pdf-paginas canvas{display:block;max-width:100%;height:auto}
+.dossie-pagina{margin:0 0 12px;padding:12px;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+.dossie-linha{margin:0 0 2px;overflow-wrap:anywhere}
 .previa-pdf .folha-topo,.previa-pdf-acoes{position:sticky;z-index:1;margin:0;padding:12px 0;background:var(--surface)}
 .previa-pdf .folha-topo{top:0}
 .previa-pdf-acoes{bottom:0;padding-bottom:calc(12px + env(safe-area-inset-bottom))}

@@ -22,3 +22,14 @@ test("ataque M2: Backup.pertoDoTeto liga em 80% de 50 MiB (inclusive) e a recusa
   const grande = { itens: [{ id: "s1", texto: "x".repeat(LIM + 10) }] };
   assert.throws(() => Backup.exportar(grande, { app: "prazos-facil" }), /\(5\d MB; o limite é 50 MB\)/);
 });
+
+test("T-7 (peso): as peças TARDIO existem, não estão no CASCO, a instalação não espera por elas e a busca as guarda no cache", async () => {
+  const { readFileSync, existsSync } = await import("node:fs");
+  const sw = readFileSync(new URL("../sw.js", import.meta.url), "utf8");
+  const lista = (nome) => [...sw.match(new RegExp("const " + nome + " = \\[([\\s\\S]*?)\\];"))[1].matchAll(/"([^"]+)"/g)].map((m) => m[1]);
+  const tardio = lista("TARDIO"), casco = lista("CASCO");
+  assert.deepEqual(tardio.sort(), ["src/dossie.js", "src/ics.js", "src/idiomas/sob-demanda/dossie.js"]);
+  tardio.forEach((u) => { assert.ok(existsSync(new URL("../" + u, import.meta.url)), u + " existe"); assert.ok(!casco.includes(u), u + " fora do CASCO"); });
+  assert.match(sw, /addAll\(CASCO[^\n]*\.then\(\(\) => \{ c\.addAll\(TARDIO[^\n]*\.catch\(\(\) => \{\}\)/, "TARDIO entra depois do CASCO, sem bloquear nem derrubar a instalação");
+  assert.match(sw, /TARDIO\.some\([^\n]*caches\.open\(CACHE\)\.then\(\(c\) => c\.put/, "a busca de uma peça TARDIO a guarda no cache");
+});

@@ -1050,3 +1050,18 @@ Todas pegas na rodada de 28/12/2026 (T3-39 só passou na 1ª rodada: o teste tro
 | PT21 | salvar deixa o rascunho renascer | testes das telas (`tests/telas-prazos`, unit `ics`/`valor`/`prazos`); provado com `tools/mutar.py` |
 | PT23 | Recarregar de item apagado perde o texto digitado | testes das telas (`tests/telas-prazos`, unit `ics`/`valor`/`prazos`); provado com `tools/mutar.py` |
 | PT24 | aba velha sem aria-invalid no campo (item) | testes das telas (`tests/telas-prazos`, unit `ics`/`valor`/`prazos`); provado com `tools/mutar.py` |
+
+## Leva de correções da T-7 e dossiê (manuais, em cópia; cada um confirmado como mudança de comportamento antes)
+Parte A: os 15 testes novos de `tests/e2e/correcoes-t7.e2e.mjs` rodaram contra a cópia do código anterior (`b789699`): 15 falharam, 0 passaram (`# pass 0 / # fail 15`); com a correção, 15 passam. Parte B: mutantes em `src/dossie.js`, todos pegos por `tests/dossie.test.mjs` (`node --test`):
+| id | mutante | pego por |
+|---|---|---|
+| DS1 | margem ignora `P.util` (linha 200 pt mais larga) | pior caso (40 W, protocolo de 60) e paginação, 2 falhas |
+| DS2 | `esc` sem escapar parênteses e barra | texto hostil, 2 falhas |
+| DS3 | `limpo` sem tratar emoji | texto hostil, 1 falha |
+| DS4 | `limpo` sem tirar invisíveis | teste de invisíveis, 1 falha (achou também U+202A a U+202E sem tratamento, corrigido) |
+| DS5 | linha do tempo em ordem inversa | conteúdo do dossiê, 2 falhas |
+| DS6 | `startxref` errado | estrutura do PDF, 2 falhas |
+| DS7 | título sem ficar junto da linha seguinte | paginação sem título órfão, 1 falha |
+| DS8 | `par` volta a imprimir `false` ("Item: false") | teste de "Item: false", 1 falha |
+| DS9 | garantia sem o tipo | conteúdo, 7 falhas |
+| DS10 | quebra de linha por caractere, não por palavra | teste de palavras, 3 falhas |

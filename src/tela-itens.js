@@ -249,7 +249,7 @@
         var porId = {}; porId[item.id] = item;
         var ul = el("ul", { classe: "lista", id: "linha-do-item" }, chams.map(function (c) { return T.cartaoChamado(c, porId, hoje); }));
         var tl = el("section", { classe: "card", "aria-labelledby": "t-tempo" }, el("h2", { id: "t-tempo", texto: t("item.linha") }), chams.length ? ul : el("p", { classe: "vazio", id: "linha-vazia", texto: t("item.linha-vazia") }),
-          el("div", { classe: "acoes" }, el("a", { classe: "btn sm", id: "chamado-do-item", href: "#/chamado/novo/" + encodeURIComponent(item.id), texto: t("item.registrar-chamado") })));   // link-ok: rota do app com id do banco codificado
+          el("div", { classe: "acoes" }, el("a", { classe: "btn sm", id: "chamado-do-item", href: "#/chamado/novo/" + encodeURIComponent(item.id), texto: t("item.registrar-chamado") }), T.botaoDossie(function () { return { item: item.id }; }, "dossie.botao-item")));   // link-ok: rota do app com id do banco codificado
         if (avulsos.length) {
           var lig = el("ul", { classe: "lista", id: "lista-avulsos" }, avulsos.map(function (c) {
             var b = el("button", { type: "button", classe: "btn sm", "data-acao": "ligar", texto: t("item.ligar"), "aria-label": t("item.ligar") + ": " + (c.empresa || t("chamado.sem-empresa")) + (c.protocolo ? " " + c.protocolo : "") });
