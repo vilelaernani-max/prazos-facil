@@ -997,3 +997,22 @@ Os mutantes `M23`, `CH4`, `CJ9`, `CJ10`, `CJ11`, `CJ12` e `CJ26` tiveram o trech
 | CK13, CK14 | CSV soma com `s = s + Number(...)` / com for-of e `+=` | unit (só o registro soma) |
 | CK15 | teto escrito como `999999.99 * 100` em outro arquivo | unit (`CA-17`) |
 | CK16 | leitor próprio de PDF lê como latin1 | unit (`M3`) |
+
+## T-2: prazos (PZ1 a PZ16, `python3 tools/mutar.py PZ1 ... PZ16`; todos pelo unit `tests/prazos.test.mjs` e `tests/pais.test.mjs`)
+| mutante | o que planta |
+|---|---|
+| PZ1 | soma de meses passa do fim do mês (31/01 + 1 mês) |
+| PZ2, PZ3 | feriado ou sábado conta como dia útil |
+| PZ4 | legal: 90 e 30 dias trocados |
+| PZ5 | antecedência da garantia de 31 dias |
+| PZ6 | prazo prometido para hoje só aparece amanhã |
+| PZ7 | `diasUteisA` conta um dia a menos |
+| PZ8 | Consciência Negra feriado também antes de 2024 |
+| PZ9 | data 30/02 aceita |
+| PZ10 | garantia com fim antes do início aceita |
+| PZ11 | prazo digitado antes do chamado aceito |
+| PZ12 | chamado resolvido ainda aparece como Decisão |
+| PZ13 | garantia vencida ontem ainda avisa |
+| PZ14 | Sexta-feira Santa um dia depois |
+| PZ15 | número fracionário de dias aceito |
+| PZ16 | `diasUteisA` sem teto de dias |

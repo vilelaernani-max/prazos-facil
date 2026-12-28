@@ -148,7 +148,7 @@
   var tela = AnuncioDeTela.criarAnuncioDeTela({ nomeDoApp: document.title });
   tela.anunciarTela();
   // `AppMolde.avisar`: lugar único dos avisos falados (acessibilidade 3).
-  window.AppMolde = { exportar: exportar, mostrar: mostrar, lerGuardado: lerGuardado, tela: tela, avisar: AvisoFalado.avisar, carregar: function (lista) { return pecas(lista).then(pecaPronta); } };
+  window.AppMolde = { exportar: exportar, mostrar: mostrar, lerGuardado: lerGuardado, tela: tela, avisar: AvisoFalado.avisar, carregar: function (lista) { return pecas(lista).then(pecaPronta); }, prazos: function () { return AppMolde.carregar(["src/idiomas/sob-demanda/prazos.js", "src/prazos.js"]); } };
 
   // Depois de importar: conferir e só trocar quando a pessoa confirmar.
   function continuar(r) {

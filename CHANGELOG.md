@@ -6,6 +6,7 @@ Nasce do APP-MOLDE 0.13.0. Spec em `docs/spec/0.1.0.md`, plano em `docs/plano.md
 - **Fixtures de backup:** as cópias de teste (`tests/fixtures/copia-*.json`) trocaram o nome do app de `app-molde` para `prazos-facil` (a cifrada foi refeita com a mesma senha e os mesmos itens); os testes de "restaura backup antigo" seguem iguais.
 - **Versão:** 0.1.0 nos cinco lugares (e na peça de cada módulo sob demanda).
 - **Demonstração do molde:** mantida por enquanto; as próximas tarefas do plano a substituem.
+- **T-2, prazos (CA-3 a CA-6, exemplos 1 a 3):** `src/prazos.js` (peça sob demanda, pura, sem relógio: `diasUteisA`, `somarMeses` sem estourar o fim do mês, garantia legal de 90/30 dias, contratual e estendida, `prazoPrometido`, `decisoesDoDia`) e `src/idiomas/sob-demanda/prazos.js` (textos pt-BR; en e es vazios); a tela chama `AppMolde.prazos()`. `src/paises/BR.js`: Consciência Negra só vale como feriado nacional desde 2024 (Lei 14.759/2023). `tests/prazos.test.mjs` (tabela de casos, propriedades com semente fixa, fusos) e mutantes PZ1 a PZ16 (`tools/mutar.py prazos`). Texto de lei da garantia: RASCUNHO, a conferir com advogado.
 - **Histórico do molde:** as entradas abaixo (0.13.0 e anteriores) são do APP-MOLDE.
 - **Ícone:** o desenho não mudou (marca só com o sim do Ernani); só o `aria-label`.
 

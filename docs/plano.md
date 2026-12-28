@@ -5,7 +5,7 @@ Spec aprovado por ele em 28/12/2026 (SPEC.md v0.2, com jsPDF, plugin de compra 1
 - [x] T-1: Repositório privado a partir do APP-MOLDE 0.4.x, nome e versão 0.1.0, catálogo de idiomas, `docs/spec/0.1.0.md`
   - Aceite: base do molde verde (`npm test`, `npm run test:e2e`)
   - Ciclo: leve · Arquivos: raiz, package.json, src/versao.js, sw.js
-- [ ] T-2: Datas e prazos: dias úteis com feriados nacionais (BR.js), garantia legal, contratual, estendida
+- [x] T-2: Datas e prazos: dias úteis com feriados nacionais (BR.js), garantia legal, contratual, estendida
   - Aceite: CA-3, CA-4, CA-5, CA-6 e exemplos 1 a 3 · Verificar: tabela de casos + propriedades
   - Ciclo: completo · Arquivos: src/prazos.js, src/paises/BR.js, tests/prazos.test.mjs
 - [ ] T-3: Dados e backup: item, garantia, chamado, comprovante em IndexedDB; exportar e restaurar; anexos

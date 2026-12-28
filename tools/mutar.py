@@ -929,6 +929,22 @@ M=[
  ("CK14 CSV soma por conta própria com for-of e +=","src/demo-dinheiro.js",'    Rot.linhas(itens, agora, "csv").forEach(function (x) { l.push(','    var tot = 0; for (var r of visiveis(itens)) { var v = r.valor; tot += v; }\n    Rot.linhas(itens, agora, "csv").forEach(function (x) { l.push(',"ciu"),
  ("CK15 o teto escrito como 999999.99 * 100 em outro arquivo","src/demo-dinheiro.js","if (v > Limite.VALOR_MAXIMO) return","if (v > 999999.99 * 100) return","ciu"),
  ("CK16 o leitor próprio de PDF lê como latin1 (™ vira lixo)","tests/apoio/pdf-simples.mjs",'new TextDecoder("windows-1252").decode(bytes)','Buffer.from(bytes).toString("latin1")',"ciu"),
+ ('PZ1 meses: passa do fim do mês','src/prazos.js','Math.min(x.getUTCDate(), fim)','x.getUTCDate()',"prazos"),
+ ('PZ2 dias úteis: feriado conta como útil','src/prazos.js','s !== 0 && s !== 6 && !feriado(iso)','s !== 0 && s !== 6',"prazos"),
+ ('PZ3 dias úteis: sábado conta como útil','src/prazos.js','return s !== 0 && s !== 6 &&','return s !== 0 &&',"prazos"),
+ ('PZ4 legal: 90 e 30 trocados','src/prazos.js','LEGAL = { duravel: 90, naoDuravel: 30 }','LEGAL = { duravel: 30, naoDuravel: 90 }',"prazos"),
+ ('PZ5 antecedência da garantia 31 dias','src/prazos.js','ANTECEDENCIA = 30','ANTECEDENCIA = 31',"prazos"),
+ ('PZ6 prazo de hoje só aparece amanhã','src/prazos.js','c.prazoPrometido > hoje','c.prazoPrometido >= hoje',"prazos"),
+ ('PZ7 diasUteisA conta um dia a menos','src/prazos.js','while (n > 0) {','while (n > 1) {',"prazos"),
+ ('PZ8 Consciência Negra feriado em todo ano','src/paises/BR.js','!f[3] || ano >= f[3]','true',"prazos"),
+ ('PZ9 data 30/02 aceita','src/prazos.js','return new Date(t).getUTCDate() === d ? t : null','return t',"prazos"),
+ ('PZ10 garantia com fim antes do início aceita','src/prazos.js','fim < inicio','false',"prazos"),
+ ('PZ11 prazo digitado antes do chamado aceito','src/prazos.js','return entrada.data >= dataDoChamado ? entrada.data : null;','return entrada.data;',"prazos"),
+ ('PZ12 chamado resolvido ainda cobra','src/prazos.js','c.resolvido || ms(c.prazoPrometido)','ms(c.prazoPrometido)',"prazos"),
+ ('PZ13 garantia vencida ontem ainda avisa','src/prazos.js','if (falta < 0 || falta > ANTECEDENCIA) return;','if (falta > ANTECEDENCIA) return;',"prazos"),
+ ('PZ14 Sexta-feira Santa um dia depois','src/paises/BR.js','p.dia - 2)','p.dia - 1)',"prazos"),
+ ('PZ15 n fracionário aceito','src/prazos.js','return typeof n === "number" && isFinite(n) && Math.floor(n) === n;','return typeof n === "number" && isFinite(n);',"prazos"),
+ ('PZ16 diasUteisA sem teto de dias','src/prazos.js','n > MAX_UTEIS) return null;','false) return null;',"prazos"),
 ]
 res=[]
 only=sys.argv[1:] 
@@ -958,6 +974,9 @@ for nome,arq,a,b,suites in M:
         r=subprocess.run("node --test --test-concurrency=1 tests/e2e/previa-pdf.e2e.mjs 2>&1 | grep -E '^not ok' ",shell=True,cwd=d,capture_output=True,text=True)
         nots=r.stdout.strip().split("\n") if r.stdout.strip() else []
         out.append("e2e: "+(str(len(nots))+" falhas, ex.: "+nots[0][:110] if nots else "PASSOU (não pegou)"))
+    if suites=="prazos":
+        r=subprocess.run("node --import ./tests/apoio/preparo.mjs --test tests/prazos.test.mjs tests/pais.test.mjs 2>&1 | grep -E '^not ok' ",shell=True,cwd=d,capture_output=True,text=True)
+        out.append("unit: "+(r.stdout.strip().replace("\n"," | ")[:150] or "PASSOU (não pegou)"))
     if suites=="lembrete":
         r=subprocess.run("node --import ./tests/apoio/preparo.mjs --test tests/lembrete.test.mjs 2>&1 | grep -E '^not ok' ",shell=True,cwd=d,capture_output=True,text=True)
         out.append("unit: "+(r.stdout.strip().replace("\n"," | ")[:110] or "PASSOU (não pegou)"))

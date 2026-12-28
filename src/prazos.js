@@ -1,0 +1,148 @@
+// Prazos (T-2): dias úteis, garantias e decisões do dia. Puro: sem DOM e sem relógio (`hoje` e as datas vêm de fora).
+// Datas são texto "AAAA-MM-DD" (calendário, hora local do usuário; a conta é só de calendário, igual em qualquer fuso). Faixa válida: anos 1900 a 2199; data inválida devolve null.
+// Peça sob demanda (docs/REGRAS-NO-MOLDE.md): fora do index.html; a tela que usar baixa com AppMolde.carregar(["src/idiomas/sob-demanda/prazos.js", "src/prazos.js"]).
+// Feriados nacionais: só de Pais.atual().feriados(ano) (src/paises/BR.js). Nada de feriado neste arquivo.
+//
+// Formato dos dados (objetos simples; a T-3 define o armazenamento e adapta se precisar):
+//   item     = { id, nome, tipo: "compra"|"servico", recebidoEm: "AAAA-MM-DD", duravel: true|false,
+//                garantias: [{ tipo: "contratual"|"estendida", meses: 1..1200 | fim: "AAAA-MM-DD", inicio?: "AAAA-MM-DD", quem?: texto }] }
+//   chamado  = { id, empresa, protocolo, itemId?, prazoPrometido?: "AAAA-MM-DD" (data confirmada), resolvido?: true }
+//   garantia calculada = { tipo: "legal"|"contratual"|"estendida", inicio, fim, quem? }
+//   decisão  = { tipo: "prazo"|"garantia", data, texto, chamadoId | itemId }   (texto é texto puro: a tela escapa)
+//
+// Regras: o dia de início é o dia 0 (legal: recebimento + 90 dias, ou + 30 se não durável; [CONFERIR com advogado]).
+// Meses: soma o mês e mantém o dia, mas nunca passa do fim do mês (31/01 + 1 mês = 28/02, ou 29/02 em ano bissexto; 29/02 + 12 meses = 28/02).
+// Dias úteis: contam a partir do dia seguinte à data-base; sábado, domingo e feriado nacional não contam; n = 0 devolve a própria data.
+// Decisão de chamado: prazo prometido <= hoje e chamado não resolvido (atrasado continua aparecendo). Decisão de garantia: faltam de 0 a 30 dias para o fim.
+(function (raiz, fabrica) {
+  var node = typeof module === "object" && module.exports;
+  var P = fabrica(raiz.Idioma || require("./idioma.js"), raiz.Pais || require("./pais.js"), raiz.Formatos || require("./formatos.js"));
+  if (node) module.exports = P;
+  else { raiz.Prazos = P; (raiz.PECAS = raiz.PECAS || {})["src/prazos.js"] = "0.1.0"; }   // peça sob demanda: versão e registro no fim (src/app.js confere)
+})(this, function (Idioma, Pais, Formatos) {
+  // Node (testes): os textos entram nos catálogos como entram no navegador.
+  if (typeof module === "object" && module.exports) {
+    var textos = require("./idiomas/sob-demanda/prazos.js");
+    Object.keys(textos).forEach(function (l) { if (Idioma.catalogos[l]) Object.assign(Idioma.catalogos[l], textos[l]); });
+  }
+  var MS_DIA = 864e5, ANO_MIN = 1900, ANO_MAX = 2199, MAX_DIAS = 100000, MAX_UTEIS = 1000, MAX_MESES = 1200, ANTECEDENCIA = 30;
+  var LEGAL = { duravel: 90, naoDuravel: 30 };
+  var TIPOS = ["contratual", "estendida"];
+
+  function inteiro(n) { return typeof n === "number" && isFinite(n) && Math.floor(n) === n; }
+  function dois(n) { return (n < 10 ? "0" : "") + n; }
+
+  // "AAAA-MM-DD" -> ms em UTC (só calendário), ou null.
+  function ms(iso) {
+    var m = typeof iso === "string" ? /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso) : null;
+    if (!m) return null;
+    var a = +m[1], mes = +m[2], d = +m[3];
+    if (a < ANO_MIN || a > ANO_MAX || mes < 1 || mes > 12 || d < 1) return null;
+    var t = Date.UTC(a, mes - 1, d);
+    return new Date(t).getUTCDate() === d ? t : null;
+  }
+  function texto(t) {
+    var x = new Date(t), a = x.getUTCFullYear();
+    return a < ANO_MIN || a > ANO_MAX ? null : a + "-" + dois(x.getUTCMonth() + 1) + "-" + dois(x.getUTCDate());
+  }
+
+  function somarDias(iso, n) {
+    var t = ms(iso);
+    if (t === null || !inteiro(n) || Math.abs(n) > MAX_DIAS) return null;
+    return texto(t + n * MS_DIA);
+  }
+  function somarMeses(iso, n) {
+    var t = ms(iso);
+    if (t === null || !inteiro(n) || Math.abs(n) > 12000) return null;
+    var x = new Date(t), total = x.getUTCFullYear() * 12 + x.getUTCMonth() + n;
+    var ano = Math.floor(total / 12), mes = total - ano * 12;
+    var fim = new Date(Date.UTC(ano, mes + 1, 0)).getUTCDate();
+    return texto(Date.UTC(ano, mes, Math.min(x.getUTCDate(), fim)));
+  }
+  function diasEntreDatas(de, ate) {
+    var a = ms(de), b = ms(ate);
+    return a === null || b === null ? null : Math.round((b - a) / MS_DIA);
+  }
+
+  var feriadosPorAno = {};
+  function feriado(iso) {
+    var ano = +iso.slice(0, 4);
+    if (!feriadosPorAno[ano]) feriadosPorAno[ano] = Pais.atual().feriados(ano).map(function (f) { return f.data; });
+    return feriadosPorAno[ano].indexOf(iso) !== -1;
+  }
+  function ehDiaUtil(iso) {
+    var t = ms(iso);
+    if (t === null) return false;
+    var s = new Date(t).getUTCDay();
+    return s !== 0 && s !== 6 && !feriado(iso);
+  }
+  function diasUteisA(base, n) {
+    if (ms(base) === null || !inteiro(n) || n < 0 || n > MAX_UTEIS) return null;
+    var d = base;
+    while (n > 0) {
+      d = somarDias(d, 1);
+      if (d === null) return null;
+      if (ehDiaUtil(d)) n--;
+    }
+    return d;
+  }
+
+  // Prazo que a empresa prometeu: { diasUteis: N } a partir da data do chamado, ou { data } digitada (não pode ser antes do chamado).
+  function prazoPrometido(dataDoChamado, entrada) {
+    if (ms(dataDoChamado) === null || !entrada || typeof entrada !== "object") return null;
+    if (entrada.diasUteis !== undefined) return diasUteisA(dataDoChamado, entrada.diasUteis);
+    if (entrada.data === undefined || ms(entrada.data) === null) return null;
+    return entrada.data >= dataDoChamado ? entrada.data : null;
+  }
+
+  function garantiaLegal(recebidoEm, duravel) {
+    if (typeof duravel !== "boolean") return null;
+    var dias = duravel ? LEGAL.duravel : LEGAL.naoDuravel, fim = somarDias(recebidoEm, dias);
+    return fim === null ? null : { tipo: "legal", inicio: recebidoEm, fim: fim, dias: dias };
+  }
+
+  function garantiasDoItem(item) {
+    if (!item || typeof item !== "object") return [];
+    var lista = [], legal = garantiaLegal(item.recebidoEm, item.duravel);
+    if (legal) lista.push({ tipo: legal.tipo, inicio: legal.inicio, fim: legal.fim });
+    (Array.isArray(item.garantias) ? item.garantias : []).forEach(function (g) {
+      if (!g || TIPOS.indexOf(g.tipo) === -1) return;
+      var inicio = ms(g.inicio) !== null ? g.inicio : ms(item.recebidoEm) !== null ? item.recebidoEm : null;
+      if (inicio === null) return;
+      var fim = ms(g.fim) !== null ? g.fim : inteiro(g.meses) && g.meses >= 1 && g.meses <= MAX_MESES ? somarMeses(inicio, g.meses) : null;
+      if (fim === null || fim < inicio) return;
+      var r = { tipo: g.tipo, inicio: inicio, fim: fim };
+      if (typeof g.quem === "string" && g.quem) r.quem = g.quem;
+      lista.push(r);
+    });
+    return lista;
+  }
+
+  function dataTela(iso) { return Formatos.data(new Date(ms(iso)), "UTC"); }
+
+  function decisoesDoDia(itens, chamados, hoje) {
+    if (ms(hoje) === null) return [];
+    var t = Idioma.t, r = [];
+    (Array.isArray(chamados) ? chamados : []).forEach(function (c) {
+      if (!c || typeof c !== "object" || c.resolvido || ms(c.prazoPrometido) === null || c.prazoPrometido > hoje) return;
+      var protocolo = typeof c.protocolo === "string" ? c.protocolo : "";
+      r.push({ tipo: "prazo", data: c.prazoPrometido, chamadoId: c.id, texto: protocolo
+        ? t("decisao.prazo", { data: dataTela(c.prazoPrometido), protocolo: protocolo })
+        : t("decisao.prazo-sem-protocolo", { data: dataTela(c.prazoPrometido) }) });
+    });
+    (Array.isArray(itens) ? itens : []).forEach(function (item) {
+      garantiasDoItem(item).forEach(function (g) {
+        var falta = diasEntreDatas(hoje, g.fim);
+        if (falta < 0 || falta > ANTECEDENCIA) return;
+        var nome = typeof item.nome === "string" && item.nome ? item.nome : t("garantia.item-sem-nome");
+        r.push({ tipo: "garantia", data: g.fim, itemId: item.id, texto: t("decisao.garantia", { tipo: (g.tipo === "legal" ? t("garantia.tipo.legal") : g.tipo === "contratual" ? t("garantia.tipo.contratual") : t("garantia.tipo.estendida")), item: nome, data: dataTela(g.fim) }) });
+      });
+    });
+    return r.map(function (d, i) { return { d: d, i: i }; }).sort(function (a, b) {
+      return a.d.data < b.d.data ? -1 : a.d.data > b.d.data ? 1 : a.d.tipo < b.d.tipo ? -1 : a.d.tipo > b.d.tipo ? 1 : a.i - b.i;
+    }).map(function (x) { return x.d; });
+  }
+
+  return { somarDias: somarDias, somarMeses: somarMeses, diasEntreDatas: diasEntreDatas, ehDiaUtil: ehDiaUtil, diasUteisA: diasUteisA,
+    prazoPrometido: prazoPrometido, garantiaLegal: garantiaLegal, garantiasDoItem: garantiasDoItem, decisoesDoDia: decisoesDoDia };
+});
