@@ -74,7 +74,7 @@ test("CA-21: o campo da demonstração lê '1.250,50' como 125050 e o teto exato
 test("M2: o Exportar sem senha também confere o limite do arquivo (o mesmo que o Restaurar recusa): 53 itens com anexo de 1 MB não geram arquivo, e a mensagem diz o que fazer", () => {
   const grandes = Array.from({ length: 53 }, (_, i) => ({ id: "g" + i, texto: "Anexo " + i, criadoEm: 1790000000000, atualizadoEm: 1790000000000, anexo: "A".repeat(1e6) }));
   const dados = { itens: Armazenamento.prepararImportacao({ itens: grandes }).itens };
-  assert.throws(() => Backup.exportar(dados, OPCOES), /grande demais para o Restaurar.*Apague os anexos/);
+  assert.throws(() => Backup.exportar(dados, OPCOES), /grande demais \(\d+ MB; o limite é 50 MB\).*Apague os PDFs/);
   const texto = Backup.exportar({ itens: dados.itens.slice(0, 52) }, OPCOES);   // 52 x 1.000.000 caracteres ainda cabem em 52.428.800
   assert.ok(texto.length <= 50 * 1024 * 1024 && Backup.importar(texto, { app: "prazos-facil" }).ok === true, "52 anexos de 1 MB cabem e voltam");
 });
@@ -84,7 +84,7 @@ test("M1 (0.13.0, 3º commit): o limite do arquivo é em BYTES UTF-8 (como o Res
   const dadosDe = (anexos) => ({ itens: Armazenamento.prepararImportacao({ itens: anexos.map((a, i) => Object.assign({}, a, { id: "x" + i })) }).itens });
   const bytes = (s) => Buffer.byteLength(s, "utf8");
   // 53 anexos de 1.000.000 bytes (500.000 "é"): 26,5 milhões de caracteres, 53 milhões de bytes: o Restaurar recusaria o arquivo (arquivo.size > 52.428.800).
-  assert.throws(() => Backup.exportar(dadosDe(Array.from({ length: 53 }, () => anexo(500000, "é"))), OPCOES), /grande demais para o Restaurar/);
+  assert.throws(() => Backup.exportar(dadosDe(Array.from({ length: 53 }, () => anexo(500000, "é"))), OPCOES), /grande demais \(\d+ MB; o limite é 50 MB\)/);
   // No teto: 50 anexos acentuados + 2 de 1 MB + um último de "A" (1 byte cada) que cresce até o último tamanho que cabe.
   const monta = (k) => dadosDe(Array.from({ length: 50 }, () => anexo(500000, "é")).concat([anexo(1e6, "A"), anexo(1e6, "A"), anexo(k, "A")]));
   const base = bytes(Backup.exportar(monta(0), OPCOES));

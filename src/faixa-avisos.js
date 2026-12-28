@@ -57,7 +57,7 @@
           a.texto ? el("p", { classe: "dica faixa-texto", texto: a.texto }) : null,
           el("div", { classe: "acoes" }, visto, ler)));
       });
-      titulo.textContent = t("avisos.titulo", { n: avisos.length });
+      titulo.textContent = d.titulo ? d.titulo(avisos.length) : t("avisos.titulo", { n: avisos.length });
       s.hidden = avisos.length === 0;
       if (erroDe !== null && !achar(erroDe, "visto")) { erro.textContent = ""; erroDe = null; }   // o aviso do erro sumiu: o erro sai junto
       if (!dentro) return;

@@ -9,8 +9,8 @@
   function cartao(c, itensPorId, hoje) {
     var item = c.itemId ? itensPorId[c.itemId] : null, sit = c.prazo ? raiz.Prazos.situacao(c.prazo, hoje) : null;
     var dl = el("dl", { classe: "cartao-campos" }, T.par(t("chamado.quando"), raiz.Formatos.dataHora(new Date(c.instante))), T.par(t("chamado.canal"), T.canal(c.canal)), T.par(t("chamado.com"), c.com), T.par(t("chamado.prazo"), c.prazo ? U.dataTela(c.prazo) : ""));
-    return el("li", { classe: "item v-cartao " + (sit && sit.estado !== "longe" ? "sit-warn" : "sit-accent"), "data-chamado": c.id },
-      el("div", { classe: "cartao-topo" }, el("p", { classe: "cartao-titulo", texto: c.empresa || t("chamado.sem-empresa") }), c.protocolo ? el("p", { classe: "cartao-num", texto: c.protocolo }) : null),
+    return el("li", { classe: "item v-cartao", "data-chamado": c.id },
+      el("div", { classe: "cartao-topo" }, el("p", { classe: "cartao-titulo", texto: c.empresa || t("chamado.sem-empresa") }), c.protocolo ? el("p", { classe: "cartao-num cartao-quebra", texto: c.protocolo }) : null),
       el("div", { classe: "horario-selos" }, item ? T.selo(item.texto, "ok") : T.selo(t("chamado.avulso"), "accent"), sit && sit.estado === "vencido" ? T.selo(t("chamado.prazo-passou"), "bad") : null),
       dl, el("p", { classe: "chamado-disse", texto: c.disse }),
       el("div", { classe: "acoes" }, el("a", { classe: "btn sm", href: "#/chamado/" + encodeURIComponent(c.id), texto: t("chamado.abrir"), "aria-label": t("chamado.abrir") + ": " + (c.empresa || t("chamado.sem-empresa")) + (c.protocolo ? " " + c.protocolo : "") }), c.prazo ? T.botaoAgenda(T.agendaDoChamado(c), c.empresa || c.protocolo || "") : null));   // link-ok: rota do app com id do banco codificado

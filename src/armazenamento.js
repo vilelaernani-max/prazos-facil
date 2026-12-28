@@ -301,6 +301,14 @@
       aoLerTodos(LOJAS.map(function (l) { return L(l).count(); }), falhar, function (r) { saida.v = { total: 0 }; LOJAS.forEach(function (l, i) { saida.v[l] = r[i]; saida.v.total += r[i]; }); });
     });
   };
+  // Tamanho estimado dos comprovantes dentro do arquivo de backup (base64: 4 bytes a cada 3), para avisar antes do teto; lê um por vez.
+  api.pesoComprovantes = function () {
+    return transacao("readonly", function (s, falhar, saida, L) {
+      var soma = 0, rq = L("comprovantes").openCursor();
+      rq.onsuccess = function () { var c = rq.result; if (c) { soma += Math.ceil(c.value.bytes / 3) * 4; c.continue(); } else saida.v = soma; };
+      rq.onerror = function () { falhar(rq.error); };
+    });
+  };
   // Contagem e assinatura de tudo (a que o "Apagar tudo" confere); `itens` e `assinatura` como sempre, mais as outras lojas.
   api.contarTudo = function () {
     return api.listarTudo().then(function (l) {

@@ -35,7 +35,7 @@
     }
     function cartaoItem(i, dados, hoje) {
       var g = selosDeGarantia(i, dados.garantias, hoje), n = dados.chamados.filter(function (c) { return c.itemId === i.id; }).length;
-      return el("li", { classe: g ? (g.cor === "warn" ? "item v-cartao sit-warn" : "item v-cartao sit-ok") : "item v-cartao sit-accent", "data-item": i.id },
+      return el("li", { classe: "item v-cartao", "data-item": i.id },
         el("div", { classe: "cartao-topo" }, el("p", { classe: "cartao-titulo", texto: i.texto }), i.valor !== undefined ? el("p", { classe: "cartao-num", texto: raiz.Formatos.moeda(i.valor / 100) }) : null),
         el("div", { classe: "horario-selos" }, g ? T.selo(g.texto, g.cor) : T.selo(t("item.sem-garantia"), "accent"), n ? T.selo(t("chamados.contagem", { n: n }), "accent") : null),
         i.loja ? el("p", { classe: "dica", texto: i.loja }) : null,
@@ -72,6 +72,10 @@
     var no = el("div"), ul = el("ul", { classe: "lista", id: "lista-comprovantes" }), erro = el("p", { classe: "erro", id: "erro-comprovante", role: "alert" }), urls = [];
     var campo = T.campo({ nome: "arquivo", rotulo: t("comprovantes.adicionar"), tipo: "file", dica: t("comprovantes.dica"), atributos: { accept: "image/*,application/pdf", autocomplete: "off" } });
     var vazio = el("p", { classe: "vazio", id: "comprovantes-vazio", texto: t("comprovantes.vazio") });
+    var peso = el("p", { classe: "banner warn", id: "aviso-peso-comprovantes", role: "status", hidden: true });
+    function avisarPeso() {
+      A.pesoComprovantes().then(function (b) { peso.hidden = !raiz.Backup.pertoDoTeto(b); peso.textContent = peso.hidden ? "" : t("backup.aviso-grande", { mb: Math.ceil(b / 1048576) }); }, function () { peso.hidden = true; });
+    }
     function soltar() { urls.forEach(function (u) { raiz.URL.revokeObjectURL(u); }); urls = []; }
     function pintar() {
       return raiz.Dados.listarComprovantes(dono).then(function (lista) {
@@ -88,6 +92,7 @@
             el("p", { classe: "cartao-titulo", texto: c.nome }), el("p", { classe: "dica", texto: (c.tipo === "application/pdf" ? "PDF" : t("comprovantes.foto")) + " · " + tamanhoTexto(c.bytes) }),
             el("div", { classe: "acoes" }, el("a", { classe: "btn sm", href: url, target: "_blank", rel: "noopener", texto: t("comprovantes.abrir"), "aria-label": t("comprovantes.abrir") + ": " + c.nome }), ap)));   // link-ok: URL de Blob gerada aqui
         });
+        avisarPeso();
       });
     }
     campo.ctl.addEventListener("change", function () {
@@ -106,7 +111,7 @@
         .catch(function (e) { erro.textContent = (e && e.message) || t("comprovantes.erro.salvar"); })
         .then(function () { campo.ctl.disabled = false; campo.ctl.value = ""; });
     });
-    no.appendChild(vazio); no.appendChild(ul); no.appendChild(campo.no); no.appendChild(erro);
+    no.appendChild(vazio); no.appendChild(peso); no.appendChild(ul); no.appendChild(campo.no); no.appendChild(erro);
     destruidos.push(soltar);
     pintar();
     return no;
@@ -182,7 +187,7 @@
         T.ir("#/item/" + encodeURIComponent(salvo.id));
       }).catch(function (e) {
         erroForm.textContent = "";
-        if (e && e.limite) { erroForm.appendChild(avisoLimite(raiz.Dados.LIMITE_GRATIS)); erroForm.scrollIntoView({ block: "center" }); }
+        if (e && e.limite) { erroForm.appendChild(no.querySelector("#aviso-limite-plano") || avisoLimite(raiz.Dados.LIMITE_GRATIS)); erroForm.scrollIntoView({ block: "center" }); }   // o aviso do topo vem para junto do botão: nunca dois
         else f.texto.erro((e && e.message) || t("item.erro.salvar"));
         if (e && e.mudouEmOutraAba) recarregar.hidden = false;
       }).then(function () { barra.desabilitar(false); barra.botao.removeAttribute("aria-busy"); });
@@ -229,7 +234,7 @@
             ap.addEventListener("click", function () { T.apagarComDesfazer({ texto: t("garantia.apagada", { tipo: tipoNome(g) }), textoDesfeito: t("garantia.desfeita"), apagar: function () { return raiz.Dados.apagarGarantia(reg.id, { esperado: reg }); }, refazer: pintar }); });
             ag.appendChild(ap);
           }
-          return el("li", { classe: s.estado === "vencido" ? "item v-cartao sit-bad" : s.estado === "longe" ? "item v-cartao sit-ok" : "item v-cartao sit-warn", "data-garantia": g.tipo },
+          return el("li", { classe: "item v-cartao", "data-garantia": g.tipo },
             el("div", { classe: "cartao-topo" }, el("p", { classe: "cartao-titulo", texto: t("garantia.titulo", { tipo: tipoNome(g) }) }), T.selo(s.estado === "vencido" ? t("garantia.acabou") : t("garantia.faltam", { n: s.dias }), s.estado === "vencido" ? "bad" : s.estado === "longe" ? "ok" : "warn")),
             el("dl", { classe: "cartao-campos" }, T.par(t("garantia.de"), U.dataTela(g.inicio)), T.par(t("garantia.ate"), U.dataTela(g.fim)), T.par(t("garantia.quem"), g.quem)), ag);
         }

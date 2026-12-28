@@ -94,7 +94,7 @@
   // Sem # (passaria pela Guarda e pelo roteador): só rola e leva o foco.
   function irParaBackup() { if (location.hash === "#/backup") { var h = $("t-backup"); h.scrollIntoView({ block: "start" }); h.focus({ preventScroll: true }); } else location.hash = "#/backup"; }
   var lembrete = FaixaAvisos.montar({
-    id: "backup",
+    id: "backup", titulo: function () { return t("backup.faixa-titulo"); },
     marcarVisto: function () { guardarAgora(LB); },
     ler: function () {   // "tem dados": troque pelo que o app novo conta
       return Armazenamento.contar().then(function (c) {
@@ -103,7 +103,18 @@
       });
     }
   });
-  $("t-tela").after(lembrete.elemento);
+  $("tela").after(lembrete.elemento);   // só no Início e depois das decisões (estilo.css)
+  // Perto do teto de 50 MB (80%): avisa na tela Backup antes de o Exportar recusar. Só lê os comprovantes quando a tela abre.
+  var avisoPeso = $("aviso-peso-backup");
+  function pesoDoBackup() {
+    if (location.hash !== "#/backup") return;
+    Armazenamento.pesoComprovantes().then(function (b) {
+      avisoPeso.hidden = !Backup.pertoDoTeto(b);
+      avisoPeso.textContent = avisoPeso.hidden ? "" : t("backup.aviso-grande", { mb: Math.ceil(b / 1048576) });
+    }, function () { avisoPeso.hidden = true; });
+  }
+  window.addEventListener("hashchange", pesoDoBackup);
+  pesoDoBackup();
   // Dia vira, aba volta, outra aba exporta ou dados mudam: refaz.
   function recalcular() { mostrarUltimo(); lembrete.atualizar(true); }
   recalcular();
@@ -153,7 +164,8 @@
   // Depois de importar: conferir e só trocar quando a pessoa confirmar.
   function continuar(r) {
     if (!r.ok) { mostrar(t("backup.recusado", { erro: r.erro }), true); return; }
-    var pacote;
+    var pacote, a = window.BackupConferir && BackupConferir.analisar(r);
+    if (a && a.erro && a.erro !== "itens") { mostrar(BackupConferir.linhas(a)[0], true); return; }   // selo, total e backup sem selo da 0.1.0 em diante: recusa antes de qualquer confirmação
     try { pacote = Armazenamento.prepararImportacao(r.dados); }
     catch (e) { mostrar(t("backup.recusado", { erro: e.detalhe || e.message }), true); return; }
     // Nada muda até a pessoa confirmar na própria página.
@@ -166,6 +178,7 @@
         aoCancelar: function () { mostrar(t("backup.cancelado")); $("btn-restaurar").focus(); },
         aoConfirmar: function () {
           return Armazenamento.substituirTudo(pacote).then(function (n) {
+            try { localStorage.removeItem(PREFIXO_APP + ":decisoes-vistas"); } catch (e) { /* sem armazenamento: nada a limpar */ }   // as decisões marcadas valiam para os dados de antes
             mostrar(t("backup.restaurado", { itens: t("itens.contagem", { n: n }) }));
             avisarMudanca();
           }, function (e) { mostrar(e.message || t("backup.erro-restaurar"), true); throw e; });
@@ -245,8 +258,8 @@
 
   var entrada = document.getElementById("arquivo-backup");
   document.getElementById("btn-exportar").addEventListener("click", exportar);
-  document.getElementById("btn-restaurar").addEventListener("click", function () { RESTAURO.forEach(baixar); entrada.click(); });
-  entrada.addEventListener("change", function () { restaurar(entrada.files[0], RESTAURO); entrada.value = ""; });
+  document.getElementById("btn-restaurar").addEventListener("click", function () { CONFERIR.forEach(baixar); entrada.click(); });
+  entrada.addEventListener("change", function () { restaurar(entrada.files[0], CONFERIR); entrada.value = ""; });
 
   // Conferir um backup (0.12.0): só lê e mostra, nunca grava (src/backup-conferir.js).
   var conferir = $("arquivo-conferir");

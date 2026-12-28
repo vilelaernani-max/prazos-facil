@@ -26,12 +26,15 @@
   var SECOES = ["sec-backup", "sec-aparelho", "sec-aparencia"];
   function mostrarSecoes(lista) { SECOES.forEach(function (id) { $(id).hidden = lista.indexOf(id) === -1; }); }
 
+  // Relógio fora de 1900 a 2199: as contas de prazo não existem; as telas que dependem da data dizem isso em vez de quebrar.
+  var SEM_DATA = ["mais", "backup", "plano", "ajuda", "dados"];
+  function relogioOk() { var a = /^(\d{4})-/.exec(hoje()); return !!a && +a[1] >= 1900 && +a[1] <= 2199; }
   function desenhar() {
     var minha = ++T.ordem, hash = raiz.location.hash || "#/", ach = achar(hash) || achar("#/");
     if (T.atual && T.atual.destruir) { try { T.atual.destruir(); } catch (e) { /* tela que não fecha direito não prende a seguinte */ } }
     T.atual = null;
-    if (T.avisoSemDesfazer && T.avisoIdade++ >= 1) limparAviso();   // o aviso de "salvou" vale na tela para onde a pessoa foi e some na seguinte
-    Promise.resolve().then(function () { return ach.rota.montar(ach.params, T); }).then(function (d) {
+    if (T.avisoPassa && T.avisoIdade++ >= 1) limparAviso();   // o aviso (de "salvou" ou "Desfazer") vale na tela para onde a pessoa foi e some na seguinte
+    Promise.resolve().then(function () { return relogioOk() || SEM_DATA.indexOf(ach.rota.nome) !== -1 ? ach.rota.montar(ach.params, T) : { titulo: "app.titulo", nav: "", no: el("p", { classe: "banner bad", role: "alert", texto: t("relogio.fora", { data: hoje() }) }) }; }).then(function (d) {
       if (minha !== T.ordem) { if (d && d.destruir) d.destruir(); return; }
       T.atual = d;
       $("t-tela").textContent = t(d.titulo);
@@ -61,7 +64,7 @@
   };
 
   // ---------- avisos e Desfazer ----------
-  function limparAviso() { var a = $("avisos-tela"); a.textContent = ""; T.avisoSemDesfazer = false; }
+  function limparAviso() { var a = $("avisos-tela"); a.textContent = ""; T.avisoPassa = false; }
   T.avisar = function (texto, opcoes) {
     var a = $("avisos-tela"), o = opcoes || {};
     a.textContent = "";
@@ -78,7 +81,7 @@
     if (o.desfazer) acoes.appendChild(el("button", { type: "button", classe: "btn sm", id: "btn-fechar-aviso", texto: t("comum.fechar"), onclick: limparAviso }));
     if (acoes.children.length) caixa.appendChild(acoes);
     a.appendChild(caixa);
-    T.avisoSemDesfazer = !o.desfazer; T.avisoIdade = 0;
+    T.avisoPassa = true; T.avisoIdade = 0;
     falar(texto);
   };
   T.apagarComDesfazer = function (o) {
@@ -171,7 +174,7 @@
     var ag = chamado ? T.agendaDoChamado(chamado) : null;
     var garantia = !chamado && item ? (raiz.Prazos.garantiasDoItem(raiz.Prazos.paraCalculo(item, dados.garantias)).filter(function (g) { return g.fim === d.data; })[0]) : null;
     var botaoAgenda = chamado ? T.botaoAgenda(ag, sub) : garantia ? T.botaoAgenda(T.agendaDaGarantia(item, garantia), item.texto) : null;
-    var li = el("li", { classe: "item v-cartao " + (d.tipo === "prazo" ? "sit-warn" : "sit-accent"), "data-decisao": d.chave },
+    var li = el("li", { classe: "item v-cartao", "data-decisao": d.chave },
       el("p", { classe: "cartao-titulo", texto: d.texto }),
       sub ? el("p", { classe: "dica", texto: sub }) : null,
       el("div", { classe: "horario-selos" }, T.selo(d.tipo === "prazo" ? t("decisao.selo-prazo") : t("decisao.selo-garantia"), d.tipo === "prazo" ? "warn" : "accent"), atrasado ? T.selo(t("decisao.selo-passou"), "bad") : d.data === hoje0 ? T.selo(t("decisao.selo-hoje"), "warn") : null),

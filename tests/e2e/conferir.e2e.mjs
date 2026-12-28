@@ -26,15 +26,15 @@ const EMAIL_LONGO = "nome.sobrenome.muito.comprido@" + "x".repeat(88) + ".com.br
 const itens = (textos) => textos.map((texto, i) => ({ id: "s" + String(i + 1).padStart(3, "0"), texto, criadoEm: 1700000000000 + i, atualizadoEm: 1700000000000 + i }));
 const MUITOS = itens(["Primeiro", EMAIL_LONGO, ...Array.from({ length: 10 }, (_, i) => "Item " + (i + 1))]);   // 12 itens
 
-async function abrir(tela, tema = "claro", lista, { semSw = false, antes } = {}) {
+async function abrir(tela, tema = "claro", lista, { semSw = false, antes, inicio = false } = {}) {
   const contexto = await navegador.newContext({ viewport: { width: tela.largura, height: tela.altura }, deviceScaleFactor: 1, acceptDownloads: true, serviceWorkers: semSw ? "block" : "allow" });
   const pagina = await contexto.newPage();
   const problemas = [];
   pagina.on("pageerror", (e) => problemas.push("erro de página: " + e.message));
   pagina.on("console", (m) => { if (m.type() === "error") problemas.push("console: " + m.text()); });
-  await pagina.goto(site.url + "#/backup");   // o backup mora na tela Backup (#/backup) do Prazos Fácil, não na página inicial
+  await pagina.goto(site.url + (inicio ? "" : "#/backup"));   // o backup mora na tela Backup (#/backup) do Prazos Fácil; o lembrete só aparece no Início (`inicio: true`, leva T-7)
   await pagina.waitForSelector('html[data-pronto="1"]');
-  await pagina.waitForSelector("#sec-backup:not([hidden])");
+  if (!inicio) await pagina.waitForSelector("#sec-backup:not([hidden])");
   if (tema === "escuro") await pagina.evaluate(() => Tema.escolher("escuro"));
   if (lista) await pagina.evaluate(async (l) => { await Armazenamento.substituirTudo(Armazenamento.prepararImportacao({ itens: l })); document.dispatchEvent(new CustomEvent("dados-mudaram")); await new Promise((r) => setTimeout(r, 50)); }, lista);
   if (antes) { await pagina.evaluate(antes); await pagina.reload(); await pagina.waitForSelector('html[data-pronto="1"]'); }
@@ -126,9 +126,9 @@ test("CA-1: dias de calendário na tela: hoje, ontem, há 3 dias, há 400 dias; 
 const LEMBRETE = "section[aria-labelledby=faixa-t-backup]";   // a faixa do lembrete (a da demonstração também usa .faixa-avisos)
 const faixa = (pagina) => pagina.evaluate((sel) => { const s = document.querySelector(sel); return s && !s.hidden && s.checkVisibility() ? s.innerText : null; }, LEMBRETE);
 test("CA-4: o lembrete só aparece com 7 dias ou mais (ou nunca, com dados); dispensar some e só volta 7 dias depois; backup novo tira na hora", async () => {
-  const pronto = (pagina) => pagina.waitForFunction(() => document.getElementById("ultimo-backup").textContent !== "");
+  const pronto = (pagina) => pagina.waitForFunction(() => document.getElementById("ultimo-backup").textContent !== "");   // o texto existe também com a seção escondida
   const com = async (init, lista, quando) => {
-    const r = await abrir(TELAS[1], "claro", lista, { antes: init });
+    const r = await abrir(TELAS[1], "claro", lista, { antes: init, inicio: true });
     await pronto(r.pagina); await r.pagina.waitForTimeout(300);
     return r;
   };
@@ -162,6 +162,7 @@ test("CA-4: o lembrete só aparece com 7 dias ou mais (ou nunca, com dados); dis
     await pagina.evaluate(([l]) => localStorage.removeItem(l), [LB]);
     await pagina.reload(); await pagina.waitForSelector('html[data-pronto="1"]'); await pagina.waitForTimeout(300);
     assert.ok(await faixa(pagina), "sem a dispensa, volta");
+    await pagina.evaluate(() => { location.hash = "#/backup"; }); await pagina.waitForSelector("#sec-backup:not([hidden])");
     await Promise.all([pagina.waitForEvent("download"), pagina.click("#btn-exportar")]);
     await pagina.waitForFunction(() => document.querySelector("section[aria-labelledby=faixa-t-backup]").hidden);
     assert.deepEqual(problemas, []);
@@ -170,7 +171,7 @@ test("CA-4: o lembrete só aparece com 7 dias ou mais (ou nunca, com dados); dis
 
 for (const tela of TELAS.filter((x) => ["celular-320", "celular-390", "desktop-1280"].includes(x.nome))) for (const tema of ["claro", "escuro"]) {
   test(`[${tela.nome}/${tema}] CA-17: o lembrete cabe, o botão tem 44 px, sem rolagem lateral e sem erro de console`, async () => {
-    const { contexto, pagina, problemas } = await abrir(tela, tema, MUITOS, { antes: `localStorage.setItem(${JSON.stringify(UB)}, String(Date.now() - 40 * 864e5))` });   // relógio-livre: o instante é medido no relógio da própria página, que é o que o app usa
+    const { contexto, pagina, problemas } = await abrir(tela, tema, MUITOS, { inicio: true, antes: `localStorage.setItem(${JSON.stringify(UB)}, String(Date.now() - 40 * 864e5))` });   // relógio-livre: o instante é medido no relógio da própria página, que é o que o app usa
     try {
       await pagina.waitForFunction(() => { const s = document.querySelector("section[aria-labelledby=faixa-t-backup]"); return s && !s.hidden; });
       const b = await pagina.$eval("section[aria-labelledby=faixa-t-backup] [data-acao=visto]", (e) => e.getBoundingClientRect().height);
@@ -184,7 +185,7 @@ for (const tela of TELAS.filter((x) => ["celular-320", "celular-390", "desktop-1
 }
 
 // ---------- conferir ----------
-test("CA-14 e CA-15: a peça é sob demanda: nada de conferir nem de restaurar baixa na abertura, tocar em Conferir baixa os três arquivos, e Restaurar baixa só o seu", async () => {
+test("CA-14 e CA-15: a peça é sob demanda: nada de conferir nem de restaurar baixa na abertura, tocar em Conferir baixa os três arquivos, e Restaurar baixa os mesmos três (confere o selo)", async () => {
   const { contexto, pagina, problemas } = await abrir(TELAS[1], "claro", MUITOS, { semSw: true });
   try {
     const nomes = () => pagina.evaluate(() => performance.getEntriesByType("resource").map((e) => new URL(e.name).pathname));
@@ -202,7 +203,7 @@ test("CA-14 e CA-15: a peça é sob demanda: nada de conferir nem de restaurar b
     await fc.setFiles({ name: "r.json", mimeType: "application/json", buffer: Buffer.from(VALIDO) });
     await outra.waitForSelector("#confirmar-restauro");
     const n2 = await outra.evaluate(() => performance.getEntriesByType("resource").map((e) => new URL(e.name).pathname));
-    assert.ok(n2.includes("/src/restauro.js") && !n2.includes("/src/backup-conferir.js"), "Restaurar baixa só o restauro: " + n2.filter((x) => /restauro|conferir/.test(x)));
+    assert.ok(["/src/restauro.js", "/src/backup-conferir.js", "/src/idiomas/sob-demanda/conferir.js"].every((f) => n2.includes(f)), "Restaurar baixa o restauro e a conferência do selo (leva T-7): " + n2.filter((x) => /restauro|conferir/.test(x)));
     assert.deepEqual(problemas, []);
   } finally { await contexto.close(); }
 });
@@ -528,7 +529,7 @@ test("M3: com o app aberto o dia vira (relógio avança 9 dias): 'Último backup
     const t0 = new Date(2026, 11, 26, 10, 0, 0);
     await pagina.clock.install({ time: t0 });
     await pagina.addInitScript(([k, v]) => { if (!localStorage.getItem(k)) localStorage.setItem(k, v); }, [UB, String(t0.getTime())]);
-    await pagina.goto(site.url + "#/backup");
+    await pagina.goto(site.url);   // o lembrete só aparece no Início (leva T-7); o texto "Último backup" existe também com a seção escondida
     await pagina.waitForSelector('html[data-pronto="1"]');
     await pagina.evaluate(async (l) => { await Armazenamento.substituirTudo(Armazenamento.prepararImportacao({ itens: l })); document.dispatchEvent(new CustomEvent("dados-mudaram")); }, MUITOS);
     await pagina.clock.runFor(200);
@@ -629,17 +630,22 @@ test("B1: depois de exportar a tela convida a conferir (com e sem senha) e não 
   } finally { await contexto.close(); }
 });
 
-test("Z15 e B2: Restaurar não recusa por selo ruim nem por selo ausente; o Conferir recusa 'selo ruim' e 'versão 0.12.0 ou mais nova sem selo' com a frase certa (não 'versão antiga')", async () => {
+test("Z15 e B2 (leva T-7): Restaurar recusa selo ruim e selo ausente de versão 0.1.0 ou mais nova (nada é pedido nem gravado) e aceita o sem selo de versão antiga; o Conferir recusa com a frase certa (não 'versão antiga')", async () => {
   const { contexto, pagina } = await abrir(TELAS[1], "claro", MUITOS);
   try {
     const selo_ruim = mexer(VALIDO, (o) => { o.selo = "00000000"; });
     const sem_selo_novo = mexer(VALIDO, (o) => { delete o.selo; o.versaoApp = "0.12.0"; });
     const sem_selo_velho = mexer(VALIDO, (o) => { delete o.selo; o.versaoApp = "0.0.9"; });
-    for (const [nome, arq] of [["selo ruim", selo_ruim], ["sem selo, versão nova", sem_selo_novo], ["sem selo, versão antiga", sem_selo_velho]]) {
+    for (const [nome, arq, recusa] of [["selo ruim", selo_ruim, /selo de integridade não bate/], ["sem selo, versão nova", sem_selo_novo, /incompleto ou foi alterado/], ["sem selo, versão antiga", sem_selo_velho, null]]) {
       await restaurarArquivo(pagina, "r.json", arq);
-      await pagina.waitForSelector("#confirmar-restauro");   // o Restaurar continua deixando a pessoa decidir
-      await pagina.click("#btn-cancelar-restauro");
-      assert.ok(!/recusado/.test(await statusTexto(pagina)), nome);
+      if (recusa) {
+        await esperarStatus(pagina, recusa);
+        assert.equal(await pagina.locator("#confirmar-restauro").count(), 0, nome + ": não pede confirmação");
+      } else {
+        await pagina.waitForSelector("#confirmar-restauro");
+        await pagina.click("#btn-cancelar-restauro");
+        assert.ok(!/recusado|incompleto|selo de integridade/.test(await statusTexto(pagina)), nome);
+      }
     }
     await escolher(pagina, "a.json", selo_ruim);
     assert.match((await resultado(pagina)).texto, /selo de integridade não bate/);
@@ -675,7 +681,7 @@ test("Visual 1 e 3, B7 e B8: o painel abre com título, 'Nada foi gravado' em de
 
 for (const tela of TELAS.filter((x) => ["celular-320", "celular-390", "desktop-1280"].includes(x.nome))) {
   test(`[${tela.nome}] Visual 2: o lembrete tem 'Fazer backup agora' (44 px) que leva à seção de backup e 'Dispensar' (44 px); os dois cabem sem rolagem lateral`, async () => {
-    const { contexto, pagina, problemas } = await abrir(tela, "claro", MUITOS, { antes: `localStorage.setItem(${JSON.stringify(UB)}, String(Date.now() - 40 * 864e5))` });   // relógio-livre: o instante é medido no relógio da própria página, que é o que o app usa
+    const { contexto, pagina, problemas } = await abrir(tela, "claro", MUITOS, { inicio: true, antes: `localStorage.setItem(${JSON.stringify(UB)}, String(Date.now() - 40 * 864e5))` });   // relógio-livre: o instante é medido no relógio da própria página, que é o que o app usa
     try {
       await pagina.waitForFunction((sel) => { const s = document.querySelector(sel); return s && !s.hidden; }, LEMBRETE);
       const medidas = await pagina.$$eval("section[aria-labelledby=faixa-t-backup] .acoes > *", (l) => l.map((e) => [e.textContent, e.getBoundingClientRect().height, e.getBoundingClientRect().width]));
@@ -684,10 +690,10 @@ for (const tela of TELAS.filter((x) => ["celular-320", "celular-390", "desktop-1
       const m = await medirLayout(pagina);
       assert.deepEqual([m.sw <= m.w, m.fora, m.estoura], [true, [], []], JSON.stringify(m));
       await pagina.click("section[aria-labelledby=faixa-t-backup] [data-acao=ler]");
-      await pagina.waitForFunction(() => document.activeElement.id === "t-backup");   // 3º commit (A2): botão que leva o foco, não link com #
+      await pagina.waitForFunction(() => location.hash === "#/backup" && document.activeElement.id === "t-tela");   // do Início o botão troca de tela e o foco vai ao título (leva T-7); na própria tela Backup a faixa nem aparece
       const r = await pagina.$eval("#t-backup", (e) => { const b = e.getBoundingClientRect(); return [b.top >= -1, b.bottom <= innerHeight + 1]; });
       assert.deepEqual(r, [true, true], "a seção de backup ficou à vista");
-      assert.match(await pagina.getAttribute("section[aria-labelledby=faixa-t-backup] [data-acao=ler]", "aria-label"), /^Fazer backup agora: /);
+      assert.match(await pagina.evaluate(() => document.querySelector("section[aria-labelledby=faixa-t-backup] [data-acao=ler]").getAttribute("aria-label")), /^Fazer backup agora: /);
       assert.deepEqual(problemas, []);
     } finally { await contexto.close(); }
   });

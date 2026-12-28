@@ -69,7 +69,7 @@ const caixa = (p, s) => p.evaluate((q) => { const r = document.querySelector(q).
 const semAlarme = async (p) => { assert.equal(await p.evaluate(() => (document.getElementById("f-texto-erro") || { textContent: "" }).textContent), ""); assert.equal(await p.locator("#recarregar-item").isVisible(), false); assert.equal(await p.locator("#avisos-tela .banner.bad").count(), 0); assert.deepEqual(p.problemas, []); };
 function arquivoBackup(nome, itens) {
   const caminho = path.join(SAIDA, nome);
-  writeFileSync(caminho, JSON.stringify({ app: "prazos-facil", formato: 1, versaoApp: "0.13.0", criadoEm: "2026-12-26T10:00:00-03:00", dados: { itens } }));
+  writeFileSync(caminho, JSON.stringify({ app: "prazos-facil", formato: 1, versaoApp: "0.0.9", criadoEm: "2026-12-26T10:00:00-03:00", dados: { itens } }));
   return caminho;
 }
 async function restaurar(p, arquivo) {

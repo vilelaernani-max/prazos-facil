@@ -30,6 +30,9 @@
 
 
   "backup.titulo": "",
+  "backup.secao": "",
+  "backup.faixa-titulo": "",
+  "backup.aviso-grande": "",
   "backup.exportar": "",
   "backup.restaurar": "",
   "backup.exportado": "",

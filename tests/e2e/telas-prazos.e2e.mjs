@@ -442,7 +442,7 @@ test("CA-15: apagar item some na hora com 'Desfazer', que devolve o item, as gar
   } finally { await contexto.close(); }
 });
 
-test("CA-15: apagar chamado e garantia também voltam com 'Desfazer'; o aviso de Desfazer atravessa a troca de tela até ser fechado", async () => {
+test("CA-15: apagar chamado e garantia também voltam com 'Desfazer'; o aviso de Desfazer vale na tela para onde o app leva e some na troca seguinte (leva T-7)", async () => {
   const { contexto, pagina } = await abrir();
   try {
     const c = await criarChamado(pagina, { disse: "apague-me", empresa: "Loja" });
@@ -451,8 +451,6 @@ test("CA-15: apagar chamado e garantia também voltam com 'Desfazer'; o aviso de
     await pagina.waitForFunction(() => location.hash === "#/chamados");
     assert.equal((await chamados(pagina)).length, 0);
     assert.equal(await pagina.locator("#btn-desfazer").count(), 1);
-    await ir(pagina, "#/itens");
-    assert.equal(await pagina.locator("#btn-desfazer").count(), 1, "continua à vista na outra tela");
     await pagina.click("#btn-desfazer");
     await pagina.waitForFunction(() => document.querySelector("#avisos-tela").innerText.includes("de volta"));
     assert.equal((await chamados(pagina)).length, 1);
@@ -460,6 +458,13 @@ test("CA-15: apagar chamado e garantia também voltam com 'Desfazer'; o aviso de
     await ir(pagina, "#/chamados");
     await ir(pagina, "#/itens");
     assert.equal(await pagina.locator("#btn-desfazer").count(), 0);
+    // o de Desfazer também: vale na tela seguinte ao apagar e some na outra
+    await ir(pagina, "#/chamado/" + c);
+    await pagina.click("#apagar-chamado");
+    await pagina.waitForFunction(() => location.hash === "#/chamados");
+    assert.equal(await pagina.locator("#btn-desfazer").count(), 1);
+    await ir(pagina, "#/itens");
+    assert.equal(await pagina.locator("#btn-desfazer").count(), 0, "não fica preso ao navegar");
   } finally { await contexto.close(); }
 });
 

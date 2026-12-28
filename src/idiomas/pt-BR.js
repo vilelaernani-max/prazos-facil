@@ -32,6 +32,9 @@
 
 
   "backup.titulo": "Backup",
+  "backup.secao": "Guardar e restaurar",
+  "backup.faixa-titulo": "Decisão: backup",
+  "backup.aviso-grande": "Seus comprovantes ocupam {mb} MB de 50 MB (o limite do backup). Passando disso, o backup não sai. Apague os PDFs e as fotos que não precisa mais, na tela do item ou do chamado.",
   "backup.exportar": "Exportar backup",
   "backup.restaurar": "Restaurar backup",
   "backup.exportado": "Backup exportado. Toque em Conferir um backup para ter certeza de que o arquivo abre.",
@@ -69,7 +72,7 @@
   "backup.abrindo": "Abrindo…",
   "backup.erro.senha": "senha errada ou arquivo alterado; nada foi alterado",
   "backup.erro.cifrado-grande": "Backup com senha grande demais para restaurar. Exporte sem senha.",
-  "backup.erro.exportar-grande": "Este backup ficou grande demais para o Restaurar aceitar. Apague os anexos que não precisa mais e exporte de novo.",
+  "backup.erro.exportar-grande": "Este backup ficou grande demais ({mb} MB; o limite é 50 MB) e não foi gerado. Apague os PDFs e as fotos que não precisa mais, na tela do item ou do chamado, e exporte de novo.",
   "backup.erro.sem-crypto": "A senha só funciona em página segura (https).",
   "senha.proteger": "Proteger com senha (opcional)",
   "senha.aviso": "Mínimo de 8 caracteres. Sem a senha o backup não abre, e não há recuperação.",

@@ -170,7 +170,7 @@ test("Z15: Backup.importar (o caminho do Restaurar) não recusa selo que não ba
   assert.equal(aberto(semSelo("0.12.0")).ok, true);
   assert.ok(!/selo|totais/.test(ler("src/armazenamento.js")), "a restauração não olha o selo");
   const fonteApp = ler("src/app.js"), continuar = /function continuar\(r\) \{[\s\S]*?\n  \}\n/.exec(fonteApp)[0];
-  assert.ok(!/selo|totais|BackupConferir/.test(continuar), "continuar (Restaurar) não usa a conferência");
+  assert.ok(/BackupConferir\.analisar/.test(continuar), "continuar (Restaurar) confere o selo e o total (ataque 1, M1, leva T-7)");
 });
 
 // ---------- Visual 3: contraste do painel ----------

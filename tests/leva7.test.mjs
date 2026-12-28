@@ -44,7 +44,7 @@ test("CA-10 e CA-13: o CSS novo só usa tokens da família (nenhuma cor fixa) e 
   const blocos = [/\.item\.v-cartao\{[^}]*\}/, /\.avatar\{[^}]*\}/, /\.destaque\{[^}]*\}/, /\.pilula\{[^}]*\}/, /\.selo[^{]*\{[^}]*\}/g, /\.bloco[^{]*\{[^}]*\}/g, /\.aviso-perto[^{]*\{[^}]*\}/g, /\.titulo-grupo\{[^}]*\}/, /mark\.achado\{[^}]*\}/];
   for (const re of blocos) { const achados = CSS.match(re); assert.ok(achados, "falta " + re); for (const a of [].concat(achados)) assert.ok(!/#[0-9a-fA-F]{3,8}\b|rgba?\(|hsla?\(/.test(a), "cor fixa em " + a.slice(0, 40)); }
   for (const [s, v] of [["ok", "ok"], ["warn", "warn"], ["bad", "bad"], ["accent", "accent"]]) {
-    assert.match(CSS, new RegExp("\\.v-cartao\\.sit-" + s + "\\{border-left-color:var\\(--" + v + "\\)\\}"));
+    // sem listra lateral colorida (FAMILIA-VISUAL, leva T-7): a situação do cartão vem pelo selo
     assert.match(CSS, new RegExp("\\.selo\\." + s + "\\{background:var\\(--" + v + "-soft\\);color:var\\(--" + v + "\\)\\}"));
   }
   assert.match(CSS, /\.item\.v-cartao\{[^}]*border-radius:16px[^}]*background:var\(--surface\)/);

@@ -54,6 +54,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .btn.primario{background:var(--accent);color:var(--on-accent)}
 .btn[aria-pressed="true"]{background:var(--accent);color:var(--on-accent)}
 .btn:disabled,.btn[aria-disabled=true]{opacity:.5;cursor:not-allowed}
+.btn.perigo:disabled{opacity:.8}
 @media (hover:hover){.btn:hover{background:var(--accent-soft)}.btn.primario:hover,.btn[aria-pressed="true"]:hover{background:var(--accent);filter:brightness(1.08)}}
 
 .banner{overflow-wrap:anywhere;border:1px solid color-mix(in srgb,currentColor 35%,transparent);border-radius:14px;padding:12px 16px;margin-top:12px}
@@ -88,12 +89,8 @@ input[aria-invalid="true"],textarea[aria-invalid="true"]{border:2px solid var(--
 .item .acoes + .banner{margin-top:12px}
 
 /* Visual da Agenda Fácil (PR 18): item como cartão com barrinha de situação; a situação nunca é só a cor (selo com a palavra). */
-.item.v-cartao{margin-top:12px;padding:12px 16px;border:1px solid var(--line);border-left:4px solid var(--line);border-radius:16px;background:var(--surface)}
+.item.v-cartao{margin-top:12px;padding:12px 16px;border:1px solid var(--line);border-radius:16px;background:var(--surface)}
 .lista > .v-cartao:first-child{margin-top:12px}
-.v-cartao.sit-ok{border-left-color:var(--ok)}
-.v-cartao.sit-warn{border-left-color:var(--warn)}
-.v-cartao.sit-bad{border-left-color:var(--bad)}
-.v-cartao.sit-accent{border-left-color:var(--accent)}
 .avatar{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;overflow:hidden;border-radius:50%;background:var(--accent-soft);color:var(--accent);font:700 1rem/1 var(--display)}
 .avatar-m{width:44px;height:44px}
 .destaque{border:2px solid var(--accent);background:var(--accent-soft)}
@@ -199,6 +196,7 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
 .cartao-titulo,.cartao-campos{margin:0;min-width:0}
 .cartao-titulo{font-weight:700;overflow-wrap:anywhere}
 .cartao-num{margin:0;max-width:100%;font-variant-numeric:tabular-nums;white-space:nowrap;overflow-x:auto}
+.cartao-quebra{white-space:normal;overflow-wrap:anywhere}
 .cartao-campos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(8rem,100%),1fr));gap:4px 12px;margin-top:6px;font-size:.9rem}
 .cartao-campos dt{color:var(--muted)}
 .cartao-campos dd{margin:0;overflow-wrap:anywhere}
@@ -228,8 +226,9 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
 #status:empty{display:none}
 .chamado-disse{margin:8px 0 0;overflow-wrap:anywhere;white-space:pre-line}
 .miniatura{display:block;max-width:100%;max-height:160px;margin:0 0 8px;border-radius:8px;object-fit:contain}
-input[type=file]{max-width:100%;font-size:.9rem}
+input[type=file]{max-width:100%;min-height:var(--alvo);font-size:.9rem}
+a[href^="mailto:"]{display:inline-flex;align-items:center;min-height:var(--alvo)}
 select{max-width:100%}
 h1,h2,.item-menu-titulo{overflow-wrap:anywhere}
 #tela > .acoes:first-child{margin-top:12px}
-html:is([data-tela-atual="chamado-novo"],[data-tela-atual="chamado"],[data-tela-atual="item-novo"],[data-tela-atual="item-editar"]) .faixa-avisos{display:none}
+html:not([data-tela-atual="inicio"]) .faixa-avisos{display:none}
