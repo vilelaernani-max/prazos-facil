@@ -33,13 +33,13 @@ function google() {
       const b = /boundary=(.+)$/.exec(o.headers["Content-Type"])[1], partes = o.body.split("--" + b).slice(1, -1);
       const meta = JSON.parse(partes[0].split("\r\n\r\n")[1].replace(/\r\n$/, "")), texto = partes[1].split("\r\n\r\n").slice(1).join("\r\n\r\n").replace(/\r\n$/, "");
       assert.deepEqual(meta.parents, ["appDataFolder"]);
-      const id = "arq" + String(++g.seq).padStart(10, "0"); g.arquivos.set(id, { name: meta.name, texto });
+      const id = "arq" + String(++g.seq).padStart(10, "0"); g.arquivos.set(id, { name: meta.name, texto, ...(g.servidor ? { createdTime: new Date(g.servidor.t += 1000).toISOString() } : {}) });
       return new Response(JSON.stringify({ id, name: meta.name }), { status: 200 });
     }
     if (o.method === "DELETE") { g.arquivos.delete(decodeURIComponent(u.pathname.split("/").pop())); return new Response(null, { status: 204 }); }
     if (u.searchParams.get("alt") === "media") { const a = g.arquivos.get(decodeURIComponent(u.pathname.split("/").pop())); return a ? new Response(a.texto, { status: 200 }) : new Response("{}", { status: 404 }); }
     assert.equal(u.searchParams.get("spaces"), "appDataFolder");
-    return new Response(JSON.stringify({ files: [...g.arquivos].map(([id, a]) => ({ id, name: a.name })) }), { status: 200 });
+    return new Response(JSON.stringify({ files: [...g.arquivos].map(([id, a]) => ({ id, name: a.name, ...(a.createdTime ? { createdTime: a.createdTime } : {}) })) }), { status: 200 });
   };
   return g;
 }
@@ -241,4 +241,19 @@ test("catálogo do Drive: en e es têm as mesmas chaves do pt-BR (vazias, como o
   const pt = Object.keys(CATALOGO_DRIVE["pt-BR"]);
   for (const l of ["en", "es"]) { assert.deepEqual(Object.keys(CATALOGO_DRIVE[l]), pt, l); assert.ok(Object.values(CATALOGO_DRIVE[l]).every((v) => (typeof v === "string" ? v === "" : Object.values(v).every((x) => x === "")))); }
   assert.deepEqual(Object.keys(CATALOGO_DRIVE.en["drive.ultimo"]), ["one", "other"]); assert.deepEqual(Object.keys(CATALOGO_DRIVE.es["drive.ultimo"]), ["one", "many", "other"]);
+});
+
+test("ataque 2, M4: as cópias se ordenam pelo createdTime do Google, não pelo relógio do aparelho: três envios com o relógio em 2090 e três com a data certa deixam as três certas (e a mais nova é a última enviada)", async () => {
+  const g = google(); g.servidor = { t: Date.UTC(2026, 11, 28) };
+  const { d, relogio } = montar({ g }); await d.ligar();
+  for (let i = 0; i < 3; i++) { relogio.t = new Date(2090 + i, 2, 5).getTime(); await d.enviar(BACKUP + " ".repeat(i)); }
+  for (let i = 0; i < 3; i++) { relogio.t = AGORA + i * 864e5; await d.enviar(BACKUP + " ".repeat(10 + i)); }
+  assert.deepEqual([...g.arquivos.values()].map((a) => a.name).sort(), [0, 1, 2].map((i) => nomeEm(AGORA + i * 864e5)), "ficam as três de data certa");
+  const l = await d.listar();
+  assert.deepEqual(l.map((c) => c.em), [...l.map((c) => c.em)].sort((a, b) => b - a));
+  assert.equal(l[0].em, Date.parse([...g.arquivos.values()].map((a) => a.createdTime).sort().pop()), "a primeira da lista é a mais nova pelo relógio do Google");
+  assert.notEqual(d.ultimo(), null);
+  // o relógio do aparelho antes de 2014 não faz a cópia sumir da lista nem escapar da limpeza
+  g.arquivos.set("velha0000001", { name: nomeEm(1000000000000), texto: "x", createdTime: new Date(g.servidor.t += 1000).toISOString() });
+  assert.ok((await d.listar()).some((c) => c.id === "velha0000001"));
 });

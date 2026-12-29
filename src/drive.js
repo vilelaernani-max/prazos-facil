@@ -150,13 +150,14 @@
     function seguro(f) { return function () { var a = arguments; try { return Promise.resolve(f.apply(null, a)); } catch (e) { return Promise.reject(e); } }; }
 
     function lerLista() {
-      var q = new URLSearchParams({ spaces: "appDataFolder", pageSize: "100", fields: "files(id,name)", q: "trashed = false and name contains '" + PREFIXO_APP + "-backup-'" });   // texto-tecnico: consulta da Drive API
+      var q = new URLSearchParams({ spaces: "appDataFolder", pageSize: "100", fields: "files(id,name,createdTime)", q: "trashed = false and name contains '" + PREFIXO_APP + "-backup-'" });   // texto-tecnico: consulta da Drive API
       return chamar("GET", "/drive/v3/files?" + q.toString()).then(json).then(function (v) {   // texto-tecnico: caminho da Drive API
         if (!Array.isArray(v.files)) throw erro("resposta");
         var vistos = {}, lista = [];
         v.files.forEach(function (f) {   // só o que o app mesmo escreveu: id e nome no formato conhecido; o resto da pasta (e qualquer nome com HTML) some
           var m = f && typeof f.id === "string" && typeof f.name === "string" && ID_ARQUIVO.test(f.id) && NOME.exec(f.name);
-          var em = m && Number(m[1]);
+          // A ordem é a do `createdTime` que o Google devolve (o relógio do aparelho já errou uma vez e não manda nas vagas); sem ele, vale o instante do nome.
+          var criado = m && typeof f.createdTime === "string" ? Date.parse(f.createdTime) : NaN, em = m && (criado > 1.4e12 && criado < 4.1e12 ? criado : Number(m[1]));
           if (!m || vistos[f.id] || !(em > 1.4e12 && em < 4.1e12)) return;
           vistos[f.id] = true; lista.push({ id: f.id, em: em, cifrado: !!m[2] });
         });
