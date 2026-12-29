@@ -920,6 +920,24 @@ M=[
  ("PT21 salvar deixa o rascunho renascer","src/tela-itens.js","{ guarda.limpar(); rascunho.apagar(); }","{ guarda.limpar(); }","pt:rascunho: salvar logo"),
  ("PT23 Recarregar de item apagado perde o texto digitado","src/tela-itens.js","if (atual) return recarregarTudo();","return recarregarTudo();","pt:@B4"),
  ("PT24 aba velha sem aria-invalid no campo (item)","src/tela-itens.js","else f.texto.erro((e && e.message) || t(\"item.erro.salvar\"));","else erroForm.textContent = (e && e.message) || t(\"item.erro.salvar\");","pt:@E1b"),
+ # ---- T-8 do Prazos Fácil: plano e cobrança pela Play (suíte "pl": tests/plano.test.mjs e, com CDV_PURCHASE_DIR, a peça real em tests/cobranca-real.test.mjs; "ple": o e2e do plano) ----
+ ("PL1 relógio para trás recua a maior data vista","src/plano.js","if (reg.maior >= hoje || relogioSuspeito(reg, hoje)) return reg;","if (relogioSuspeito(reg, hoje)) return reg;","pl"),
+ ("PL2 assinatura que a Play não renovou continua paga","src/plano.js","var naoRenovou = passouFim && dias(play.ate, play.em) > 0;","var naoRenovou = false;","pl"),
+ ("PL3 carência não conta como plano pago","src/plano.js",'else if (play && play.estado === "carencia") estado = "carencia";',"","pl"),
+ ("PL4 consulta velha apaga a compra recém-feita","src/plano.js",'if (desde !== undefined && desde !== geracao && r.estado === "nenhuma") return false;',"","pl"),
+ ("PL5 erro do initialize da peça vira 'nenhuma assinatura'","src/plano.js","if (falhaDaPeca(erros, CP.ErrorCode && CP.ErrorCode.INVALID_PRODUCT_ID)) throw","if (false) throw","pl"),
+ ("PL6 acknowledge que não termina conta como confirmado","src/plano.js","if (Date.now() - t0 > X.esperas.ack) return ok(false);","return ok(true);","pl"),
+ ("PL7 na web o plano vem pago","src/plano.js",'return { estado: "semplay", plano: "gratis"','return { estado: "semplay", plano: "pago"',"pl"),
+ ("PL8 falha de rede no restaurar diz 'Não achamos assinatura'",'src/plano.js','return { achou: false, erro: true, mensagem: t("plano.sem-conexao") };','return { achou: false, erro: true, mensagem: t("plano.sem-assinatura") };',"pl"),
+ ("PL9 ciclo inválido vira pedido","src/plano.js",'if (plano !== "mensal" && plano !== "anual") return Promise.resolve','if (false) return Promise.resolve',"pl"),
+ ("PL10 preço escrito no catálogo","src/idiomas/sob-demanda/plano.js","O preço aparece lá, antes de você confirmar.","O preço é R$ 9,90 por mês.","pl"),
+ ("PL11 compra pendente conta como assinatura","src/plano.js","if (emAnalise(tr)) { pendente = true; return; }","if (emAnalise(tr)) { pendente = true; }","pl"),
+ ("PL12 ciclo lido pelo nome e não pelo período","src/plano.js",'var PERIODO = { mensal: "P1M", anual: "P1Y" };','var PERIODO = { mensal: "P3M", anual: "P1Y" };',"pl"),
+ ("PL13 a web baixa a cobrança","src/app.js","if (window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform()) AppMolde.carregar","if (true) AppMolde.carregar","pl"),
+ ("PL14 workflow roda a cada push de ramo",".github/workflows/android.yml","  push:\n    tags: ['v*']","  push:\n    branches: ['**']","pl"),
+ ("PL15 plugin com versão solta","tools/preparar-android.mjs",'{ [PLUGIN_COMPRAS]: "13.20.0" }','{ [PLUGIN_COMPRAS]: "^13.20.0" }',"pl"),
+ ("PL16 peça do plano fora da lista TARDIO (o pacote do Android não a leva)","sw.js",'"src/plano.js", ',"","pl"),
+ ("PL17 preço longo da Play estoura a tela","estilo.css",".plano-linha{overflow-wrap:anywhere}",".plano-linha{}","ple"),
  ("DR1 token vai para o localStorage","src/drive.js","token = lerRetorno(hash, estado, d.agora()); })","token = lerRetorno(hash, estado, d.agora()); loja.gravar('t', token.valor); })","drive"),
  ("DR2 retorno do login sem conferir o state","src/drive.js",'if (p.get("state") !== estado) throw erro("resposta");',"","drive"),
  ("DR3 versões: nunca apaga as velhas","src/drive.js",".slice(MAX_VERSOES - 1)",".slice(MAX_VERSOES + 99)","drive"),
@@ -974,6 +992,14 @@ for nome,arq,a,b,suites in M:
         out.append("unit: "+(r.stdout.strip().replace("\n"," | ")[:150] or "PASSOU (não pegou)"))
         if "PASSOU" in out[-1]:
             r=subprocess.run("node --test --test-concurrency=1 --test-name-pattern='%s' tests/e2e/%s.e2e.mjs 2>&1 | grep -E '^not ok' "%(suites[3:].lstrip("@"),"aba-velha" if suites[3:].startswith("@") else "telas-prazos"),shell=True,cwd=d,capture_output=True,text=True)
+            nots=r.stdout.strip().split("\n") if r.stdout.strip() else []
+            out.append("e2e: "+(str(len(nots))+" falhas, ex.: "+nots[0][:110] if nots else "PASSOU (não pegou)"))
+    if suites in ("pl","ple"):   # T-8: plano e cobrança
+        env="CDV_PURCHASE_DIR=%s "%os.environ.get("CDV_PURCHASE_DIR","") if os.environ.get("CDV_PURCHASE_DIR") else ""
+        r=subprocess.run(env+"node --import ./tests/apoio/preparo.mjs --test tests/plano.test.mjs tests/cobranca-real.test.mjs 2>&1 | grep -E '^not ok' ",shell=True,cwd=d,capture_output=True,text=True)
+        out.append("unit: "+(r.stdout.strip().replace("\n"," | ")[:150] or "PASSOU (não pegou)"))
+        if suites=="ple" or "PASSOU" in out[-1]:
+            r=subprocess.run("node --test --test-concurrency=1 tests/e2e/plano.e2e.mjs 2>&1 | grep -E '^not ok' ",shell=True,cwd=d,capture_output=True,text=True)
             nots=r.stdout.strip().split("\n") if r.stdout.strip() else []
             out.append("e2e: "+(str(len(nots))+" falhas, ex.: "+nots[0][:110] if nots else "PASSOU (não pegou)"))
     if suites=="prazos":

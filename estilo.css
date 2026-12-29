@@ -81,6 +81,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 input:not([type=file]),select,textarea{display:block;width:100%;min-width:0;min-height:48px;padding:10px 12px;border:1px solid var(--muted);border-radius:12px;background:var(--surface)}
 input[aria-invalid="true"],textarea[aria-invalid="true"]{border:2px solid var(--bad)}
 .dica{margin:6px 0 0;color:var(--muted);font-size:.875rem;overflow-wrap:anywhere}
+.plano-linha{overflow-wrap:anywhere}
 .erro{margin:6px 0 0;color:var(--bad);font-size:.9rem;font-weight:700;overflow-wrap:anywhere}
 .erro:empty{display:none}
 .lista{list-style:none;margin:12px 0 0;padding:0}

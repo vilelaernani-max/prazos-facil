@@ -71,7 +71,7 @@
   "plano.pago-1": "Itens sem limite",
   "plano.pago-2": "Dossiê em PDF com a linha do tempo",
   "plano.pago-3": "Backup no seu Drive (em breve)",
-  "plano.sem-preco": "Ainda não dá para assinar neste aparelho. O preço aparece aqui quando o app estiver na Google Play.",
+  "plano.sem-preco": "No app do Android. O plano pago se assina pela Google Play, que mostra o preço na hora. Aqui, no navegador, não se assina.",
   "plano.limite-aviso": "O plano grátis guarda até {max} itens, e você já chegou nele. O que você digitou continua aqui. Os chamados seguem livres.",
   "plano.ver": "Ver o plano",
   "dossie.convite": "O dossiê em PDF é do plano pago. Veja o plano em Mais, Plano.",

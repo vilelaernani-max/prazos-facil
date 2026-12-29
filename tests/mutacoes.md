@@ -1066,6 +1066,28 @@ Parte A: os 15 testes novos de `tests/e2e/correcoes-t7.e2e.mjs` rodaram contra a
 | DS9 | garantia sem o tipo | conteúdo, 7 falhas |
 | DS10 | quebra de linha por caractere, não por palavra | teste de palavras, 3 falhas |
 
+## T-8: plano e cobrança pela Play (`python3 tools/mutar.py PL1 ... PL17`, com `CDV_PURCHASE_DIR` apontando para o pacote 13.20.0 desempacotado)
+Cada defeito numa cópia; suíte `pl` = `tests/plano.test.mjs` + `tests/cobranca-real.test.mjs`; `ple` = também o e2e. Rodada de 29/12/2026: PL1 a PL17 pegos (PL1 a PL16 pela suíte unitária; PL17 só pelo e2e, 6 falhas). PL9 só foi pego depois de o teste de ciclo inválido passar a olhar o que chega à loja (antes passava por acaso: a loja de teste lançava erro). Um 18º mutante (descartar resposta velha guardando "ativo") era equivalente e saiu.
+| id | mutante |
+|---|---|
+| PL1 | relógio para trás recua a maior data vista |
+| PL2 | assinatura que a Play não renovou continua paga |
+| PL3 | carência não conta como pago |
+| PL4 | consulta velha apaga a compra recém-feita |
+| PL5 | erro do initialize da peça vira "nenhuma assinatura" |
+| PL6 | acknowledge que não termina conta como confirmado |
+| PL7 | na web o plano vem pago |
+| PL8 | falha de rede no restaurar diz "Não achamos assinatura" |
+| PL9 | ciclo inválido vira pedido |
+| PL10 | preço escrito no catálogo |
+| PL11 | compra pendente conta como assinatura |
+| PL12 | ciclo lido errado (período) |
+| PL13 | a web baixa a cobrança |
+| PL14 | workflow roda a cada push de ramo |
+| PL15 | plugin com versão solta |
+| PL16 | peça do plano fora da lista TARDIO |
+| PL17 | preço longo da Play estoura a tela (e2e) |
+
 ## T-9: backup no Drive (`python3 tools/mutar.py DR1 ... DR13`; suíte `drive` = unit + segurança + sw, `drivee` = também o e2e)
 Rodada de 29/12/2026. Todas pegas; DR10 só depois de acrescentar ao teste a conferência de que o nome com data absurda não vira cópia.
 | id | defeito plantado | quem pegou |

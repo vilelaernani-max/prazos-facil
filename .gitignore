@@ -3,3 +3,8 @@ node_modules
 *.log
 test-results/
 .env
+dist-app/
+/android/
+*.jks
+*.keystore
+*.base64.txt

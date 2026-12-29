@@ -234,16 +234,21 @@
   function montarBackup() { return { titulo: "backup.titulo", nav: "mais", mostrar: ["sec-backup", "sec-aparelho"], no: null }; }
 
   function montarPlano() {
-    return T.limiteDoPlano().then(function (s) {
-      var pago = plano() === "pago";
-      var no = el("div");
-      no.appendChild(raiz.Resumo.montar({ id: "plano-itens", titulo: t("plano.itens-titulo"), valor: { numero: s.itens }, detalhe: pago ? t("plano.itens-pago") : t("plano.itens-gratis", { max: s.limite }) }).elemento);
-      no.appendChild(el("section", { classe: "card", "aria-labelledby": "t-plano-atual" }, el("h2", { id: "t-plano-atual", texto: pago ? t("plano.pago") : t("plano.gratis") }),
-        el("p", { texto: t("plano.chamados-livres") }), el("p", { texto: pago ? t("plano.pago-texto") : t("plano.gratis-texto", { max: s.limite }) })));
-      if (!pago) no.appendChild(el("section", { classe: "card", "aria-labelledby": "t-plano-pago" }, el("h2", { id: "t-plano-pago", texto: t("plano.pago") }), el("p", { texto: t("plano.pago-oferta") }),
-        el("ul", { classe: "passos-instalar" }, ["plano.pago-1", "plano.pago-2", "plano.pago-3"].map(function (k) { return el("li", { texto: t(k) }); })), el("p", { classe: "dica", id: "plano-sem-preco", texto: t("plano.sem-preco") })));
-      return { titulo: "plano.titulo", nav: "mais", no: no };
-    });
+    var cont = el("div");
+    function pintar() {
+      return T.limiteDoPlano().then(function (s) {
+        var pago = plano() === "pago";
+        cont.textContent = "";
+        cont.appendChild(raiz.Resumo.montar({ id: "plano-itens", titulo: t("plano.itens-titulo"), valor: { numero: s.itens }, detalhe: pago ? t("plano.itens-pago") : t("plano.itens-gratis", { max: s.limite }) }).elemento);
+        cont.appendChild(el("section", { classe: "card", "aria-labelledby": "t-plano-atual" }, el("h2", { id: "t-plano-atual", texto: pago ? t("plano.pago") : t("plano.gratis") }),
+          el("p", { texto: t("plano.chamados-livres") }), el("p", { texto: pago ? t("plano.pago-texto") : t("plano.gratis-texto", { max: s.limite }) })));
+        if (!pago) cont.appendChild(el("section", { classe: "card", "aria-labelledby": "t-plano-pago" }, el("h2", { id: "t-plano-pago", texto: t("plano.pago") }), el("p", { texto: t("plano.pago-oferta") }),
+          el("ul", { classe: "passos-instalar" }, ["plano.pago-1", "plano.pago-2", "plano.pago-3"].map(function (k) { return el("li", { texto: t(k) }); })), raiz.TelaPlano ? null : el("p", { classe: "dica", id: "plano-sem-preco", texto: t("plano.sem-preco") })));
+        if (raiz.TelaPlano) cont.appendChild(raiz.TelaPlano.montar());   // só no Android: assinar, restaurar e gerenciar pela Google Play (src/tela-plano.js)
+      });
+    }
+    var solta = T.aoMudar(pintar);
+    return pintar().then(function () { return { titulo: "plano.titulo", nav: "mais", no: cont, refazer: pintar, destruir: solta }; });
   }
 
   function montarAjuda() {

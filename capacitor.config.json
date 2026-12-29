@@ -1,0 +1,8 @@
+{
+  "appId": "app.prazosfacil",
+  "appName": "Prazos Fácil",
+  "webDir": "dist-app",
+  "android": {
+    "allowMixedContent": false
+  }
+}
