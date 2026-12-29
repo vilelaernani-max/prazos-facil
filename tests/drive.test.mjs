@@ -257,3 +257,13 @@ test("ataque 2, M4: as cópias se ordenam pelo createdTime do Google, não pelo 
   g.arquivos.set("velha0000001", { name: nomeEm(1000000000000), texto: "x", createdTime: new Date(g.servidor.t += 1000).toISOString() });
   assert.ok((await d.listar()).some((c) => c.id === "velha0000001"));
 });
+
+// Revisão visual 2 (d): os textos dizem "ainda não está ligado neste app" enquanto o CLIENT_ID é o de exemplo; quem trocar o ID precisa trocar os textos junto (e o contrário falha também).
+test("os textos do Drive e o CLIENT_ID andam juntos: com o ID de exemplo dizem 'ainda não está ligado neste app'; com ID de verdade ninguém diz isso", () => {
+  const tudo = { ...require("../src/idiomas/sob-demanda/telas.js")["pt-BR"], ...require("../src/idiomas/sob-demanda/ajuda.js")["pt-BR"], ...CATALOGO_DRIVE["pt-BR"] };
+  const dizNaoLigado = Object.entries(tudo).filter(([, v]) => /ainda não está ligado neste app/.test(v)).map(([k]) => k);
+  const ligado = /^\d+-[a-z0-9]+\.apps\.googleusercontent\.com$/.test(Drive.CLIENT_ID);
+  if (ligado) assert.deepEqual(dizNaoLigado, [], "o ID está configurado: tire 'ainda não está ligado' destes textos");
+  else for (const k of ["plano.pago-texto", "plano.drive-futuro", "dados.drive", "drive.sem-config", "ajuda.plano-texto"]) assert.ok(dizNaoLigado.includes(k), k + " diz que o Drive ainda não está ligado");
+  assert.ok(!Object.values(tudo).some((v) => /quando disponível neste app/.test(v)), "a frase vaga saiu");
+});

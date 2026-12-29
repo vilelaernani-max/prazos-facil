@@ -33,6 +33,15 @@ Nasce do APP-MOLDE 0.13.0. Spec em `docs/spec/0.1.0.md`, plano em `docs/plano.md
   - Voltaram ao Android: Exportar backup (com e sem senha), Proteger com senha, Baixar meus dados, "Salvar ou compartilhar" do dossiê em PDF (no lugar de "PDF pronto" seguido de "não dá para salvar"), "Pôr na agenda" e "Abrir" de comprovante (botão no lugar do link de Blob). Cancelar a folha é silêncio (sem erro, sem "exportado", sem marcar backup); sem espaço dá frase clara; nada é escrito sem o toque.
   - Testes: `tests/arquivo-nativo.test.mjs` (plugins falsos: nome, pasta, bytes idênticos, cancelar, sem espaço, pacote com a ponte) e `tests/e2e/arquivo-nativo.e2e.mjs` (backup byte a byte igual ao texto que a web baixaria, PDF, .ics, comprovante, 320 e 390, web sem a ponte); `tests/e2e/android.e2e.mjs` item 1 passou a esperar os botões no Android. Mutantes AN1 a AN10.
   - Achado do teste: cancelar a folha com senha deixava "Protegendo…" na tela.
+- **Leva da revisão visual 2 (29/12/2026; versão segue 0.1.0; sem mudar token, fonte, toque nem ícone):** `tests/e2e/visual2.e2e.mjs`, um teste de navegador por item, medido; mutantes VA1 a VH1 (`tools/mutar.py`, suíte `v2`).
+  - (a) Plano: a lista do que o plano pago libera tem só itens sem limite e dossiê; o Drive saiu da lista e vira a frase "O backup no Drive é opcional e ainda não está ligado neste app." (Plano, cartão do plano, Meus dados e Ajuda; sumiu o "quando disponível neste app"). `tests/drive.test.mjs` amarra os textos ao `CLIENT_ID`: trocar um sem o outro falha.
+  - (b) Backup no Android: um só caminho (Exportar backup, que abre a folha de compartilhar); o cartão "Neste aparelho" não fala mais em navegador nem em iPhone no app instalado (`aparelho.guardado-app`).
+  - (c) Sem cartão dentro de cartão: `.bloco` ("Mais detalhes", "Adicionar garantia") dentro de `.card` perde a caixa e fica com um filete em cima; a seção "Backup no Drive" deixou de ser `.v-cartao`.
+  - (d) Convite do Drive: título sem a folga do `h3` (12 px do topo, antes 33) e botão "Ver o plano" 12 px abaixo do texto; plano pago sem `CLIENT_ID` diz "ainda não está ligado neste app".
+  - (e) Início: garantias do mesmo item viram um cartão só ("Garantias de X acabando: testar o produto agora") com uma linha por garantia (tipo e data) e o "Já resolvi" de cada uma; item sozinho e chamado seguem cartões próprios.
+  - (f) "Quando foi o contato": três frases inteiras, sem dois-pontos solto; Plano web: "No app do Android o plano pago se assina pela Google Play, que mostra o preço. Por aqui, na web, ainda não dá para assinar."
+  - (g) Tab: `html{scroll-padding-block:16px}`: o foco por teclado não para mais colado na borda da janela com o anel de 3 px cortado (visto em "Já resolvi" a 390x844). A volta ao início do documento depois do último controle (BODY) é do navegador, não do app.
+  - (h) "Apagar de vez" desabilitado: texto em `--muted` e borda `--muted` com opacidade 1 (antes vermelho a 80%, 4,1:1 no claro); agora acima de 4,5:1 nos dois temas.
 - **Histórico do molde:** as entradas abaixo (0.13.0 e anteriores) são do APP-MOLDE.
 - **Ícone:** o desenho não mudou (marca só com o sim do Ernani); só o `aria-label`.
 

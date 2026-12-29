@@ -323,7 +323,7 @@ test("CA-9 (exemplo 4): com 5 itens o 6º é recusado com o aviso do limite e do
     await ir(b.pagina, "#/plano");
     const texto = await b.pagina.innerText("#tela");
     assert.doesNotMatch(texto, /R\$\s*\d|\d+,\d{2}|por mês|por ano/i, "o preço vem da Play, nunca escrito no app");
-    assert.match(texto, /Itens sem limite/); assert.match(texto, /Dossiê em PDF/); assert.match(texto, /Backup no seu Drive/);
+    assert.match(texto, /Itens sem limite/); assert.match(texto, /Dossiê em PDF/); assert.match(texto, /O backup no Drive é opcional e ainda não está ligado neste app/);
     // apagar um libera a vaga: o 6º agora entra
     const [um] = await itens(b.pagina);
     await ir(b.pagina, "#/item/" + um.id);

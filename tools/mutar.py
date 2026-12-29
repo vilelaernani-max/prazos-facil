@@ -949,6 +949,19 @@ M=[
  ("AN8 comprovante no Android continua link de Blob","src/tela-itens.js","if (!raiz.AppMolde.nativo) return el(","if (true) return el(","an"),
  ("AN9 sem espaço dá a frase geral","src/arquivo-nativo.js","ENOSPC|no space|space left|sem espa","XXXX","an"),
  ("AN10 PDF do Android continua link de baixar","src/dossie.js","var salvar = nativo && doc.getElementById","var salvar = false && doc.getElementById","an"),
+ # ---- Revisão visual 2 (29/12/2026; suíte "v2": tests/e2e/visual2.e2e.mjs e os textos do Drive) ----
+ ("VA1 frase vaga do Drive volta na tela Plano","src/idiomas/sob-demanda/telas.js",'"plano.drive-futuro": "O backup no Drive é opcional e ainda não está ligado neste app."','"plano.drive-futuro": "O backup no Drive é opcional, quando disponível neste app."',"v2"),
+ ("VB1 cartão do aparelho volta a falar em navegador no Android","src/app.js",'if (NATIVO) { guardado.textContent = t("aparelho.guardado-app"); return Promise.resolve(); }','',"v2"),
+ ("VC1 bloco dentro do cartão volta a ser caixa","estilo.css",'.card .bloco{border:0;border-top:1px solid var(--line);border-radius:0;background:none}','.card .bloco{}',"v2"),
+ ("VC2 seção do Drive volta a ser cartão","src/drive-tela.js",'classe: "item", "aria-labelledby": "t-drive"','classe: "item v-cartao", "aria-labelledby": "t-drive"',"v2"),
+ ("VD1 botão do convite colado ao texto","estilo.css",'#drive-secao .acoes{margin-top:12px}','#drive-secao .acoes{margin-top:0}',"v2"),
+ ("VD2 título do Drive com a folga do h3","estilo.css",'#drive-secao > h3{margin:0 0 8px}','#drive-secao > h3{}',"v2"),
+ ("VD3 Drive sem ID diz 'disponível'","src/idiomas/sob-demanda/drive.js",'"drive.sem-config": "O backup no Drive ainda não está ligado neste app."','"drive.sem-config": "O backup no Drive ainda não está disponível neste app."',"v2"),
+ ("VE1 garantias do mesmo item não se juntam","src/telas.js","!g || g.length < 2 ?","!g || g.length < 99 ?","v2"),
+ ("VE2 grupo junta itens diferentes","src/telas.js","(grupos[d.itemId] = grupos[d.itemId] || []).push(d)","(grupos[d.tipo] = grupos[d.tipo] || []).push(d)","v2"),
+ ("VF1 dica volta com dois-pontos solto","src/idiomas/sob-demanda/telas.js","digite esse dia. O prazo","digite: o prazo","v2"),
+ ("VG1 foco por Tab sem folga na borda","estilo.css","html{scroll-padding-block:16px}","html{}","v2"),
+ ("VH1 'Apagar de vez' desabilitado volta a 80% de opacidade","estilo.css",".btn.perigo:disabled{opacity:1;color:var(--muted);border-color:var(--muted)}",".btn.perigo:disabled{opacity:.8}","v2"),
  ("DR1 token vai para o localStorage","src/drive.js","token = lerRetorno(hash, estado, d.agora()); })","token = lerRetorno(hash, estado, d.agora()); loja.gravar('t', token.valor); })","drive"),
  ("DR2 retorno do login sem conferir o state","src/drive.js",'if (p.get("state") !== estado) throw erro("resposta");',"","drive"),
  ("DR3 versões: nunca apaga as velhas","src/drive.js",".slice(MAX_VERSOES - 1)",".slice(MAX_VERSOES + 99)","drive"),
@@ -1020,6 +1033,12 @@ for nome,arq,a,b,suites in M:
             r=subprocess.run("node --test --test-concurrency=1 tests/e2e/arquivo-nativo.e2e.mjs 2>&1 | grep -E '^not ok' ",shell=True,cwd=d,capture_output=True,text=True)
             nots=r.stdout.strip().split("\n") if r.stdout.strip() else []
             out.append("e2e: "+(str(len(nots))+" falhas, ex.: "+nots[0][:110] if nots else "PASSOU (não pegou)"))
+    if suites=="v2":   # revisão visual 2
+        r=subprocess.run("node --import ./tests/apoio/preparo.mjs --test tests/drive.test.mjs tests/ajuda-dados.test.mjs tests/textos.test.mjs 2>&1 | grep -E '^not ok' ",shell=True,cwd=d,capture_output=True,text=True)
+        out.append("unit: "+(r.stdout.strip().replace("\n"," | ")[:150] or "PASSOU (não pegou)"))
+        r=subprocess.run("E2E_TIMEOUT=5000 node --test --test-concurrency=1 tests/e2e/visual2.e2e.mjs 2>&1 | grep -E '^not ok' ",shell=True,cwd=d,capture_output=True,text=True)
+        nots=r.stdout.strip().split("\n") if r.stdout.strip() else []
+        out.append("e2e: "+(str(len(nots))+" falhas, ex.: "+nots[0][:110] if nots else "PASSOU (não pegou)"))
     if suites=="prazos":
         r=subprocess.run("node --import ./tests/apoio/preparo.mjs --test tests/prazos.test.mjs tests/pais.test.mjs 2>&1 | grep -E '^not ok' ",shell=True,cwd=d,capture_output=True,text=True)
         out.append("unit: "+(r.stdout.strip().replace("\n"," | ")[:150] or "PASSOU (não pegou)"))

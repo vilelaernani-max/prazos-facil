@@ -166,6 +166,7 @@
   // Dados guardados de vez (regra 15): o pedido é feito uma vez, depois da primeira gravação (src/demo.js).
   var guardado = document.getElementById("guardado-estado");
   function lerGuardado() {
+    if (NATIVO) { guardado.textContent = t("aparelho.guardado-app"); return Promise.resolve(); }   // app instalado: o Android não apaga como o navegador, e a frase de navegador não vale aqui
     return Persistencia.estado().then(function (e) {
       if (e === "sim") guardado.textContent = t("aparelho.guardado-sim");
       else if (e === "nao") guardado.textContent = t("aparelho.guardado-nao");

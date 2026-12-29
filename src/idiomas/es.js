@@ -173,6 +173,7 @@
   "aparelho.titulo": "",
   "aparelho.guardado-sim": "",
   "aparelho.guardado-nao": "",
+  "aparelho.guardado-app": "",
   "aparelho.guardado-sem-suporte": "",
   "aparelho.instalar": "",
   "persistencia.pouco-espaco": "",

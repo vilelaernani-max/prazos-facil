@@ -110,20 +110,18 @@ test("ataque M2: com os comprovantes passando de 80% do teto de 50 MB o aviso ap
 });
 
 // ---------- ataque M3: o Plano não promete o que não existe ----------
-test("ataque M3 (texto atualizado em 29/12/2026, o Drive existe): na tela do Plano o backup no Drive vem como 'opcional, quando disponível neste app' (e o texto do plano pago também); o dossiê não leva a ressalva", async () => {
+test("ataque M3 (texto de 29/12/2026, revisão visual 2): o Drive não é item da lista do que o plano pago libera; a tela do Plano diz que o backup no Drive é opcional e ainda não está ligado (grátis e pago); o dossiê não leva a ressalva", async () => {
   const { contexto, pagina } = await abrir();
   try {
     await ir(pagina, "#/plano");
     const itens = await pagina.$$eval("#tela ul li", (l) => l.map((x) => x.textContent.trim()));
-    const drive = itens.find((x) => /Drive/.test(x));
-    assert.match(drive, /opcional, quando disponível neste app/i);
-    assert.doesNotMatch(drive, /em breve/i);
-    assert.doesNotMatch(itens.find((x) => /Dossiê/.test(x)), /opcional|em breve/i);
-    const texto = await pagina.evaluate(() => AppMolde.plano = "pago") && "";
+    assert.ok(!itens.some((x) => /Drive/.test(x)), "o Drive não é vantagem da lista: " + itens.join(" | "));
+    assert.doesNotMatch(itens.find((x) => /Dossiê/.test(x)), /opcional|em breve|ainda não/i);
+    assert.match(await pagina.innerText("#plano-drive"), /O backup no Drive é opcional e ainda não está ligado neste app\./);
+    assert.doesNotMatch(await pagina.innerText("#tela"), /em breve/i);
     await pagina.evaluate(() => { AppMolde.plano = "pago"; });
     await ir(pagina, "#/mais"); await ir(pagina, "#/plano");
-    assert.match(await pagina.innerText("#tela"), /Backup no Drive: opcional, quando disponível neste app\./);
-    void texto;
+    assert.match(await pagina.innerText("#tela"), /Itens sem limite e dossiê em PDF\. O backup no Drive é opcional e ainda não está ligado neste app\./);
   } finally { await contexto.close(); }
 });
 

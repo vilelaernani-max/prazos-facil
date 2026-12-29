@@ -68,7 +68,7 @@ test("plano grátis: só o convite, sem preço, e nada vai ao Google; o botão l
 
 test("plano pago com o ID de exemplo (não configurado): diz que não está disponível e não abre login", async () => {
   const g = google(); const { contexto, pagina } = await abrir(g, { configurado: false });
-  assert.match(await pagina.innerText("#drive-secao"), /ainda não está disponível/); assert.equal(await pagina.locator("#btn-drive-ligar").count(), 0);
+  assert.match(await pagina.innerText("#drive-secao"), /ainda não está ligado neste app/); assert.equal(await pagina.locator("#btn-drive-ligar").count(), 0);
   await contexto.close();
 });
 

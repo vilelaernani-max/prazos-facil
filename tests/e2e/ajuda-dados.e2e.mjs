@@ -44,7 +44,7 @@ for (const tela of TELAS3) for (const tema of ["claro", "escuro"]) {
         assert.deepEqual(await pequenos(pagina), [], h + ": controle abaixo de 44 px");
       }
       const dados = await pagina.innerText("#tela");
-      for (const t of ["só neste aparelho", "Não há conta nem login no app", "opcional, quando disponível neste app", "Fora do Drive, nada sai do aparelho", "Baixar meus dados", "Apagar tudo", "apagar só um item ou um chamado", "Política de privacidade (rascunho)"]) assert.ok(dados.includes(t), "Meus dados sem: " + t);
+      for (const t of ["só neste aparelho", "Não há conta nem login no app", "opcional e ainda não está ligado neste app", "Fora do Drive, nada sai do aparelho", "Baixar meus dados", "Apagar tudo", "apagar só um item ou um chamado", "Política de privacidade (rascunho)"]) assert.ok(dados.includes(t), "Meus dados sem: " + t);
       await pagina.screenshot({ path: `test-results/ajuda-dados-${tela.nome}-${tema}.png`, fullPage: true, animations: "disabled" });
       assert.deepEqual(problemas, []);
     } finally { await contexto.close(); }

@@ -175,6 +175,7 @@
   "aparelho.titulo": "Neste aparelho",
   "aparelho.guardado-sim": "Guardado de vez: sim. O navegador não apaga os dados sozinho.",
   "aparelho.guardado-nao": "Guardado de vez: ainda não. O navegador pode apagar os dados se o espaço faltar ou, no iPhone, depois de 7 dias sem uso. Faça backup.",
+  "aparelho.guardado-app": "Os dados ficam só neste aparelho, dentro do app. Faça backup de vez em quando.",
   "aparelho.guardado-sem-suporte": "Este navegador não tem como pedir que os dados fiquem guardados de vez. Faça backup.",
   "aparelho.instalar": "Instalar o app",
   "persistencia.pouco-espaco": "Falta pouco espaço neste aparelho: faça backup e apague o que não usa.",

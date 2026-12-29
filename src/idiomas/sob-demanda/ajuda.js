@@ -21,7 +21,7 @@
   "ajuda.itens": "Itens e comprovantes",
   "ajuda.itens-texto": "Cadastre o que comprou ou contratou e anexe a nota em foto ou PDF (até 2 MB). A foto é refeita em tamanho menor e perde a localização.",
   "ajuda.plano": "Plano grátis e plano pago",
-  "ajuda.plano-texto": "No plano grátis você guarda até 5 itens. Registrar chamado é sempre grátis, sem limite. O plano pago libera itens sem limite e o dossiê em PDF. O backup no seu Drive é opcional, quando disponível neste app, e só sai se você ligar. Quem sai do plano pago mantém o que já cadastrou. A assinatura vem pela Google Play e ainda não está à venda.",
+  "ajuda.plano-texto": "No plano grátis você guarda até 5 itens. Registrar chamado é sempre grátis, sem limite. O plano pago libera itens sem limite e o dossiê em PDF. O backup no seu Drive é opcional, ainda não está ligado neste app e só sai se você ligar. Quem sai do plano pago mantém o que já cadastrou. A assinatura vem pela Google Play e ainda não está à venda.",
   "ajuda.backup": "Backup e por que fazer",
   "ajuda.backup-texto": "Seus dados ficam só neste aparelho. Se o celular for perdido, trocado ou formatado, ou se o app for desinstalado, eles somem. O backup é um arquivo com tudo.",
   "ajuda.backup-como": "Em Mais, Backup, toque em Exportar backup e guarde o arquivo fora do celular: no seu e-mail, no computador ou na sua nuvem. Dá para proteger com senha, mas sem a senha ninguém abre, nem você. Depois, toque em Conferir um backup para ter certeza de que o arquivo abre.",

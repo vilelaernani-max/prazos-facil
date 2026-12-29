@@ -1124,3 +1124,20 @@ Todas pegas na primeira rodada. Antes/depois: os 9 testes de tela novos (e o ite
 | AN9 | sem espaço dá a frase geral | unit |
 | AN10 | PDF do Android segue link de baixar | e2e |
 
+## Revisão visual 2 (29/12/2026; `python3 tools/mutar.py VA1 ... VH1`, suíte `v2` = unit dos textos do Drive e e2e `visual2`)
+Todas pegas. Antes/depois: os 8 testes de `tests/e2e/visual2.e2e.mjs` falham no HEAD 29cfda5 e passam agora.
+| id | defeito plantado | quem pegou |
+|---|---|---|
+| VA1 | frase vaga "quando disponível neste app" volta no Plano | unit (textos x CLIENT_ID) e e2e (a) |
+| VB1 | cartão do aparelho volta a falar em navegador no Android | e2e (b) e o unit de chaves |
+| VC1 | `.bloco` dentro do cartão volta a ser caixa | e2e (c) |
+| VC2 | seção do Drive volta a ser cartão | e2e (c) |
+| VD1 | botão do convite colado ao texto | e2e (d) |
+| VD2 | título do Drive com a folga do `h3` | e2e (d) |
+| VD3 | Drive sem ID diz "disponível" | unit e e2e (d) |
+| VE1 | garantias do mesmo item não se juntam | e2e (e) |
+| VE2 | grupo junta itens diferentes | e2e (e) |
+| VF1 | dica volta com dois-pontos solto | e2e (f) |
+| VG1 | foco por Tab sem folga na borda | e2e (g) |
+| VH1 | "Apagar de vez" desabilitado volta a 80% de opacidade | e2e (h) |
+

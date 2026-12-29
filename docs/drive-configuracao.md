@@ -26,3 +26,4 @@ Escrito de memória do console do Google; os nomes dos menus mudam. Conferir cad
 
 ## CSP
 `connect-src` ganhou só `https://www.googleapis.com` (Drive) e `https://oauth2.googleapis.com` (cancelar o token ao desconectar), em `index.html` e `_headers`. A janela de login é uma navegação, que o `connect-src` não restringe. `drive-retorno.html` tem a própria CSP (`default-src 'none'; script-src 'self'`).
+- Se trocar `CLIENT_ID` de exemplo por um de verdade, trocar também os textos "ainda não está ligado neste app" (`plano.pago-texto`, `plano.drive-futuro`, `dados.drive`, `drive.sem-config`, `ajuda.plano-texto`): `tests/drive.test.mjs` falha se um dos dois ficar para trás.

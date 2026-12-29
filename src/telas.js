@@ -174,7 +174,7 @@
   function dadosTodos() { return Promise.all([raiz.Dados.listarItens(), raiz.Dados.listarGarantias(), raiz.Dados.listarChamados()]).then(function (r) { return { itens: r[0], garantias: r[1], chamados: r[2] }; }); }
   T.dadosTodos = dadosTodos;
 
-  function cartaoDecisao(d, dados) {
+  function cartaoDecisao(d, dados, linha) {   // linha: uma garantia dentro do cartão do item (sem caixa própria e sem "Abrir")
     var chamado = d.chamadoId !== undefined ? dados.chamados.filter(function (c) { return c.id === d.chamadoId; })[0] : null;
     var item = dados.itens.filter(function (i) { return i.id === (chamado ? chamado.itemId : d.itemId); })[0];
     var sub = chamado ? [chamado.empresa, item && item.texto].filter(Boolean).join(" · ") : "";
@@ -184,11 +184,11 @@
     var ag = chamado ? T.agendaDoChamado(chamado) : null;
     var garantia = !chamado && item ? (raiz.Prazos.garantiasDoItem(raiz.Prazos.paraCalculo(item, dados.garantias)).filter(function (g) { return d.garantiaId ? g.id === d.garantiaId : g.tipo === d.garantia && g.fim === d.data; })[0]) : null;
     var botaoAgenda = chamado ? T.botaoAgenda(ag, sub) : garantia ? T.botaoAgenda(T.agendaDaGarantia(item, garantia), item.texto) : null;
-    var li = el("li", { classe: "item v-cartao", "data-decisao": d.chave },
-      el("p", { classe: "cartao-titulo", texto: d.texto }),
+    var li = el("li", { classe: linha ? "item" : "item v-cartao", "data-decisao": d.chave },
+      el("p", { classe: linha ? "item-texto" : "cartao-titulo", texto: linha ? t("decisao.garantia-linha", { tipo: T.tipoGarantia(d.garantia), data: dataTela(d.data) }) : d.texto }),
       sub ? el("p", { classe: "dica", texto: sub }) : null,
       el("div", { classe: "horario-selos" }, T.selo(d.tipo === "prazo" ? t("decisao.selo-prazo") : t("decisao.selo-garantia"), d.tipo === "prazo" ? "warn" : "accent"), atrasado ? T.selo(t("decisao.selo-passou"), "bad") : d.data === hoje0 ? T.selo(t("decisao.selo-hoje"), "warn") : null),
-      el("div", { classe: "acoes" }, abrir, botaoAgenda, visto));
+      el("div", { classe: "acoes" }, linha ? null : abrir, botaoAgenda, visto));
     visto.addEventListener("click", function () {
       if (!T.vistas.marcar(d.chave)) { raiz.AvisoPerto.avisar(visto, t("decisao.erro-guardar"), { tipo: "erro" }); return; }
       T.avisar(t("decisao.marcada"), { desfazer: function () { T.vistas.tirar(d.chave); return t("decisao.desmarcada"); }, depois: T.atual && T.atual.refazer });
@@ -197,6 +197,15 @@
       if (prox) prox.focus();
     });
     return li;
+  }
+
+  // Várias garantias do mesmo item acabando juntas: um cartão só, com a data de cada uma e o "Já resolvi" de cada uma.
+  function cartaoGrupo(ds, dados) {
+    var item = dados.itens.filter(function (i) { return i.id === ds[0].itemId; })[0], nome = item ? item.texto : t("garantia.item-sem-nome");
+    return el("li", { classe: "item v-cartao", "data-grupo": ds[0].itemId },
+      el("p", { classe: "cartao-titulo", texto: t("decisao.grupo", { item: nome }) }),
+      el("ul", { classe: "lista" }, ds.map(function (d) { return cartaoDecisao(d, dados, true); })),
+      el("div", { classe: "acoes" }, el("a", { classe: "btn sm", href: "#/item/" + encodeURIComponent(ds[0].itemId), texto: t("decisao.abrir-item"), "aria-label": t("decisao.abrir-item") + ": " + nome })));   // link-ok: rota do app com id do banco codificado
   }
 
   function montarInicio() {
@@ -216,7 +225,14 @@
         cont.appendChild(el("div", { classe: "acoes" }, el("a", { classe: "btn primario grande", id: "registrar-chamado", href: "#/chamado/novo", texto: t("inicio.registrar") })));
         var sec = el("section", { classe: "card", "aria-labelledby": "t-decisoes" }, el("h2", { id: "t-decisoes", texto: t("inicio.decisoes") }));
         if (decisoes.length === 0) sec.appendChild(el("p", { classe: "vazio", id: "sem-decisoes", texto: t("inicio.sem-decisoes") }));
-        else sec.appendChild(el("ul", { classe: "lista", id: "lista-decisoes" }, decisoes.map(function (d) { return cartaoDecisao(d, dados); })));
+        else {
+          var grupos = {};
+          decisoes.forEach(function (d) { if (d.tipo === "garantia") (grupos[d.itemId] = grupos[d.itemId] || []).push(d); });
+          sec.appendChild(el("ul", { classe: "lista", id: "lista-decisoes" }, decisoes.map(function (d) {
+            var g = d.tipo === "garantia" && grupos[d.itemId];
+            return !g || g.length < 2 ? cartaoDecisao(d, dados) : g.feito ? null : (g.feito = true, cartaoGrupo(g, dados));
+          }).filter(Boolean)));
+        }
         cont.appendChild(sec);
       });
     }
@@ -244,7 +260,7 @@
         cont.appendChild(el("section", { classe: "card", "aria-labelledby": "t-plano-atual" }, el("h2", { id: "t-plano-atual", texto: pago ? t("plano.pago") : t("plano.gratis") }),
           el("p", { texto: t("plano.chamados-livres") }), el("p", { texto: pago ? t("plano.pago-texto") : t("plano.gratis-texto", { max: s.limite }) })));
         if (!pago) cont.appendChild(el("section", { classe: "card", "aria-labelledby": "t-plano-pago" }, el("h2", { id: "t-plano-pago", texto: t("plano.pago") }), el("p", { texto: t("plano.pago-oferta") }),
-          el("ul", { classe: "passos-instalar" }, ["plano.pago-1", "plano.pago-2", "plano.pago-3"].map(function (k) { return el("li", { texto: t(k) }); })), raiz.TelaPlano ? null : el("p", { classe: "dica", id: "plano-sem-preco", texto: t("plano.sem-preco") })));
+          el("ul", { classe: "passos-instalar" }, ["plano.pago-1", "plano.pago-2"].map(function (k) { return el("li", { texto: t(k) }); })), el("p", { classe: "dica", id: "plano-drive", texto: t("plano.drive-futuro") }), raiz.TelaPlano ? null : el("p", { classe: "dica", id: "plano-sem-preco", texto: t("plano.sem-preco") })));
         if (raiz.TelaPlano) cont.appendChild(raiz.TelaPlano.montar());
       });
     }

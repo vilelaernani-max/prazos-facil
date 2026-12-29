@@ -88,7 +88,7 @@
   raiz.DriveTela = {
     montar: function (pai) {
       var s = raiz.document.getElementById(ID);
-      if (!s) { s = el("div", { id: ID, classe: "item v-cartao", "aria-labelledby": "t-drive" }); pai.appendChild(s); }
+      if (!s) { s = el("div", { id: ID, classe: "item", "aria-labelledby": "t-drive" }); pai.appendChild(s); }
       desenhar(s);
       return s;
     }

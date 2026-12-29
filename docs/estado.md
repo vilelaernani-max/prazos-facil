@@ -44,3 +44,7 @@ Revisor de contas e ataque 2 tratados (ver `CHANGELOG.md`, entrada "Leva de corr
 
 ## Leva do Android: salvar e compartilhar (29/12/2026)
 Aprovada pelo Ernani por cartão ("Só salvar e compartilhar"): `@capacitor/filesystem` 8.1.7 e `@capacitor/share` 8.0.4 só na cópia do workflow; o Drive segue escondido no Android. Backup (com e sem senha), Baixar meus dados, dossiê em PDF, .ics e Abrir comprovante saem pela ponte `src/arquivo-nativo.js` (`TARDIO`). Testes: `tests/arquivo-nativo.test.mjs`, `tests/e2e/arquivo-nativo.e2e.mjs`, mutantes AN1 a AN10. Não validado em aparelho: o que está no item 10 de `docs/android.md` (folha de compartilhar, "Salvar em Arquivos", seletor de arquivo do Restaurar, tecla virtual).
+
+## Revisão visual 2 tratada (29/12/2026)
+Itens (a) a (h) do relatório 2 (`/mnt/project-files/prazos-facil/revisao-visual/relatorio-2.md`) com teste de navegador cada (`tests/e2e/visual2.e2e.mjs`). Peso: CASCO 215,6 KB de 216 KB (margem de uns 400 B; o teto não subiu): a próxima mudança no CASCO precisa tirar bytes de outro lugar. Fica para aparelho real: datas dd/mm/aaaa e seletor de arquivo em português no Android (V1), teclado virtual (V3) e a parada do Tab no fim da página (V2, comportamento do navegador).
+

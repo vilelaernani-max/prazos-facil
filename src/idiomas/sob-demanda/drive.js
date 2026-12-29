@@ -7,7 +7,7 @@
   "drive.titulo": "Backup no Drive",
   "drive.convite": "O backup no Drive é do plano pago: uma cópia dos seus dados fica na sua conta do Google, numa pasta que só este app enxerga. Veja o plano em Mais, Plano.",
   "drive.ver-plano": "Ver o plano",
-  "drive.sem-config": "O backup no Drive ainda não está disponível nesta versão do app.",
+  "drive.sem-config": "O backup no Drive ainda não está ligado neste app.",
   "drive.explica": "Uma cópia dos seus dados fica numa pasta privada do app, no seu Drive. Só este app lê essa pasta, e o login do Google serve só para isso. Enquanto você não ligar, nada sai deste aparelho.",
   "drive.senha-dica": "Para a cópia sair protegida por senha, ligue Proteger com senha, acima, antes de enviar. Para restaurar, você vai precisar da mesma senha.",
   "drive.ligar": "Ligar o backup no Drive",

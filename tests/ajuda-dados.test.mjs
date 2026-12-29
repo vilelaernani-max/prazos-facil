@@ -44,7 +44,7 @@ test("Ajuda e Meus dados não prometem o que o app não faz: sem preço, sem Dri
 test("Meus dados: diz onde ficam os dados, como baixar, apagar um, apagar tudo digitando APAGAR e que não há conta", () => {
   assert.match(TELAS["dados.onde"], /só neste aparelho/);
   assert.match(TELAS["dados.onde"], /Não há conta nem login no app[\s\S]*Só o backup no Drive, se você ligar, usa o login do Google/);
-  assert.match(TELAS["dados.drive"], /opcional, quando disponível neste app/);
+  assert.match(TELAS["dados.drive"], /opcional e ainda não está ligado neste app/);
   assert.match(TELAS["dados.drive"], /Fora do Drive, nada sai do aparelho/);
   assert.match(TELAS["dados.drive"], /Só sai se você ligar/);
   assert.match(TELAS["dados.baixar"], /Baixar meus dados/);
