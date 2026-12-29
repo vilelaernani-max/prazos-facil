@@ -20,8 +20,8 @@ Spec aprovado por ele em 28/12/2026 (SPEC.md v0.2, com jsPDF, plugin de compra 1
   - Aceite: CA-11 · Ciclo: completo · Peso: `src/ics.js`, `src/dossie.js` e o catálogo do dossiê saíram do CASCO para a lista `TARDIO` do `sw.js` (baixadas em segundo plano depois da instalação e guardadas no cache na primeira busca); CASCO 220868 B de 221184 B (margem 316 B). Teto não subiu
 - [ ] T-8: Casca Android (Capacitor) + cobrança pela Play (mensal e anual, preço lido da Play) + plano vencido
   - Aceite: CA-16, CA-17 e exemplo 5 · Ciclo: completo · depende de T-5
-- [ ] T-9: Backup no Drive (login do Google opcional, pasta privada do app)
-  - Aceite: CA-18 · Ciclo: completo (dado pessoal, login) · depende de T-3
+- [x] T-9: Backup no Drive (login do Google opcional, pasta privada do app)
+  - Aceite: CA-18 · Ciclo: completo (dado pessoal, login) · depende de T-3 · Feito contra um Google falso; o login e a pasta de verdade só se provam com o ID do cliente que o Ernani cria (`docs/drive-configuracao.md`); sem ele a seção diz que o Drive ainda não está disponível. Peças em `TARDIO`, nada no CASCO além do glue em `app.js` e da CSP
 - [x] T-10: Ajuda, Meus dados, política e termos em RASCUNHO (`docs/juridico/`); abertura de 3,0 s NÃO feita: o molde 0.13.0 não traz a abertura (marca só com o sim dele)
   - Ciclo: leve + revisor visual
 

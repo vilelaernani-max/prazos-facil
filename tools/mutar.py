@@ -920,6 +920,19 @@ M=[
  ("PT21 salvar deixa o rascunho renascer","src/tela-itens.js","{ guarda.limpar(); rascunho.apagar(); }","{ guarda.limpar(); }","pt:rascunho: salvar logo"),
  ("PT23 Recarregar de item apagado perde o texto digitado","src/tela-itens.js","if (atual) return recarregarTudo();","return recarregarTudo();","pt:@B4"),
  ("PT24 aba velha sem aria-invalid no campo (item)","src/tela-itens.js","else f.texto.erro((e && e.message) || t(\"item.erro.salvar\"));","else erroForm.textContent = (e && e.message) || t(\"item.erro.salvar\");","pt:@E1b"),
+ ("DR1 token vai para o localStorage","src/drive.js","token = lerRetorno(hash, estado, d.agora()); })","token = lerRetorno(hash, estado, d.agora()); loja.gravar('t', token.valor); })","drive"),
+ ("DR2 retorno do login sem conferir o state","src/drive.js",'if (p.get("state") !== estado) throw erro("resposta");',"","drive"),
+ ("DR3 versões: nunca apaga as velhas","src/drive.js",".slice(MAX_VERSOES - 1)",".slice(MAX_VERSOES + 99)","drive"),
+ ("DR4 enviar sem a pessoa ter ligado","src/drive.js",'function exigirLigado() { exigirPlano(); if (!ligado()) throw erro("desligado"); }',"function exigirLigado() { exigirPlano(); }","drive"),
+ ("DR5 o arquivo enviado difere do exportado","src/drive.js",'" + texto + "\\r\\n--" + b + "--"','" + texto + " " + "\\r\\n--" + b + "--"',"drive"),
+ ("DR6 desconectar mantém a escolha","src/drive.js","loja.tirar(K_LIGADO); loja.tirar(K_ULTIMO);","loja.tirar(K_ULTIMO);","drive"),
+ ("DR7 401 não esquece o token","src/drive.js",'if (s === 401) { esquecer(); return','if (s === 401) { return',"drive"),
+ ("DR8 escopo largo (todo o Drive)","src/drive.js",'var ESCOPO = "https://www.googleapis.com/auth/drive.appdata";','var ESCOPO = "https://www.googleapis.com/auth/drive";',"drive"),
+ ("DR9 CSP aceita qualquer https no connect-src","index.html","connect-src 'self' https://www.googleapis.com https://oauth2.googleapis.com;","connect-src 'self' https:;","drive"),
+ ("DR10 lista aceita data absurda no nome","src/drive.js","!(em > 1.4e12 && em < 4.1e12)","false","drive"),
+ ("DR11 plano grátis vê o botão Ligar","src/drive-tela.js",'if (plano() !== "pago") {',"if (false) {","drivee"),
+ ("DR12 restaurar do Drive sem a confirmação do app","src/app.js","restaurarTexto: function (texto) { restaurar(new Blob([texto]), CONFERIR); }","restaurarTexto: function (texto) { restaurar(new Blob([texto]), CONFERIR, function (r) { Armazenamento.substituirTudo(Armazenamento.prepararImportacao(r.dados)); }); }","drivee"),
+ ("DR13 erro do Google (500) despeja o corpo na tela","src/drive.js","if (s >= 500) return Promise.resolve(erro(\"servidor\"));","if (s >= 500) return Promise.resolve(Object.assign(new Error(\"Google status 500 {}\"), { drive: true, codigo: \"servidor\" }));","drive"),
 ]
 res=[]
 only=sys.argv[1:] 
@@ -972,6 +985,13 @@ for nome,arq,a,b,suites in M:
         r=subprocess.run("node --test --test-concurrency=1 tests/e2e/lembrete.e2e.mjs 2>&1 | grep -E '^not ok' ",shell=True,cwd=d,capture_output=True,text=True)
         nots=r.stdout.strip().split("\n") if r.stdout.strip() else []
         out.append("e2e: "+(str(len(nots))+" falhas, ex.: "+nots[0][:110] if nots else "PASSOU (não pegou)"))
+    if suites in ("drive","drivee"):
+        r=subprocess.run("node --import ./tests/apoio/preparo.mjs --test tests/drive.test.mjs tests/seguranca.test.mjs tests/sw.test.mjs 2>&1 | grep -E '^not ok' ",shell=True,cwd=d,capture_output=True,text=True)
+        out.append("unit: "+(r.stdout.strip().replace("\n"," | ")[:150] or "PASSOU (não pegou)"))
+        if suites=="drivee" or "PASSOU" in out[-1]:
+            r=subprocess.run("node --test --test-concurrency=1 tests/e2e/drive.e2e.mjs 2>&1 | grep -E '^not ok' ",shell=True,cwd=d,capture_output=True,text=True)
+            nots=r.stdout.strip().split("\n") if r.stdout.strip() else []
+            out.append("e2e: "+(str(len(nots))+" falhas, ex.: "+nots[0][:110] if nots else "PASSOU (não pegou)"))
     if suites=="l6":
         r=subprocess.run("node --import ./tests/apoio/preparo.mjs --test tests/seguranca.test.mjs tests/seguranca2.test.mjs tests/privacidade.test.mjs tests/limpar-texto.test.mjs tests/erro.test.mjs 2>&1 | grep -E '^not ok' ",shell=True,cwd=d,capture_output=True,text=True)
         out.append("unit(l6): "+(r.stdout.strip().replace("\n"," | ")[:150] or "PASSOU (não pegou)"))

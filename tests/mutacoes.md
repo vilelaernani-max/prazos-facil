@@ -1065,3 +1065,21 @@ Parte A: os 15 testes novos de `tests/e2e/correcoes-t7.e2e.mjs` rodaram contra a
 | DS8 | `par` volta a imprimir `false` ("Item: false") | teste de "Item: false", 1 falha |
 | DS9 | garantia sem o tipo | conteúdo, 7 falhas |
 | DS10 | quebra de linha por caractere, não por palavra | teste de palavras, 3 falhas |
+
+## T-9: backup no Drive (`python3 tools/mutar.py DR1 ... DR13`; suíte `drive` = unit + segurança + sw, `drivee` = também o e2e)
+Rodada de 29/12/2026. Todas pegas; DR10 só depois de acrescentar ao teste a conferência de que o nome com data absurda não vira cópia.
+| id | defeito plantado | quem pegou |
+|---|---|---|
+| DR1 | token vai para o localStorage | unit (2) |
+| DR2 | retorno do login sem conferir o `state` | unit (login estranho) |
+| DR3 | versões: nunca apaga as velhas | unit (2) |
+| DR4 | enviar sem a pessoa ter ligado | unit (2) |
+| DR5 | arquivo enviado difere do exportado (um espaço a mais) | unit (arquivo idêntico) |
+| DR6 | desconectar mantém a escolha de ligado | unit |
+| DR7 | 401 não esquece o token | unit |
+| DR8 | escopo largo (todo o Drive) | unit |
+| DR9 | CSP aceita qualquer https no `connect-src` | unit (CSP, 2) |
+| DR10 | lista aceita data absurda no nome | unit (arquivos de fora) |
+| DR11 | plano grátis vê o botão Ligar | e2e (convite) |
+| DR12 | restaurar do Drive sem a confirmação do app | e2e (nada muda antes de confirmar) |
+| DR13 | erro 500 despeja o corpo na tela | unit (erros claros) |
