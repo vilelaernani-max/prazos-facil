@@ -190,6 +190,19 @@ test("restaurar: acha a assinatura da conta, diz 'Não achamos' só com resposta
   assert.equal((await Plano.restaurar()).mensagem, "Pagamento em análise.");
 });
 
+test("ligar: o plano do app acompanha o estado (gratis, pago ao assinar, gratis de novo quando a Play diz nenhuma)", async () => {
+  ambiente();
+  const app = { plano: "gratis" };
+  Plano.usarLoja(lojaFalsa({ precos: PRECOS }));
+  await Plano.ligar(app);
+  assert.equal(app.plano, "gratis");
+  await Plano.assinar("mensal");
+  assert.equal(app.plano, "pago");
+  Plano.usarLoja(lojaFalsa({ consulta: { estado: "nenhuma" } }));
+  await Plano.conferir();
+  assert.equal(app.plano, "gratis", "plano cancelado ou vencido volta a gratis no app (CA-17)");
+});
+
 test("corrida: uma consulta que começou ANTES da compra e responde 'nenhuma' DEPOIS dela não apaga a assinatura recém-paga", async () => {
   ambiente();
   let soltar;

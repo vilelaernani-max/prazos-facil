@@ -244,7 +244,7 @@
           el("p", { texto: t("plano.chamados-livres") }), el("p", { texto: pago ? t("plano.pago-texto") : t("plano.gratis-texto", { max: s.limite }) })));
         if (!pago) cont.appendChild(el("section", { classe: "card", "aria-labelledby": "t-plano-pago" }, el("h2", { id: "t-plano-pago", texto: t("plano.pago") }), el("p", { texto: t("plano.pago-oferta") }),
           el("ul", { classe: "passos-instalar" }, ["plano.pago-1", "plano.pago-2", "plano.pago-3"].map(function (k) { return el("li", { texto: t(k) }); })), raiz.TelaPlano ? null : el("p", { classe: "dica", id: "plano-sem-preco", texto: t("plano.sem-preco") })));
-        if (raiz.TelaPlano) cont.appendChild(raiz.TelaPlano.montar());   // só no Android: assinar, restaurar e gerenciar pela Google Play (src/tela-plano.js)
+        if (raiz.TelaPlano) cont.appendChild(raiz.TelaPlano.montar());
       });
     }
     var solta = T.aoMudar(pintar);

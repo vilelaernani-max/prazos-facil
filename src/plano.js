@@ -250,6 +250,16 @@
     });
   };
 
+  // Liga o plano ao app (src/app.js, só no Android): `app.plano` ('gratis' | 'pago') acompanha o estado e a tela refaz quando ele muda (evento "dados-mudaram"); vira o dia, confere de novo.
+  X.ligar = function (app) {
+    var doc = raiz.document;
+    function sincronizar() { var n = X.nivel(); if (n !== app.plano) { app.plano = n; if (doc) doc.dispatchEvent(new raiz.CustomEvent("dados-mudaram")); } }
+    X.ouvir(sincronizar);
+    if (doc) doc.addEventListener("dia-virou", sincronizar);
+    sincronizar();
+    return X.iniciar();
+  };
+
   // A peça `capacitor-plugin-cdv-purchase`: window.CdvPurchase.store (carregada por carregarPeca só no Android; ver docs/android.md).
   // Devolve o objeto { consultar, comprar, restaurar, gerenciar, aoAprovar } ou null (sem a peça: o app segue com o estado guardado).
   function criarLoja(r) {

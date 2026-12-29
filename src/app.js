@@ -169,12 +169,8 @@
   // `AppMolde.avisar`: lugar único dos avisos falados (acessibilidade 3).
   window.AppMolde = { exportar: exportar, mostrar: mostrar, lerGuardado: lerGuardado, tela: tela, avisar: AvisoFalado.avisar, carregar: function (lista) { return pecas(lista).then(pecaPronta); }, plano: "gratis", gerarBackup: function () { return gerar().then(soltar, function (e) { soltar(); throw e; }); }, fecharSenha: fecharSenha, restaurarTexto: function (texto) { restaurar(new Blob([texto]), CONFERIR); } };   // plano: "gratis" até a Play (só no Android) dizer "pago"; o bloco abaixo o atualiza
 
-  // Cobrança pela Google Play (T-8): só no app do Android (Capacitor); na web as peças nem baixam e o plano fica "gratis".
-  if (window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform()) AppMolde.carregar(["src/idiomas/sob-demanda/plano.js", "src/plano.js", "src/tela-plano.js"]).then(function (ok) {
-    if (!ok) return;
-    function sincronizar() { var n = Plano.nivel(); if (n !== AppMolde.plano) { AppMolde.plano = n; document.dispatchEvent(new CustomEvent("dados-mudaram")); } }
-    Plano.ouvir(sincronizar); document.addEventListener("dia-virou", sincronizar); sincronizar(); Plano.iniciar();
-  });
+  // T-8: cobrança pela Play, só no Android
+  if (window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform()) AppMolde.carregar(["src/idiomas/sob-demanda/plano.js", "src/plano.js", "src/tela-plano.js"]).then(function (ok) { if (ok) Plano.ligar(AppMolde); });
 
   // Depois de importar: conferir e só trocar quando a pessoa confirmar.
   function continuar(r) {
