@@ -125,23 +125,20 @@
   var TIPO_GARANTIA = { legal: "garantia.tipo.legal", contratual: "garantia.tipo.contratual", estendida: "garantia.tipo.estendida" };
   T.canal = function (c) { return CANAL[c] ? t(CANAL[c]) : ""; };
   T.tipoGarantia = function (tipo) { return TIPO_GARANTIA[tipo] ? t(TIPO_GARANTIA[tipo]) : ""; };
-  T.baixarTexto = function (nome, texto, tipo) {
-    var url = raiz.URL.createObjectURL(new raiz.Blob([texto], { type: tipo + ";charset=utf-8" }));
-    var a = el("a", { href: url, download: nome });   // link-ok: URL de Blob gerada aqui
-    doc.body.appendChild(a); a.click(); a.remove();
-    raiz.setTimeout(function () { raiz.URL.revokeObjectURL(url); }, 1000);
-  };
+  T.baixarTexto = function (nome, texto, tipo) { return raiz.AppMolde.entregar(new raiz.Blob([texto], { type: tipo + ";charset=utf-8" }), nome); };   // web: download; Android: folha de compartilhar (src/arquivo-nativo.js)
   T.botaoAgenda = function (ev, rotuloExtra) {
-    if (raiz.AppMolde.nativo) return null;   // o arquivo de agenda é um download: no Android empacotado ainda não funciona
     var b = el("button", { type: "button", classe: "btn sm", texto: t("agenda.botao"), "aria-label": t("agenda.botao") + (rotuloExtra ? ": " + rotuloExtra : ""), "data-acao": "agenda" });
     b.addEventListener("click", function () {
       b.disabled = true;
       raiz.AppMolde.carregar(["src/ics.js"]).then(function (ok) {
-        b.disabled = false;
-        if (!ok) return;
-        try { T.baixarTexto(raiz.Ics.nomeDoArquivo(ev.tipo, ev.data), raiz.Ics.evento({ id: ev.id, titulo: ev.titulo, descricao: ev.descricao, data: ev.data, antes: ev.antes, agora: Date.now() }), "text/calendar"); }
-        catch (e) { raiz.AvisoPerto.avisar(b, t("agenda.erro"), { tipo: "erro" }); return; }
-        raiz.AvisoPerto.avisar(b, t("agenda.baixado")); falar(t("agenda.baixado"));
+        if (!ok) { b.disabled = false; return; }
+        var feito;
+        try { feito = T.baixarTexto(raiz.Ics.nomeDoArquivo(ev.tipo, ev.data), raiz.Ics.evento({ id: ev.id, titulo: ev.titulo, descricao: ev.descricao, data: ev.data, antes: ev.antes, agora: Date.now() }), "text/calendar"); }
+        catch (e) { feito = Promise.reject(e); }
+        feito.then(function (fim) {
+          if (fim === "cancelado") return;
+          var m = t(raiz.AppMolde.nativo ? "nativo.agenda" : "agenda.baixado"); raiz.AvisoPerto.avisar(b, m); falar(m);
+        }, function (e) { raiz.AvisoPerto.avisar(b, raiz.AppMolde.nativo && e && e.message ? e.message : t("agenda.erro"), { tipo: "erro" }); }).then(function () { b.disabled = false; });
       });
     });
     return b;
@@ -273,7 +270,7 @@
       });
     }
     var resumo = el("p", { id: "dados-resumo", role: "status" }), apagar = el("button", { type: "button", classe: "btn perigo", id: "btn-apagar-tudo", texto: t("dados.apagar-tudo") });
-    var exportar = el("button", { type: "button", classe: "btn", id: "btn-exportar-dados", texto: t("dados.baixar"), onclick: function () { raiz.AppMolde.exportar(); }, hidden: !!raiz.AppMolde.nativo });
+    var exportar = el("button", { type: "button", classe: "btn", id: "btn-exportar-dados", texto: t("dados.baixar"), onclick: function () { raiz.AppMolde.exportar(); } });
     var acoes = el("div", { classe: "acoes" }, exportar, apagar);
     no.appendChild(el("section", { classe: "card", "aria-labelledby": "t-dados" }, el("h2", { id: "t-dados", texto: t("dados.titulo") }), el("p", { texto: t("dados.onde") }), el("p", { texto: t("dados.drive") }), resumo, acoes,
       el("p", { classe: "dica", texto: t("dados.baixar-dica") }), el("p", { classe: "dica", texto: t("dados.apagar-item") }), el("p", { classe: "dica", texto: t("dados.aviso-apagar") }),

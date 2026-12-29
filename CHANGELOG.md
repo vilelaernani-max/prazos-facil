@@ -28,6 +28,11 @@ Nasce do APP-MOLDE 0.13.0. Spec em `docs/spec/0.1.0.md`, plano em `docs/plano.md
   - Drive: as cópias se ordenam pelo `createdTime` do Google, não pela data do aparelho (3 cópias mais novas).
   - Restaurar: backup sem selo é recusado mesmo apagando ou baixando `versaoApp` (`Ponto.semAntigo`); arquivo vazio que apagaria tudo pede confirmação mais forte ("Apagar tudo e restaurar"). Selo continua FNV-1a (SHA-256 não coube no peso sem subir teto; quem protege de alteração de propósito é a senha).
   - Peso: `backup-conferir.js` e o catálogo `conferir` foram para `TARDIO` (CASCO 219255 B, teto 221184 B, sem subir).
+- **Leva do Android: salvar e compartilhar (29/12/2026; versão segue 0.1.0):** dependência nova aprovada pelo Ernani por cartão ("Só salvar e compartilhar"): só `@capacitor/filesystem` 8.1.7 e `@capacitor/share` 8.0.4 (versões exatas, só na cópia do workflow; o login do Google NÃO entra, o Drive segue escondido no Android).
+  - Ponte `src/arquivo-nativo.js` e catálogo `src/idiomas/sob-demanda/arquivo-nativo.js` (lista `TARDIO`; o CASCO não ganhou peça, só trocou o download de `app.js` por `AppMolde.entregar`). No Android escreve o arquivo no cache e abre a folha de compartilhar ("Salvar em Arquivos", Drive, WhatsApp); na web o download de sempre.
+  - Voltaram ao Android: Exportar backup (com e sem senha), Proteger com senha, Baixar meus dados, "Salvar ou compartilhar" do dossiê em PDF (no lugar de "PDF pronto" seguido de "não dá para salvar"), "Pôr na agenda" e "Abrir" de comprovante (botão no lugar do link de Blob). Cancelar a folha é silêncio (sem erro, sem "exportado", sem marcar backup); sem espaço dá frase clara; nada é escrito sem o toque.
+  - Testes: `tests/arquivo-nativo.test.mjs` (plugins falsos: nome, pasta, bytes idênticos, cancelar, sem espaço, pacote com a ponte) e `tests/e2e/arquivo-nativo.e2e.mjs` (backup byte a byte igual ao texto que a web baixaria, PDF, .ics, comprovante, 320 e 390, web sem a ponte); `tests/e2e/android.e2e.mjs` item 1 passou a esperar os botões no Android. Mutantes AN1 a AN10.
+  - Achado do teste: cancelar a folha com senha deixava "Protegendo…" na tela.
 - **Histórico do molde:** as entradas abaixo (0.13.0 e anteriores) são do APP-MOLDE.
 - **Ícone:** o desenho não mudou (marca só com o sim do Ernani); só o `aria-label`.
 

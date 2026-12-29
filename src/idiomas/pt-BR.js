@@ -35,7 +35,7 @@
   "backup.secao": "Guardar e restaurar",
   "backup.faixa-titulo": "Decisão: backup",
   "backup.aviso-grande": "No backup com senha, seus comprovantes ocupam {mb} MB de 50 MB (o limite). Passando disso, o backup não sai. Apague os PDFs e as fotos que não precisa mais, na tela do item ou do chamado.",
-  "nativo.backup": "Neste app do Android, exportar o backup e o backup no Google Drive ficam disponíveis na versão web por enquanto. Restaurar e conferir um backup funcionam.",
+  "nativo.backup": "O backup no Google Drive ainda não está disponível neste app do Android. Toque em Exportar backup e, na folha do Android, escolha onde guardar o arquivo: Arquivos, o Drive ou o WhatsApp.",
   "backup.exportar": "Exportar backup",
   "backup.restaurar": "Restaurar backup",
   "backup.exportado": "Backup exportado. Toque em Conferir um backup para ter certeza de que o arquivo abre.",

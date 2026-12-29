@@ -938,6 +938,17 @@ M=[
  ("PL15 plugin com versão solta","tools/preparar-android.mjs",'{ [PLUGIN_COMPRAS]: "13.20.0" }','{ [PLUGIN_COMPRAS]: "^13.20.0" }',"pl"),
  ("PL16 peça do plano fora da lista TARDIO (o pacote do Android não a leva)","sw.js",'"src/plano.js", ',"","pl"),
  ("PL17 preço longo da Play estoura a tela","estilo.css",".plano-linha{overflow-wrap:anywhere}",".plano-linha{}","ple"),
+ # ---- Ponte de arquivos do Android (29/12/2026; suíte "an": tests/arquivo-nativo.test.mjs e tests/e2e/arquivo-nativo.e2e.mjs) ----
+ ("AN1 cancelar a folha vira erro","src/arquivo-nativo.js",'if (/cancel/i.test(m)) return "cancelado";','if (false) return "cancelado";',"an"),
+ ("AN2 base64 perde um byte por pedaço","src/arquivo-nativo.js","i += PEDACO)","i += PEDACO + 1)","an"),
+ ("AN3 backup marcado como feito mesmo cancelado","src/app.js",'if (fim === "cancelado") return mostrarFim("");',"","an"),
+ ("AN4 não limpa o arquivo anterior do cache","src/arquivo-nativo.js",'return Promise.resolve(fs.rmdir({ path: PASTA, directory: "CACHE", recursive: true })).catch(','return Promise.resolve().catch(',"an"),
+ ("AN5 a web baixa a ponte","src/app.js","if (NATIVO) return pecas([","if (true) return pecas([","an"),
+ ("AN6 nome com barra sai da pasta","src/arquivo-nativo.js",'.replace(/[\\\\/]+/g, "-").replace(/^\\.+/, "")',"","an"),
+ ("AN7 ponte fora da lista TARDIO (o pacote do Android não a leva)","sw.js",'"src/arquivo-nativo.js", ',"","an"),
+ ("AN8 comprovante no Android continua link de Blob","src/tela-itens.js","if (!raiz.AppMolde.nativo) return el(","if (true) return el(","an"),
+ ("AN9 sem espaço dá a frase geral","src/arquivo-nativo.js","ENOSPC|no space|space left|sem espa","XXXX","an"),
+ ("AN10 PDF do Android continua link de baixar","src/dossie.js","var salvar = nativo && doc.getElementById","var salvar = false && doc.getElementById","an"),
  ("DR1 token vai para o localStorage","src/drive.js","token = lerRetorno(hash, estado, d.agora()); })","token = lerRetorno(hash, estado, d.agora()); loja.gravar('t', token.valor); })","drive"),
  ("DR2 retorno do login sem conferir o state","src/drive.js",'if (p.get("state") !== estado) throw erro("resposta");',"","drive"),
  ("DR3 versões: nunca apaga as velhas","src/drive.js",".slice(MAX_VERSOES - 1)",".slice(MAX_VERSOES + 99)","drive"),
@@ -1000,6 +1011,13 @@ for nome,arq,a,b,suites in M:
         out.append("unit: "+(r.stdout.strip().replace("\n"," | ")[:150] or "PASSOU (não pegou)"))
         if suites=="ple" or "PASSOU" in out[-1]:
             r=subprocess.run("node --test --test-concurrency=1 tests/e2e/plano.e2e.mjs 2>&1 | grep -E '^not ok' ",shell=True,cwd=d,capture_output=True,text=True)
+            nots=r.stdout.strip().split("\n") if r.stdout.strip() else []
+            out.append("e2e: "+(str(len(nots))+" falhas, ex.: "+nots[0][:110] if nots else "PASSOU (não pegou)"))
+    if suites=="an":   # ponte de arquivos do Android
+        r=subprocess.run("node --import ./tests/apoio/preparo.mjs --test tests/arquivo-nativo.test.mjs 2>&1 | grep -E '^not ok' ",shell=True,cwd=d,capture_output=True,text=True)
+        out.append("unit: "+(r.stdout.strip().replace("\n"," | ")[:150] or "PASSOU (não pegou)"))
+        if "PASSOU" in out[-1]:
+            r=subprocess.run("node --test --test-concurrency=1 tests/e2e/arquivo-nativo.e2e.mjs 2>&1 | grep -E '^not ok' ",shell=True,cwd=d,capture_output=True,text=True)
             nots=r.stdout.strip().split("\n") if r.stdout.strip() else []
             out.append("e2e: "+(str(len(nots))+" falhas, ex.: "+nots[0][:110] if nots else "PASSOU (não pegou)"))
     if suites=="prazos":

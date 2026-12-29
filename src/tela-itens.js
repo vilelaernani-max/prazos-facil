@@ -76,6 +76,17 @@
     function avisarPeso() {
       A.pesoComprovantes().then(function (b) { b = raiz.Backup.comSenha(b); peso.hidden = !raiz.Backup.pertoDoTeto(b); peso.textContent = peso.hidden ? "" : t("backup.aviso-grande", { mb: Math.ceil(b / 1048576) }); }, function () { peso.hidden = true; });
     }
+    // Web: o link do arquivo guardado (URL de Blob gerada aqui). Android empacotado: o link de Blob não abre; o botão passa o arquivo à folha de compartilhar, onde "Abrir com" e Arquivos estão.
+    function abrir(c, url) {
+      var rotulo = t("comprovantes.abrir"), aria = rotulo + ": " + c.nome;
+      if (!raiz.AppMolde.nativo) return el("a", { classe: "btn sm", href: url, target: "_blank", rel: "noopener", texto: rotulo, "aria-label": aria });   // link-ok: URL de Blob gerada aqui
+      var b = el("button", { type: "button", classe: "btn sm", texto: rotulo, "aria-label": aria });
+      b.addEventListener("click", function () {
+        b.disabled = true;
+        raiz.AppMolde.entregar(new raiz.Blob([raiz.Dados.bytesDoComprovante(c)], { type: c.tipo }), c.nome).catch(function (e) { raiz.AvisoPerto.avisar(b, e.message, { tipo: "erro" }); }).then(function () { b.disabled = false; });
+      });
+      return b;
+    }
     function soltar() { urls.forEach(function (u) { raiz.URL.revokeObjectURL(u); }); urls = []; }
     function pintar() {
       return raiz.Dados.listarComprovantes(dono).then(function (lista) {
@@ -90,7 +101,7 @@
           ul.appendChild(el("li", { classe: "item v-cartao", "data-comprovante": c.id },
             c.tipo === "application/pdf" ? null : el("img", { classe: "miniatura", src: url, alt: t("comprovantes.alt", { nome: c.nome }) }),
             el("p", { classe: "cartao-titulo", texto: c.nome }), el("p", { classe: "dica", texto: (c.tipo === "application/pdf" ? "PDF" : t("comprovantes.foto")) + " · " + tamanhoTexto(c.bytes) }),
-            el("div", { classe: "acoes" }, el("a", { classe: "btn sm", href: url, target: "_blank", rel: "noopener", texto: t("comprovantes.abrir"), "aria-label": t("comprovantes.abrir") + ": " + c.nome }), ap)));   // link-ok: URL de Blob gerada aqui
+            el("div", { classe: "acoes" }, abrir(c, url), ap)));
         });
         avisarPeso();
       });

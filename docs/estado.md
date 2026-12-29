@@ -41,3 +41,6 @@ Uma linha por versão do APP-MOLDE (detalhes no fim do `CHANGELOG.md`); o estado
 
 ## Leva de correções (29/12/2026)
 Revisor de contas e ataque 2 tratados (ver `CHANGELOG.md`, entrada "Leva de correções"). Suíte unitária e e2e novos em `tests/contas.test.mjs`, `tests/e2e/contas.e2e.mjs` e `tests/e2e/android.e2e.mjs`. Não validado em aparelho: Android sem Drive/downloads.
+
+## Leva do Android: salvar e compartilhar (29/12/2026)
+Aprovada pelo Ernani por cartão ("Só salvar e compartilhar"): `@capacitor/filesystem` 8.1.7 e `@capacitor/share` 8.0.4 só na cópia do workflow; o Drive segue escondido no Android. Backup (com e sem senha), Baixar meus dados, dossiê em PDF, .ics e Abrir comprovante saem pela ponte `src/arquivo-nativo.js` (`TARDIO`). Testes: `tests/arquivo-nativo.test.mjs`, `tests/e2e/arquivo-nativo.e2e.mjs`, mutantes AN1 a AN10. Não validado em aparelho: o que está no item 10 de `docs/android.md` (folha de compartilhar, "Salvar em Arquivos", seletor de arquivo do Restaurar, tecla virtual).

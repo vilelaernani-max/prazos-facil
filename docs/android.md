@@ -5,7 +5,7 @@ Para o Ernani. Nada daqui entra no repositório: **a chave e as senhas ficam só
 ## Como o app vira Android
 - Casca do Capacitor 8.7.1 (e não a 6: a Play exige API 36 desde 31/08/2026, e só o 8 gera `compileSdk` e `targetSdk` 36). `capacitor.config.json` aponta `webDir` para `dist-app/`.
 - `node tools/montar-web.mjs` monta `dist-app/` com o CASCO e as peças TARDIO do `sw.js` (no Android não há rede para buscar as peças sob demanda).
-- `node tools/preparar-android.mjs plugins` põe o Capacitor e o plugin `capacitor-plugin-cdv-purchase` 13.20.0 no `package.json` DA CÓPIA do workflow (o do repositório não os leva, como no Translado). `aplicar teste|producao` troca ícone (o do molde), versão, permissão `BILLING`, desliga o backup automático do Android e copia a peça de compras para `dist-app/peca/`.
+- `node tools/preparar-android.mjs plugins` põe o Capacitor, o plugin `capacitor-plugin-cdv-purchase` 13.20.0 e os plugins de arquivo `@capacitor/filesystem` 8.1.7 e `@capacitor/share` 8.0.4 no `package.json` DA CÓPIA do workflow (o do repositório não os leva, como no Translado). `aplicar teste|producao` troca ícone (o do molde), versão, permissão `BILLING`, desliga o backup automático do Android e copia a peça de compras para `dist-app/peca/`.
 - O workflow `.github/workflows/android.yml` só roda por "Run workflow" ou em tag `v*`: nunca a cada push. "teste" gera APK de depuração sem segredo; "producao" gera AAB e APK assinados e só roda a partir do `main`.
 
 ## Chave de assinatura (uma vez)
@@ -31,4 +31,12 @@ Com um APK de teste instalado por uma conta de teste de licença da Play:
 7. Cancelar a assinatura na Play: segue pago até a data de fim; depois volta a grátis, com os itens acima de 5 ainda visíveis e editáveis, só o item novo recusado, Dossiê bloqueado, chamado livre.
 8. Modo avião: abre com o último estado guardado; "Conferir agora" diz que não falou com a Play.
 9. Relógio do aparelho adiantado e atrasado: não prolonga nem apaga a assinatura.
-10. Baixar o backup e o dossiê dentro do app do Android: **não foi tratado nesta tarefa** (o `<a download>` do navegador não baixa dentro do Capacitor; precisa do plugin de arquivos e compartilhar, dependência nova que pede o sim do Ernani).
+10. Salvar e compartilhar (decisão do Ernani de 29/12/2026, cartão "Só salvar e compartilhar"): dependência nova aprovada, SÓ os plugins oficiais `@capacitor/filesystem` 8.1.7 e `@capacitor/share` 8.0.4 (versões exatas, MIT, só na cópia do workflow, como o Capacitor e o cdv-purchase). **O login do Google (Drive) NÃO entra:** o Drive segue escondido no Android, com o texto "ainda não está disponível". A ponte `src/arquivo-nativo.js` (lista `TARDIO`, só o Android a baixa) escreve o arquivo na pasta de cache do app (`compartilhar/<nome>`, só o último fica) e abre a folha de compartilhar do Android, onde a pessoa escolhe "Salvar em Arquivos", o Drive ou o WhatsApp. Vale para o backup (com ou sem senha), "Baixar meus dados", o dossiê em PDF, o .ics ("Pôr na agenda") e "Abrir" de um comprovante. Cancelar a folha é silêncio; sem espaço dá frase clara; nada é escrito sem o toque. **Só o aparelho prova:**
+    - A folha de compartilhar abre com o arquivo (o `FileProvider` do Capacitor cobre a pasta de cache) e "Salvar em Arquivos" grava de fato, com o nome certo, para backup, PDF e .ics.
+    - `Capacitor.Plugins.Filesystem` e `Capacitor.Plugins.Share` existem no WebView sem pacote de JavaScript (assim como o `PurchasePlugin`); se um dia faltarem, a tela diz "Não foi possível preparar o arquivo" e nada quebra.
+    - O Drive e o WhatsApp aceitam o .json, o .pdf e o .ics recebidos (o tipo vem da extensão do nome).
+    - "Sem espaço": a mensagem do Android varia; só "No space left" e "ENOSPC" dão a frase de espaço, o resto dá a frase geral.
+    - Restaurar: o seletor de arquivo do WebView (`<input type="file">`) abre os Arquivos do Android e entrega o .json; os testes cobrem o app depois que o arquivo chega, não o seletor do sistema.
+    - Datas dos campos de formulário em dd/mm/aaaa e seletor de arquivo em português no Android pt-BR (a revisão visual viu o inglês do Chromium de teste).
+    - Teclado virtual real em 320 e 390 px de largura: "Salvar chamado" e os campos de erro continuam visíveis.
+    - A cópia no cache fica no aparelho até o Android limpar ou até o próximo arquivo (a pasta é esvaziada a cada novo compartilhar); "Apagar tudo" não a apaga.

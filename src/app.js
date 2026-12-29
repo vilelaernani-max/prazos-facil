@@ -73,22 +73,30 @@
     }).then(function (texto) { return { texto: texto, cifrado: cifrar }; });
   }
   function fecharSenha() { btnSenha.setAttribute("aria-pressed", "false"); fecharBloco(blocoExportar); }
+  // Entrega o arquivo pronto: na web o download de sempre; no Android empacotado a ponte escreve no cache e abre a folha de compartilhar (src/arquivo-nativo.js, peça sob demanda).
+  // Devolve "feito" ou "cancelado" (a pessoa fechou a folha: nada a avisar); erro vira Error com a frase da tela.
+  function entregar(blob, nome) {
+    if (NATIVO) return pecas(["src/idiomas/sob-demanda/arquivo-nativo.js", "src/arquivo-nativo.js"]).then(function (r) { return pecaPronta(r) ? ArquivoNativo.salvar(blob, nome) : "cancelado"; });
+    var url = URL.createObjectURL(blob), a = document.createElement("a");
+    a.href = url;
+    a.download = nome;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    return Promise.resolve("feito");
+  }
   function exportar() {
     return gerar().then(function (r) {
       if (!r) return;
       var cifrar = r.cifrado;
-      var url = URL.createObjectURL(new Blob([r.texto], { type: "application/json" }));
-      var a = document.createElement("a");
-      a.href = url;
-      a.download = APP + "-backup-" + Datas.hojeLocal() + (cifrar ? "-com-senha" : "") + ".json";
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
-      guardarAgora(UB); recalcular();
-      progresso("exportar", "");
-      mostrarFim(t(cifrar ? "backup.exportado-senha" : "backup.exportado"));
-      if (cifrar) fecharSenha();
+      return entregar(new Blob([r.texto], { type: "application/json" }), APP + "-backup-" + Datas.hojeLocal() + (cifrar ? "-com-senha" : "") + ".json").then(function (fim) {
+        progresso("exportar", "");
+        if (fim === "cancelado") return mostrarFim("");   // fechou a folha: tira o "Protegendo…" e não diz mais nada
+        guardarAgora(UB); recalcular();
+        mostrarFim(t(cifrar ? "backup.exportado-senha" : "backup.exportado"));
+        if (cifrar) fecharSenha();
+      });
     }).catch(function (e) { progresso("exportar", ""); mostrar(e.message || t("backup.erro-exportar"), true); })
       .then(function () { btnExportar.disabled = false; if (document.activeElement === document.body) btnExportar.focus({ preventScroll: true }); });
   }
@@ -166,16 +174,15 @@
   }
   // Troca de tela (acessibilidade 2): o app novo chama `AppMolde.tela.anunciarTela()` no fim do desenho de cada tela (e `guardarFoco()` antes de navegar por código).
   var tela = AnuncioDeTela.criarAnuncioDeTela({ nomeDoApp: document.title });
-  // No Android empacotado (Capacitor) o download de arquivo e o login do Google no Drive ainda não funcionam (docs/android.md, item 10): ficam escondidos, com o aviso honesto.
+  // No Android empacotado (Capacitor) o arquivo sai pela ponte (entregar) e o login do Google no Drive ainda não funciona (docs/android.md): o Drive fica escondido, com o aviso honesto.
   var NATIVO = !!(window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform());
   if (NATIVO) {
-    [btnSenha, btnExportar].forEach(function (b) { b.hidden = true; });
     var avisoNativo = document.createElement("p"); avisoNativo.className = "banner warn"; avisoNativo.id = "aviso-nativo"; avisoNativo.textContent = t("nativo.backup");
     $("acoes-backup").before(avisoNativo);
   }
   // a primeira tela é anunciada por src/telas.js ao terminar de desenhar (aqui seria cedo: ainda não há tela)
   // `AppMolde.avisar`: lugar único dos avisos falados (acessibilidade 3).
-  window.AppMolde = { nativo: NATIVO, exportar: exportar, mostrar: mostrar, lerGuardado: lerGuardado, tela: tela, avisar: AvisoFalado.avisar, carregar: function (lista) { return pecas(lista).then(pecaPronta); }, plano: "gratis", gerarBackup: function () { return gerar().then(soltar, function (e) { soltar(); throw e; }); }, fecharSenha: fecharSenha, restaurarTexto: function (texto) { restaurar(new Blob([texto]), CONFERIR); } };   // plano: "gratis" até a Play (só no Android) dizer "pago"; o bloco abaixo o atualiza
+  window.AppMolde = { nativo: NATIVO, exportar: exportar, entregar: entregar, mostrar: mostrar, lerGuardado: lerGuardado, tela: tela, avisar: AvisoFalado.avisar, carregar: function (lista) { return pecas(lista).then(pecaPronta); }, plano: "gratis", gerarBackup: function () { return gerar().then(soltar, function (e) { soltar(); throw e; }); }, fecharSenha: fecharSenha, restaurarTexto: function (texto) { restaurar(new Blob([texto]), CONFERIR); } };   // plano: "gratis" até a Play (só no Android) dizer "pago"; o bloco abaixo o atualiza
 
   // T-8: cobrança pela Play, só no Android
   if (NATIVO) AppMolde.carregar(["src/idiomas/sob-demanda/plano.js", "src/plano.js", "src/tela-plano.js"]).then(function (ok) { if (ok) Plano.ligar(AppMolde); });

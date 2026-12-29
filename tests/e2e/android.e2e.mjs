@@ -33,7 +33,7 @@ const semear = (p, fn, arg) => p.evaluate(`(async () => { const arg = ${JSON.str
 const visivel = (p, sel) => p.locator(sel).first().isVisible();
 const loja = (p, estado) => p.evaluate((e) => Plano.usarLoja({ consultar: async () => e, comprar: async () => ({ resultado: "erro" }), restaurar: async () => e, gerenciar: async () => {} }), estado);
 
-test("item 1: no Android empacotado o backup para baixar, o Drive, o PDF para salvar e a agenda saem de cena com o aviso honesto 'disponível na versão web por enquanto'; Restaurar e Conferir seguem; na web tudo continua", async () => {
+test("item 1: no Android empacotado Exportar, Proteger com senha, Baixar meus dados, o PDF para salvar e a agenda aparecem (passam pela ponte de arquivos); o Drive segue escondido com o aviso honesto; na web tudo continua", async () => {
   for (const android of [false, true]) {
     const contexto = await contextoNovo({ android });
     try {
@@ -44,22 +44,23 @@ test("item 1: no Android empacotado o backup para baixar, o Drive, o PDF para sa
       await ir(p, "#/backup");
       await p.waitForTimeout(300);
       const q = android ? "android" : "web";
-      assert.equal(await visivel(p, "#btn-exportar"), !android, q + ": Exportar backup");
-      assert.equal(await visivel(p, "#btn-senha"), !android, q + ": Proteger com senha");
+      assert.equal(await visivel(p, "#btn-exportar"), true, q + ": Exportar backup");
+      assert.equal(await visivel(p, "#btn-senha"), true, q + ": Proteger com senha");
       assert.equal(await visivel(p, "#btn-restaurar"), true); assert.equal(await visivel(p, "#btn-conferir"), true);
-      assert.equal(await visivel(p, "#aviso-nativo"), android, q + ": aviso");
-      if (android) assert.match(await p.innerText("#aviso-nativo"), /disponíveis? na versão web por enquanto/);
+      assert.equal(await visivel(p, "#aviso-nativo"), android, q + ": aviso do Drive");
+      if (android) { const aviso = await p.innerText("#aviso-nativo"); assert.match(aviso, /backup no Google Drive ainda não está disponível/); assert.doesNotMatch(aviso, /versão web|navegador/i); }
       assert.equal(await p.locator("#drive-secao").count(), android ? 0 : 1, q + ": seção do Drive");
       assert.equal(p.pedidos.filter((u) => /drive\.js|drive-tela/.test(u)).length > 0, !android, q + ": peça do Drive");
       await ir(p, "#/meus-dados");
-      assert.equal(await visivel(p, "#btn-exportar-dados"), !android, q + ": Baixar meus dados");
+      assert.equal(await visivel(p, "#btn-exportar-dados"), true, q + ": Baixar meus dados");
       await ir(p, "#/item/" + id);
       await p.waitForSelector('[data-acao="dossie"]');
-      assert.equal(await p.locator('[data-acao="agenda"]').count() > 0, !android, q + ": Pôr na agenda");
+      assert.equal(await p.locator('[data-acao="agenda"]').count() > 0, true, q + ": Pôr na agenda");
       await p.click('[data-acao="dossie"]');
       await p.waitForSelector("#previa-pdf .dossie-pagina");
-      assert.equal(await p.locator("#previa-pdf-salvar").count(), android ? 0 : 1, q + ": Salvar PDF");
-      if (android) assert.match(await p.innerText("#previa-pdf-nativo"), /disponível na versão web por enquanto/);
+      assert.equal(await p.locator("#previa-pdf-salvar").count(), 1, q + ": Salvar PDF");
+      assert.equal(await p.locator("#previa-pdf-salvar").evaluate((e) => e.tagName), android ? "BUTTON" : "A", q + ": no Android é botão (o link de baixar não funciona na casca)");
+      if (android) { const f = await p.innerText("#previa-pdf-nativo"); assert.match(f, /Salvar ou compartilhar/); assert.doesNotMatch(await p.innerText("#previa-pdf"), /disponível na versão web|não dá para salvar/); }
       const m = await medirLayout(p);
       assert.ok(m.sw <= m.w);
       assert.deepEqual(p.problemas, [], q);

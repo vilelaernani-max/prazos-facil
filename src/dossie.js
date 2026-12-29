@@ -161,21 +161,27 @@
     var opcoes = { nome: t("dossie.arquivo"), titulo: t("dossie.titulo-chamados") };
     raiz.PreviaPdf.usarRenderizador(desenhar);
     var nativo = raiz.AppMolde && raiz.AppMolde.nativo;
-    return raiz.PreviaPdf.gerarEPrevia(botao, function () {
+    return (nativo ? raiz.AppMolde.carregar(["src/idiomas/sob-demanda/arquivo-nativo.js"]) : Promise.resolve(true)).then(function (ok) { return ok && raiz.PreviaPdf.gerarEPrevia(botao, function () {
       return reunir(escopo).then(function (e) {
         var paginas = paginar(documento(e)), blob = new raiz.Blob([pdf(paginas)], { type: "application/pdf" });
         ultimo = { blob: blob, paginas: paginas };
         if (e.item) { opcoes.nome = t("dossie.arquivo-item", { nome: e.item.texto }); opcoes.titulo = t("dossie.titulo-item", { nome: e.item.texto }); }
         return blob;
       });
-    }, opcoes).then(function (r) {
-      // No Android empacotado o download do PDF ainda não funciona: a prévia fica para ler na tela, e os botões de salvar e abrir saem, com o aviso honesto.
+    }, opcoes); }).then(function (r) {
+      // No Android empacotado o link de baixar não funciona: o botão passa o PDF à folha de compartilhar do Android (src/arquivo-nativo.js), onde a pessoa escolhe Arquivos, Drive ou WhatsApp.
       var salvar = nativo && doc.getElementById("previa-pdf-salvar");
       if (salvar) {
-        [salvar, doc.getElementById("previa-pdf-ver")].forEach(function (b) { if (b) b.remove(); });
+        var novo = raiz.Dom.el("button", { type: "button", classe: "btn primario", id: "previa-pdf-salvar", texto: t("nativo.salvar") });
+        novo.addEventListener("click", function () {
+          novo.disabled = true;
+          raiz.AppMolde.entregar(ultimo.blob, raiz.PreviaPdf.nomeSeguro(opcoes.nome), opcoes.titulo).catch(function (e) { raiz.AvisoPerto.avisar(novo, e.message, { tipo: "erro" }); }).then(function () { novo.disabled = false; });
+        });
+        salvar.replaceWith(novo);
+        var ver = doc.getElementById("previa-pdf-ver"); if (ver) ver.remove();
         var ac = doc.querySelector(".previa-pdf-acoes");
         if (ac) ac.appendChild(raiz.Dom.el("p", { classe: "dica", id: "previa-pdf-nativo", texto: t("nativo.pdf") }));
-        var f = doc.getElementById("previa-pdf-fechar"); if (f) f.focus();
+        novo.focus();
       }
       return r;
     });

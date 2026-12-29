@@ -16,6 +16,8 @@ const RAIZ = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 export const BASE = { "@capacitor/cli": "8.7.1", "@capacitor/core": "8.7.1", "@capacitor/android": "8.7.1" };
 export const PLUGIN_COMPRAS = "capacitor-plugin-cdv-purchase";
 export const PLUGINS = { [PLUGIN_COMPRAS]: "13.20.0" };   // MIT; aprovado pelo Ernani em 15/12/2026 para os apps da família. Só src/plano.js fala com ele
+// Plugins oficiais de arquivo (MIT), aprovados pelo Ernani em 29/12/2026 ("Só salvar e compartilhar"); só src/arquivo-nativo.js fala com eles. O login do Google NÃO entra.
+export const PLUGINS_ARQUIVO = { "@capacitor/filesystem": "8.1.7", "@capacitor/share": "8.0.4" };
 export const BILLING_MIN = 8;   // biblioteca de faturamento da Play: a Play exige 8 ou mais
 export const SDK_ALVO = 36;
 export const MIN_SDK = 24;
@@ -34,7 +36,7 @@ function exigirModo(modo) { if (modo !== "teste" && modo !== "producao") throw n
 // Soma o Capacitor e o plugin ao package.json DA CÓPIA DO WORKFLOW (`npx cap add` só liga ao Android o que está no package.json). O do repositório nunca leva isto.
 export function comPlugins(textoPackage) {
   const p = JSON.parse(textoPackage);
-  p.dependencies = Object.assign({}, p.dependencies, BASE, PLUGINS);
+  p.dependencies = Object.assign({}, p.dependencies, BASE, PLUGINS, PLUGINS_ARQUIVO);
   return JSON.stringify(p, null, 2) + "\n";
 }
 
@@ -167,7 +169,7 @@ function principal(args) {
   if (comando === "plugins") {
     const arq = join(RAIZ, "package.json");
     writeFileSync(arq, comPlugins(readFileSync(arq, "utf8")));
-    console.log("Capacitor e plugin de compras no package.json da cópia do workflow: " + Object.keys({ ...BASE, ...PLUGINS }).join(", "));
+    console.log("Capacitor e plugins (compras, arquivo) no package.json da cópia do workflow: " + Object.keys({ ...BASE, ...PLUGINS, ...PLUGINS_ARQUIVO }).join(", "));
   } else if (comando === "aplicar") {
     const r = aplicarTudo({ modo });
     const c = instalarPecaDeCompras();

@@ -1108,3 +1108,19 @@ Rodada de 29/12/2026. Todas pegas; DR10 só depois de acrescentar ao teste a con
 
 ## Leva de correções de 29/12/2026
 Prova por antes/depois, não por mutante: os testes novos (`contas`, `conferir2`, `drive`, `plano`, `valor`, `ics`, e2e `contas` e `android`) falham no HEAD 821a530 e passam agora. Mutantes de bolso rodados à mão (cada um derrubou 1 teste e foi desfeito): `semAntigo: false`, Drive sem `createdTime`, descrição de arquivo vazio desligada. Não rodei mutantes do valor, do UID do .ics nem do teto de `registrarDia`: a prova deles é só o antes/depois.
+
+## Ponte de arquivos do Android (29/12/2026; `python3 tools/mutar.py AN1 ... AN10`, suíte `an` = unit `arquivo-nativo` e, se o unit não pegar, o e2e)
+Todas pegas na primeira rodada. Antes/depois: os 9 testes de tela novos (e o item 1 do `android.e2e`) falham no HEAD 9e69eb7 e passam agora.
+| id | defeito plantado | quem pegou |
+|---|---|---|
+| AN1 | cancelar a folha vira erro | unit |
+| AN2 | base64 perde um byte por pedaço | unit (arquivo de 300 mil bytes) |
+| AN3 | backup marcado como feito mesmo cancelado | e2e (cancelar é silêncio) |
+| AN4 | não limpa o arquivo anterior do cache | unit (ordem das chamadas) |
+| AN5 | a web baixa a ponte | e2e (web sem a ponte) |
+| AN6 | nome com barra sai da pasta | unit |
+| AN7 | ponte fora da lista TARDIO | unit (pacote do Android) |
+| AN8 | comprovante no Android segue link de Blob | e2e |
+| AN9 | sem espaço dá a frase geral | unit |
+| AN10 | PDF do Android segue link de baixar | e2e |
+

@@ -6,7 +6,7 @@ import { createRequire } from "node:module";
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { carregarComBanco, carregarDados } from "./apoio/banco-falso.mjs";
-import { aplicarManifest, aplicarGradle, aplicarVariaveis, comPlugins, versaoBilling, codigoDaVersao, regrasExtracao, BASE, PLUGINS } from "../tools/preparar-android.mjs";
+import { aplicarManifest, aplicarGradle, aplicarVariaveis, comPlugins, versaoBilling, codigoDaVersao, regrasExtracao, BASE, PLUGINS, PLUGINS_ARQUIVO } from "../tools/preparar-android.mjs";
 import { listaDo } from "../tools/montar-web.mjs";
 
 const require = createRequire(import.meta.url);
@@ -397,7 +397,8 @@ test("casca: Capacitor 8.7.1 e o plugin 13.20.0 com versões exatas, só na cóp
   assert.deepEqual(PLUGINS, { "capacitor-plugin-cdv-purchase": "13.20.0" });
   assert.deepEqual(BASE, { "@capacitor/cli": "8.7.1", "@capacitor/core": "8.7.1", "@capacitor/android": "8.7.1" });
   const dep = JSON.parse(comPlugins(ler("package.json"))).dependencies;
-  assert.deepEqual(dep, { ...BASE, ...PLUGINS });
+  assert.deepEqual(PLUGINS_ARQUIVO, { "@capacitor/filesystem": "8.1.7", "@capacitor/share": "8.0.4" }, "só os dois plugins de arquivo aprovados em 29/12/2026; o login do Google não entra");
+  assert.deepEqual(dep, { ...BASE, ...PLUGINS, ...PLUGINS_ARQUIVO });
   for (const v of Object.values(dep)) assert.match(v, /^\d+\.\d+\.\d+$/, "versão fixa, sem ^ nem ~");
   const pj = JSON.parse(ler("package.json"));
   assert.equal(pj.dependencies, undefined);

@@ -32,7 +32,7 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
-      - name: Montar a pasta do app e instalar o Capacitor e o plugin de compras (só aqui, versões exatas)
+      - name: Montar a pasta do app e instalar o Capacitor e os plugins de compras e de arquivo (só aqui, versões exatas)
         run: |
           node tools/montar-web.mjs
           node tools/preparar-android.mjs plugins
@@ -85,7 +85,7 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
-      - name: Montar a pasta do app e instalar o Capacitor e o plugin de compras (só aqui, versões exatas)
+      - name: Montar a pasta do app e instalar o Capacitor e os plugins de compras e de arquivo (só aqui, versões exatas)
         run: |
           node tools/montar-web.mjs
           node tools/preparar-android.mjs plugins
