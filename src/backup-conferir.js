@@ -17,6 +17,7 @@
   // validar: lança erro se o dado do backup não serve (a mesma regra do Restaurar); contar: a lista "o que conta" por tipo, cada um com `lista` (o nome da lista em `dados`); aparelho: o mesmo que há agora neste aparelho; selo: a versão do app que passou a gravar o selo.
   var Ponto = {
     selo: "0.1.0",   // o Prazos Fácil grava o selo desde a 0.1.0, a primeira versão: backup que se diz desta versão ou de uma mais nova e não tem selo está incompleto ou alterado
+    semAntigo: true, // não existe backup legítimo sem selo (a 0.1.0 é a primeira): apagar ou baixar `versaoApp` não contorna a regra
     validar: function (dados) { Armazenamento.prepararImportacao(dados); },
     contar: function (dados) {
       return [["itens", "conferir.tipo-itens"], ["garantias", "conferir.tipo-garantias"], ["chamados", "conferir.tipo-chamados"], ["comprovantes", "conferir.tipo-comprovantes"]]
@@ -26,6 +27,7 @@
   };
 
   function soma(tipos) { return tipos.reduce(function (a, x) { return a + x.n; }, 0); }
+  function porTipo(tipos) { var o = {}; tipos.forEach(function (x) { o[x.lista] = x.n; }); return Restauro.quanto(o); }
   function igual(a, b) {
     if (a === null || typeof a !== "object" || Array.isArray(a)) return false;
     var ka = Object.keys(a).sort(), kb = Object.keys(b).sort();
@@ -47,7 +49,7 @@
     o = o || Ponto;
     var env = r.envelope;
     if (env.selo !== undefined && env.selo !== Backup.selo(env)) return { erro: "selo" };
-    if (env.selo === undefined && o.selo && !maisNova(o.selo, r.versaoApp)) return { erro: "sem-selo" };   // diz ser de quem sempre grava o selo: incompleto ou alterado, não "versão antiga"
+    if (env.selo === undefined && o.selo && (o.semAntigo || !maisNova(o.selo, r.versaoApp))) return { erro: "sem-selo" };   // diz ser de quem sempre grava o selo: incompleto ou alterado, não "versão antiga"
     if (env.totais !== undefined && !igual(env.totais, Backup.totais(r.dados))) return { erro: "totais" };
     try { o.validar(r.dados); } catch (e) { return { erro: "itens", motivo: curto(e.detalhe || e.message) }; }
     if (typeof o.contar !== "function") throw new RangeError("backup-conferir:ponto-sem-contar");
@@ -61,15 +63,15 @@
   }
 
   // As frases do resultado, na ordem da tela. `n` é o total contado agora neste aparelho (número), `false` (não deu para contar) ou null.
-  function linhas(a, n) {
+  function linhas(a, n, ap) {
     if (a.erro) return [a.erro === "selo" ? t("conferir.erro-selo") : a.erro === "sem-selo" ? t("conferir.erro-sem-selo") : a.erro === "totais" ? t("conferir.erro-totais") : t("conferir.erro-itens", { motivo: a.motivo })];
     var l = [t(a.selo === "confere" ? "conferir.titulo-ok" : "conferir.titulo-sem-selo"), t("conferir.nada-gravado"), t("conferir.feito-em", { data: Restauro.formatarData(a.criadoEm) }), t("conferir.versao", { versao: a.versaoApp || t("conferir.versao-sem") })];
     if (a.versaoNova) l.push(t("conferir.versao-nova"));
     l.push(t("conferir.contem"));
     a.tipos.forEach(function (x) { l.push(t("conferir.linha", { tipo: x.rotulo, n: x.n })); });
-    l.push(t("conferir.total", { itens: t("itens.contagem", { n: a.total }) }));
+    l.push(t("conferir.total", { itens: porTipo(a.tipos) }));
     if (a.extras.length) l.push(t("conferir.extras", { listas: a.extras.join(", ") }));
-    l.push(n === false || n === null || n === undefined ? t("conferir.aparelho-erro") : n === a.total ? t("conferir.aparelho-igual", { itens: t("itens.contagem", { n: n }) }) : t("conferir.aparelho-diferente", { aparelho: t("itens.contagem", { n: n }), backup: t("itens.contagem", { n: a.total }) }));
+    l.push(n === false || n === null || n === undefined ? t("conferir.aparelho-erro") : n === a.total ? t("conferir.aparelho-igual", { itens: ap ? porTipo(ap) : t("itens.contagem", { n: n }) }) : t("conferir.aparelho-diferente", { aparelho: ap ? porTipo(ap) : t("itens.contagem", { n: n }), backup: porTipo(a.tipos) }));
     l.push(t("conferir.proximo"));
     return l;
   }
@@ -84,15 +86,16 @@
     fechar();
     var minha = ++vez;
     var a = analisar(r, Object.assign({ versao: raiz.VERSAO }, Ponto));
-    var contagem = a.erro ? Promise.resolve(null) : Promise.resolve().then(Ponto.aparelho).then(soma, function () { return false; });
-    contagem.then(function (n) {
+    var contagem = a.erro ? Promise.resolve(null) : Promise.resolve().then(Ponto.aparelho).catch(function () { return false; });
+    contagem.then(function (ap) {
       if (minha !== vez) return;
+      var n = ap === false || ap === null ? ap : soma(ap);
       var p = doc.createElement("div");
       p.id = "resultado-conferir"; p.setAttribute("data-tela", ""); p.tabIndex = -1;
       var ruim = !!a.erro;
       p.className = "banner " + (ruim ? "bad" : a.selo === "confere" && !a.versaoNova && !a.extras.length ? "ok" : "warn");
       p.setAttribute("role", ruim ? "alert" : "status");
-      C.linhas(a, n).forEach(function (x, i) { var q = doc.createElement("p"), b = i === 1 && !ruim ? q.appendChild(doc.createElement("strong")) : q; b.textContent = x; p.appendChild(q); });   // a 2ª frase ("Nada foi gravado") em destaque
+      C.linhas(a, n, n === false || n === null ? null : ap).forEach(function (x, i) { var q = doc.createElement("p"), b = i === 1 && !ruim ? q.appendChild(doc.createElement("strong")) : q; b.textContent = x; p.appendChild(q); });   // a 2ª frase ("Nada foi gravado") em destaque
       var acoes = doc.createElement("div"), fecha = doc.createElement("button");
       acoes.className = "acoes"; fecha.type = "button"; fecha.className = "btn"; fecha.id = "btn-fechar-conferir"; fecha.textContent = t("conferir.fechar");
       function sair() { fechar(); if (op.foco) op.foco.focus(); }

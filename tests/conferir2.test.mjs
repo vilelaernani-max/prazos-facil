@@ -64,17 +64,18 @@ test("B2: versão declarada >= 0.12.0 sem selo é 'incompleto ou alterado' (nunc
     const frase = Conferir.linhas(a, 1).join(" ");
     assert.match(frase, /incompleto ou foi alterado/, v); assert.match(frase, /Não use para restaurar/); assert.doesNotMatch(frase, /antiga/i);
   }
-  for (const v of ["0.0.9", "0.0.1", "0.0.6", "", "lixo"]) {
-    const a = Conferir.analisar(aberto(semSelo(v)));
+  for (const v of ["0.0.9", "0.0.1", "0.0.6", "", "lixo"]) {   // sem selo não passa por "versão antiga" no Prazos Fácil (ataque 2, item 6): só com um ponto sem `semAntigo`
+    assert.equal(Conferir.analisar(aberto(semSelo(v))).erro, "sem-selo", "contornar apagando ou baixando a versão: " + v);
+    const a = Conferir.analisar(aberto(semSelo(v)), { ...Conferir.ponto, semAntigo: false });
     assert.equal(a.erro, "", v); assert.equal(a.selo, "ausente", v);
     assert.match(Conferir.linhas(a, 2)[0], /versão antiga/);
   }
   const antiga = JSON.parse(readFileSync(new URL("./fixtures/copia-0.6.1.json", import.meta.url), "utf8")); antiga.versaoApp = "0.0.6";   // a cópia do molde vale como "de antes do selo" deste app
-  assert.equal(Conferir.analisar(aberto(JSON.stringify(antiga))).erro, "", "a cópia antiga (fixture) segue aberta");
+  assert.equal(Conferir.analisar(aberto(JSON.stringify(antiga)), { ...Conferir.ponto, semAntigo: false }).erro, "", "a cópia antiga do molde (fixture) segue aberta quando o ponto admite versão antiga");
   assert.equal(Conferir.ponto.selo, "0.1.0", "o Prazos Fácil grava o selo desde a 0.1.0 (a constante 0.12.0 era do molde)");
 });
 test("B2: o limite vem do app (Ponto.selo), não do código da conferência", () => {
-  const o = { ...Conferir.ponto, selo: "2.0.0" };
+  const o = { ...Conferir.ponto, selo: "2.0.0", semAntigo: false };
   assert.equal(Conferir.analisar(aberto(semSelo("1.9.0")), o).erro, "");
   assert.equal(Conferir.analisar(aberto(semSelo("2.0.0")), o).erro, "sem-selo");
 });
@@ -120,7 +121,7 @@ test("Visual 1: 'Nada foi gravado nem restaurado' é a 2ª frase (logo abaixo do
     assert.equal(l.filter((x) => /Nada foi gravado/.test(x)).length, 1);
   }
   assert.equal(t("backup.restaurar"), "Restaurar backup", "a frase cita o rótulo real do botão");
-  const velho = Conferir.linhas(Conferir.analisar(aberto(semSelo("0.0.6"))), 2);
+  const velho = Conferir.linhas(Conferir.analisar(aberto(semSelo("0.0.6")), { ...Conferir.ponto, semAntigo: false }), 2);
   assert.equal(velho[1], "Nada foi gravado nem restaurado.");
   for (const e of [{ erro: "selo" }, { erro: "sem-selo" }, { erro: "totais" }, { erro: "itens", motivo: "x" }]) {
     const l = Conferir.linhas(e, 1); assert.equal(l.length, 1); assert.doesNotMatch(l[0], /toque em Restaurar/);

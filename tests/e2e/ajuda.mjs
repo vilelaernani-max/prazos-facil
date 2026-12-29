@@ -24,6 +24,8 @@ const TIPOS = {
 // com os cartões de itens, cobranças e agenda que as peças usavam de palco). As peças (src/barra.js, apagar.js, guarda.js...) são as reais do app.
 // Ver tests/apoio/hospedeira/LEIA-ME.md.
 const HOSPEDEIRA = path.join(RAIZ, "tests/apoio/hospedeira");
+// Só para testar a tela de quem "admite cópia de antes do selo" (como o molde): no Prazos Fácil de verdade `semAntigo` é true e backup sem selo é recusado.
+export const ADMITE_SEM_SELO = () => { Object.defineProperty(window, "BackupConferir", { configurable: true, set(v) { v.ponto.semAntigo = false; Object.defineProperty(window, "BackupConferir", { value: v, writable: true, configurable: true }); } }); };
 export const servirHospedeira = () => servir({ hospedeira: true });
 export function servir({ hospedeira = false } = {}) {
   const servidor = http.createServer(async (req, res) => {

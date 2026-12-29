@@ -380,7 +380,7 @@ test("restaurar: backup da versão anterior (0.1.0, sem itens) pede confirmaçã
     const antigo = arquivoBackup("restauro-0.1.0.json", '{"app":"prazos-facil","formato":1,"versaoApp":"0.1.0","criadoEm":"2026-11-01T09:00:00-03:00","dados":{}}');
     await pagina.setInputFiles("#arquivo-backup", antigo);
     await pagina.waitForSelector("#confirmar-restauro");
-    assert.match(await pagina.textContent("#confirmar-restauro p"), /traz 0 itens, criado em 01\/11\/2026 às 09:00/);
+    assert.match(await pagina.textContent("#confirmar-restauro p"), /O arquivo está vazio \(traz 0 itens\) e vai apagar tudo/);
     assert.equal((await noBanco(pagina)).length, 1);
     await pagina.click("#btn-substituir");
     await pagina.waitForFunction(() => document.getElementById("status").textContent.includes("restaurado"));

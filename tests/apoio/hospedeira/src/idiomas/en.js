@@ -105,6 +105,8 @@
   "restauro.data-hora": "",
   "restauro.descricao-vazio": "",
   "restauro.descricao-cheio": "",
+  "restauro.descricao-apaga": "",
+  "restauro.substituir-vazio": "",
 
   "apagar.palavra": "",
   "apagar.digite": "",

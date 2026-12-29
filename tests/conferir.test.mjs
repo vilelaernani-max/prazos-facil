@@ -135,7 +135,7 @@ test("CA-12: a cópia gerada pela 0.12.0 (fixture) ainda tem o selo certo: se um
 const conferirTexto = (texto, opcoes = {}) => {
   const r = Backup.importar(texto, { app: APP });
   if (!r.ok) return { recusado: r.erro };
-  return Conferir.analisar(r, { ...Conferir.ponto, ...opcoes });
+  return Conferir.analisar(r, { ...Conferir.ponto, semAntigo: false, ...opcoes });   // semAntigo:false = o ponto admite cópia de antes do selo (a do molde); no app de verdade é true
 };
 
 // As cópias do molde (0.6.1) provam o formato antigo; o Prazos Fácil grava selo desde a 0.1.0, então para a conferência elas valem como "de antes do selo" (versão 0.0.6) e a conta do restauro não muda.
@@ -240,12 +240,14 @@ test("CA-8: as frases dizem a contagem e a comparação com o aparelho; sem selo
 
 test("CA-7: backup da 0.6.1 (fixture) e da 0.7.0 com senha (fixture) são conferidos; senha errada e arquivo mexido não passam", async () => {
   const velho = Backup.importar(antesDoSelo(ler("tests/fixtures/copia-0.6.1.json")), { app: APP });
-  assert.deepEqual([Conferir.analisar(velho).erro, Conferir.analisar(velho).total, Conferir.analisar(velho).selo], ["", 2, "ausente"]);
+  const admite = { ...Conferir.ponto, semAntigo: false };
+  assert.equal(Conferir.analisar(velho).erro, "sem-selo", "no app de verdade, sem selo não passa");
+  assert.deepEqual([Conferir.analisar(velho, admite).erro, Conferir.analisar(velho, admite).total, Conferir.analisar(velho, admite).selo], ["", 2, "ausente"]);
   const cifrado = ler("tests/fixtures/copia-0.7.0-com-senha.json");
   assert.equal(Backup.importar(cifrado, { app: APP }).cifrado, true);
   const certo = await Backup.importarCifrado(cifrado, "senha de teste 0.7.0", { app: APP });
   assert.equal(certo.ok, true);
-  const doMolde = { ...Conferir.ponto, selo: "0.12.0" };   // a cópia cifrada é da 0.7.0 do molde e não pode ser refeita: vale com o limite do selo do molde
+  const doMolde = { ...Conferir.ponto, selo: "0.12.0", semAntigo: false };   // a cópia cifrada é da 0.7.0 do molde e não pode ser refeita: vale com o limite do selo do molde
   assert.deepEqual([Conferir.analisar(certo, doMolde).erro, Conferir.analisar(certo, doMolde).total], ["", 2]);
   const errada = await Backup.importarCifrado(cifrado, "senha de teste 0.7.1", { app: APP });
   assert.deepEqual([errada.ok, errada.senhaErrada], [false, true]);

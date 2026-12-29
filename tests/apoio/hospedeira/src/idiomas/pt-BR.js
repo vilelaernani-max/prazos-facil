@@ -107,6 +107,8 @@
   "restauro.data-hora": "{data} às {hora}",
   "restauro.descricao-vazio": "O arquivo traz {itens}, criado em {data}. Este aparelho não tem itens: nada será apagado.",
   "restauro.descricao-cheio": "O arquivo traz {itens}, criado em {data}. Restaurar substitui tudo o que está neste aparelho ({atual}).",
+  "restauro.descricao-apaga": "O arquivo está vazio (traz 0 itens) e vai apagar tudo o que está neste aparelho ({atual}). Se não era isso que você queria, cancele.",
+  "restauro.substituir-vazio": "Apagar tudo e restaurar",
 
   "apagar.palavra": "APAGAR",
   "apagar.digite": "Para confirmar, digite {palavra}",

@@ -6,7 +6,7 @@ import assert from "node:assert/strict";
 import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { servir, abrirNavegador } from "./ajuda.mjs";
+import { servir, abrirNavegador, ADMITE_SEM_SELO } from "./ajuda.mjs";
 
 const SAIDA = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../test-results");
 mkdirSync(SAIDA, { recursive: true });
@@ -16,7 +16,7 @@ before(async () => { site = await servir(); navegador = await abrirNavegador(); 
 after(async () => { await navegador?.close(); await site?.fechar(); });
 
 const BAIXA = { width: 390, height: 420 };   // teclado aberto
-async function contexto(viewport = { width: 390, height: 844 }) { return navegador.newContext({ viewport, deviceScaleFactor: 1, serviceWorkers: "block" }); }
+async function contexto(viewport = { width: 390, height: 844 }) { const c = await navegador.newContext({ viewport, deviceScaleFactor: 1, serviceWorkers: "block" }); await c.addInitScript(ADMITE_SEM_SELO); return c; }   // os backups de teste são "de antes do selo" (item sem rev): só aqui o app os admite
 async function ir(p, hash) {
   await p.evaluate((h) => { location.hash = h; }, hash);
   await p.waitForFunction((h) => location.hash === h && document.documentElement.getAttribute("data-pronto") === "1", hash);
