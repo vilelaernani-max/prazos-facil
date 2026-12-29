@@ -6,10 +6,10 @@ Regras gerais do Ernani: `modelos/CLAUDE-pessoal.md` no JERVIS-CRADIO (no PC, `~
 Para a pessoa física que compra produto e contrata serviço, no celular Android, sem internet obrigatória: guarda a nota, a garantia (legal, contratual e estendida) e o diário de cada contato com a empresa (protocolo, canal, o que falaram, prazo prometido), e avisa só quando há uma decisão a tomar. Registrar chamado é sempre grátis; o plano pago libera itens ilimitados, dossiê em PDF e backup no Drive. Nascido do APP-MOLDE 0.13.0 (versão 0.1.0, spec em `docs/spec/0.1.0.md`, plano em `docs/plano.md`). Stack: PWA sem build e sem CDN (JavaScript puro, `src/`), casca Android pelo Capacitor, dados no aparelho (IndexedDB), testes em Node e Playwright.
 
 ## Estrutura
-- `src/`: código · `tests/`: testes (e2e em `tests/e2e/`) · `docs/spec/`: critérios de aceite por versão · `tools/`: ícones e mutações · `fonts/`, `icones/`, `estilo.css`: visual da família
+- `src/`: código · `tests/`: testes (e2e em `tests/e2e/`) · `docs/spec/`: critérios de aceite por versão · `docs/juridico/`: política de privacidade e termos de uso (RASCUNHO, servidos pelo app) · `tools/`: ícones e mutações · `fonts/`, `icones/`, `estilo.css`: visual da família
 
 ## Regras do projeto
-- Deste app: registrar chamado é sempre grátis e sem limite; o plano grátis guarda 5 itens; quem sai do pago mantém o que cadastrou. Garantia legal, contratual e estendida: texto de lei só com advogado, em RASCUNHO. Feriados e moeda só em `src/paises/BR.js`. Usar os nomes do Vocabulário da spec. Só entra o que está em `docs/spec/0.1.0.md`; funcionalidade nova vai primeiro para a spec. Tarefas em `docs/plano.md`.
+- Deste app: registrar chamado é sempre grátis e sem limite; o plano grátis guarda 5 itens; quem sai do pago mantém o que cadastrou. Garantia legal, contratual e estendida: texto de lei só com advogado, em RASCUNHO. Ajuda, Meus dados, política e termos não prometem o que o app não faz (sem preço escrito, Drive só como futuro até a T-9, nenhuma afirmação de conformidade); `tests/ajuda-dados.test.mjs` confere. A caixa de aceite dos termos (grava versão e data) ainda não existe: pendência para antes de lançar para cliente. Feriados e moeda só em `src/paises/BR.js`. Usar os nomes do Vocabulário da spec. Só entra o que está em `docs/spec/0.1.0.md`; funcionalidade nova vai primeiro para a spec. Tarefas em `docs/plano.md`.
 - Não renomear (compatibilidade de dados e backups): o banco IndexedDB `prazos-facil`, as chaves `prazos-facil:*`, o `"app": "prazos-facil"` do backup e o prefixo `prazos-facil-` do cache. O molde se chamava `app-molde`; os testes de restauração usam cópias de backup refeitas com o nome do app (`tests/fixtures/LEIAME.md`).
 - Nome provisório: busca de INPI, domínio, alias de e-mail, logo e ícone próprio só com o sim do Ernani (o ícone ainda é o do molde; só o `aria-label` mudou).
 - Regras da fábrica herdadas do molde:
@@ -41,7 +41,7 @@ Ainda não publica. Android pela Google Play (casca Capacitor, tarefa T-8 do pla
 ## Links
 - Repositório: https://github.com/vilelaernani-max/prazos-facil
 - MONITOR DEV: ainda sem id (cadastrar na primeira entrega, grupo `ecvv` ou `ernani`)
-- E-mail de contato: `contato@gruposolufacil.com.br` (sem alias próprio até o nome fechar; só o Ernani cria)
+- E-mail de contato: `contato@gruposolufacil.com.br` (sem alias próprio; o alias `contato.prazosfacil@` só o Ernani cria, e só depois de o nome fechar: o nome do app é provisório). Está na Ajuda (`src/telas.js`), na política e nos termos (`docs/juridico/`) e no README.
 
 ## Mais detalhes
 Estado atual: `docs/estado.md` · Decisões: `docs/decisoes.md` · Próximos passos: `docs/proximos-passos.md` · Spec: `docs/spec/0.1.0.md` · Plano: `docs/plano.md`

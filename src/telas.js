@@ -247,12 +247,12 @@
   }
 
   function montarAjuda() {
-    var no = el("div");
-    [["ajuda.chamado", "ajuda.chamado-texto"], ["ajuda.prazo", "ajuda.prazo-texto"], ["ajuda.garantia", "ajuda.garantia-texto"], ["ajuda.itens", "ajuda.itens-texto"], ["ajuda.guardado", "ajuda.guardado-texto"]].forEach(function (p, i) {
-      no.appendChild(el("section", { classe: "card", "aria-labelledby": "t-aj" + i }, el("h2", { id: "t-aj" + i, texto: t(p[0]) }), el("p", { texto: t(p[1]) })));
+    var no = el("div"), contato = el("section", { classe: "card", "aria-labelledby": "t-aj-contato" }, el("h2", { id: "t-aj-contato", texto: t("ajuda.contato") }), el("p", null, t("ajuda.contato-texto") + " ", el("a", { href: "mailto:contato@gruposolufacil.com.br", texto: "contato@gruposolufacil.com.br" })));
+    return raiz.AppMolde.carregar(["src/idiomas/sob-demanda/ajuda.js", "src/ajuda.js"]).then(function (ok) {   // peça sob demanda: se falhar, o aviso já foi dado e o contato continua na tela
+      if (ok) no.appendChild(raiz.Ajuda.montar());
+      no.appendChild(contato);
+      return { titulo: "ajuda.titulo", nav: "mais", no: no };
     });
-    no.appendChild(el("section", { classe: "card", "aria-labelledby": "t-aj-contato" }, el("h2", { id: "t-aj-contato", texto: t("ajuda.contato") }), el("p", null, t("ajuda.contato-texto") + " ", el("a", { href: "mailto:contato@gruposolufacil.com.br", texto: "contato@gruposolufacil.com.br" }))));
-    return { titulo: "ajuda.titulo", nav: "mais", no: no };
   }
 
   function montarDados() {
@@ -264,10 +264,11 @@
       });
     }
     var resumo = el("p", { id: "dados-resumo", role: "status" }), apagar = el("button", { type: "button", classe: "btn perigo", id: "btn-apagar-tudo", texto: t("dados.apagar-tudo") });
-    var exportar = el("button", { type: "button", classe: "btn", id: "btn-exportar-dados", texto: t("backup.exportar"), onclick: function () { raiz.AppMolde.exportar(); } });
+    var exportar = el("button", { type: "button", classe: "btn", id: "btn-exportar-dados", texto: t("dados.baixar"), onclick: function () { raiz.AppMolde.exportar(); } });
     var acoes = el("div", { classe: "acoes" }, exportar, apagar);
-    no.appendChild(el("section", { classe: "card", "aria-labelledby": "t-dados" }, el("h2", { id: "t-dados", texto: t("dados.titulo") }), el("p", { texto: t("dados.onde") }), resumo, acoes,
-      el("p", { classe: "dica", texto: t("dados.aviso-apagar") })));
+    no.appendChild(el("section", { classe: "card", "aria-labelledby": "t-dados" }, el("h2", { id: "t-dados", texto: t("dados.titulo") }), el("p", { texto: t("dados.onde") }), el("p", { texto: t("dados.drive") }), resumo, acoes,
+      el("p", { classe: "dica", texto: t("dados.baixar-dica") }), el("p", { classe: "dica", texto: t("dados.apagar-item") }), el("p", { classe: "dica", texto: t("dados.aviso-apagar") }),
+      el("ul", { classe: "menu-lista" }, raiz.ItemMenu.montar({ href: "./docs/juridico/politica-de-privacidade.html", titulo: t("dados.politica") }))));   // link-ok: rota fixa do app
     raiz.Apagar.ligar({
       botao: apagar, local: acoes, exigir: t("apagar.palavra"), exportar: function () { raiz.AppMolde.exportar(); },
       descrever: function () {

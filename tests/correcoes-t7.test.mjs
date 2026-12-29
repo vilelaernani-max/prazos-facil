@@ -28,7 +28,7 @@ test("T-7 (peso): as peças TARDIO existem, não estão no CASCO, a instalação
   const sw = readFileSync(new URL("../sw.js", import.meta.url), "utf8");
   const lista = (nome) => [...sw.match(new RegExp("const " + nome + " = \\[([\\s\\S]*?)\\];"))[1].matchAll(/"([^"]+)"/g)].map((m) => m[1]);
   const tardio = lista("TARDIO"), casco = lista("CASCO");
-  assert.deepEqual(tardio.sort(), ["src/dossie.js", "src/ics.js", "src/idiomas/sob-demanda/dossie.js"]);
+  ["src/dossie.js", "src/ics.js", "src/idiomas/sob-demanda/dossie.js"].forEach((u) => assert.ok(tardio.includes(u), u + " segue na lista TARDIO"));
   tardio.forEach((u) => { assert.ok(existsSync(new URL("../" + u, import.meta.url)), u + " existe"); assert.ok(!casco.includes(u), u + " fora do CASCO"); });
   assert.match(sw, /addAll\(CASCO[^\n]*\.then\(\(\) => \{ c\.addAll\(TARDIO[^\n]*\.catch\(\(\) => \{\}\)/, "TARDIO entra depois do CASCO, sem bloquear nem derrubar a instalação");
   assert.match(sw, /TARDIO\.some\([^\n]*caches\.open\(CACHE\)\.then\(\(c\) => c\.put/, "a busca de uma peça TARDIO a guarda no cache");

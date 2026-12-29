@@ -22,7 +22,7 @@ Spec aprovado por ele em 28/12/2026 (SPEC.md v0.2, com jsPDF, plugin de compra 1
   - Aceite: CA-16, CA-17 e exemplo 5 · Ciclo: completo · depende de T-5
 - [ ] T-9: Backup no Drive (login do Google opcional, pasta privada do app)
   - Aceite: CA-18 · Ciclo: completo (dado pessoal, login) · depende de T-3
-- [ ] T-10: Ajuda, Meus dados, política e termos em RASCUNHO, abertura de 3,0 s (marca só com o sim dele)
+- [x] T-10: Ajuda, Meus dados, política e termos em RASCUNHO (`docs/juridico/`); abertura de 3,0 s NÃO feita: o molde 0.13.0 não traz a abertura (marca só com o sim dele)
   - Ciclo: leve + revisor visual
 
 Paralelo possível: T-2 e T-3 (arquivos distintos); depois T-4, T-5 e T-6; T-8 e T-9 por último.
