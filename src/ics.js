@@ -46,13 +46,14 @@
     if (typeof e.agora !== "number" || !isFinite(e.agora)) throw new RangeError("ics:agora-invalido");
     var uid = String(e.id === undefined ? "" : e.id).replace(/[^A-Za-z0-9_.:-]/g, "").slice(0, 100) || "evento";
     var p = function (nome, valor) { return nome + ":" + valor; };
+    var antes = Number.isSafeInteger(e.antes) && e.antes >= 1 && e.antes <= 365 ? e.antes : 0;   // lembrete `antes` dias antes do dia do evento (a garantia); o evento no dia continua
+    var alarme = antes ? ["BEGIN:VALARM", "ACTION:DISPLAY", p("DESCRIPTION", escapar(aparar(e.titulo))), p("TRIGGER", "-P" + antes + "D"), "END:VALARM"] : [];
     var linhas = [
       "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Prazos Facil//PT-BR", "CALSCALE:GREGORIAN", "METHOD:PUBLISH",
-      "BEGIN:VEVENT", p("UID", uid + "-" + d.d + "@prazos-facil"), p("DTSTAMP", carimbo(e.agora)),
+      "BEGIN:VEVENT", p("UID", uid + "@prazos-facil"), p("DTSTAMP", carimbo(e.agora)),
       p("DTSTART;VALUE=DATE", d.d), p("DTEND;VALUE=DATE", d.seguinte), "TRANSP:TRANSPARENT",
       p("SUMMARY", escapar(aparar(e.titulo))), p("DESCRIPTION", escapar(aparar(e.descricao))),
-      "END:VEVENT", "END:VCALENDAR"
-    ];
+    ].concat(alarme, ["END:VEVENT", "END:VCALENDAR"]);
     return linhas.map(dobrar).join("\r\n") + "\r\n";
   }
 

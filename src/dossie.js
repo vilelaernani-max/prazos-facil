@@ -76,8 +76,10 @@
       gs.forEach(function (g) { lin(t("dossie.garantia", { tipo: t(TIPO[g.tipo]), inicio: dia(g.inicio), fim: dia(g.fim) }) + (g.quem ? " " + t("dossie.garantia-quem", { quem: g.quem }) : "")); });
       if (!gs.length) lin(t("dossie.sem-garantia"));
       esp(8); lin(t("dossie.comprovantes"), 12, 1);
-      e.comprovantes.forEach(function (c) { lin("- " + c.nome); });
-      if (!e.comprovantes.length) lin(t("dossie.sem-comprovante"));
+      var deChamado = e.comprovantes.filter(function (c) { return c.chamadoId !== undefined; });
+      e.comprovantes.filter(function (c) { return c.chamadoId === undefined; }).forEach(function (c) { lin("- " + c.nome); });
+      deChamado.forEach(function (c) { var ch = chamados.filter(function (x) { return x.id === c.chamadoId; })[0]; lin("- " + c.nome + (ch ? " (" + t("dossie.do-chamado", { data: Formatos.dataHora(new Date(ch.instante)) }) + ")" : "")); });
+      if (!e.comprovantes.length) lin(t("dossie.sem-comprovante"));   // só quando a soma é zero: o do item e o dos chamados
       esp(8);
     }
     lin(t("dossie.chamados", { n: chamados.length }), 12, 1);
@@ -89,6 +91,7 @@
       par(t("dossie.item"), !item && (ligado ? ligado.texto : t("chamado.avulso")));
       par(t("chamado.empresa"), c.empresa); par(t("chamado.protocolo"), c.protocolo); par(t("chamado.com"), c.com);
       par(t("chamado.disse"), c.disse); par(t("chamado.orientacao"), c.orientacao); par(t("chamado.prazo"), c.prazo && dia(c.prazo));
+      if (!item) par(t("dossie.comprovantes"), (e.comprovantes || []).filter(function (x) { return x.chamadoId === c.id; }).map(function (x) { return x.nome; }).join(", "));
     });
     return L;
   }
@@ -132,13 +135,14 @@
   function reunir(escopo) {
     var Dados = raiz.Dados, agora = Date.now();
     if (escopo.item) {
-      return Promise.all([Dados.lerItem(escopo.item), Dados.listarGarantias(escopo.item), Dados.listarComprovantes({ itemId: escopo.item }), Dados.listarChamados({ itemId: escopo.item })]).then(function (r) {
+      return Promise.all([Dados.lerItem(escopo.item), Dados.listarGarantias(escopo.item), Dados.listarComprovantes(), Dados.listarChamados({ itemId: escopo.item })]).then(function (r) {
         if (!r[0]) throw new Error(t("item.nao-achei"));
-        return { item: r[0], garantias: r[1], comprovantes: r[2], chamados: r[3], agora: agora };
+        var meus = r[3].map(function (c) { return c.id; });
+        return { item: r[0], garantias: r[1], comprovantes: r[2].filter(function (c) { return c.itemId === escopo.item || meus.indexOf(c.chamadoId) !== -1; }), chamados: r[3], agora: agora };
       });
     }
-    return Promise.all([Dados.listarChamados(), Dados.listarItens()]).then(function (r) {
-      return { chamados: r[0].filter(function (c) { return escopo.chamados.indexOf(c.id) !== -1; }), itens: r[1], agora: agora };
+    return Promise.all([Dados.listarChamados(), Dados.listarItens(), Dados.listarComprovantes()]).then(function (r) {
+      return { chamados: r[0].filter(function (c) { return escopo.chamados.indexOf(c.id) !== -1; }), itens: r[1], comprovantes: r[2].filter(function (c) { return escopo.chamados.indexOf(c.chamadoId) !== -1; }), agora: agora };
     });
   }
   // A prévia onde o navegador não mostra PDF (Android): as mesmas linhas, página por página.
@@ -156,6 +160,7 @@
   D.abrir = function (botao, escopo) {
     var opcoes = { nome: t("dossie.arquivo"), titulo: t("dossie.titulo-chamados") };
     raiz.PreviaPdf.usarRenderizador(desenhar);
+    var nativo = raiz.AppMolde && raiz.AppMolde.nativo;
     return raiz.PreviaPdf.gerarEPrevia(botao, function () {
       return reunir(escopo).then(function (e) {
         var paginas = paginar(documento(e)), blob = new raiz.Blob([pdf(paginas)], { type: "application/pdf" });
@@ -163,7 +168,17 @@
         if (e.item) { opcoes.nome = t("dossie.arquivo-item", { nome: e.item.texto }); opcoes.titulo = t("dossie.titulo-item", { nome: e.item.texto }); }
         return blob;
       });
-    }, opcoes);
+    }, opcoes).then(function (r) {
+      // No Android empacotado o download do PDF ainda não funciona: a prévia fica para ler na tela, e os botões de salvar e abrir saem, com o aviso honesto.
+      var salvar = nativo && doc.getElementById("previa-pdf-salvar");
+      if (salvar) {
+        [salvar, doc.getElementById("previa-pdf-ver")].forEach(function (b) { if (b) b.remove(); });
+        var ac = doc.querySelector(".previa-pdf-acoes");
+        if (ac) ac.appendChild(raiz.Dom.el("p", { classe: "dica", id: "previa-pdf-nativo", texto: t("nativo.pdf") }));
+        var f = doc.getElementById("previa-pdf-fechar"); if (f) f.focus();
+      }
+      return r;
+    });
   };
   return D;
 });

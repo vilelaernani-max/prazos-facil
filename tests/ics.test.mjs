@@ -31,7 +31,7 @@ test("evento de dia inteiro com título, data e protocolo no texto; DTEND é o d
   assert.equal(campo(l, "SUMMARY"), "Cobrar a Loja X");
   assert.match(desescapar(campo(l, "DESCRIPTION")), /Protocolo 2026-889/);
   assert.equal(campo(l, "TRANSP"), "TRANSPARENT");
-  assert.equal(campo(l, "UID"), "c1-20261230@prazos-facil");
+  assert.equal(campo(l, "UID"), "c1@prazos-facil");
 });
 
 test("DTEND vira o mês e o ano (31/12 -> 01/01, 28/02 de ano comum -> 01/03, 29/02 bissexto -> 01/03)", () => {
@@ -86,7 +86,7 @@ test("texto de 5000 letras é cortado com reticências (arquivo de agenda não c
 
 test("o id vira só letras, números e . _ : - (nada de quebra de linha no UID) e o nome do arquivo sai limpo", () => {
   const l = ler(Ics.evento({ id: "a\r\nBEGIN:X b@c;d", titulo: "t", descricao: "", data: "2026-12-30", agora: AGORA }));
-  assert.match(campo(l, "UID"), /^[A-Za-z0-9_.:-]+-20261230@prazos-facil$/);
+  assert.match(campo(l, "UID"), /^[A-Za-z0-9_.:-]+@prazos-facil$/);
   assert.equal(Ics.nomeDoArquivo("chamado", "2026-12-30"), "prazos-facil-chamado-20261230.ics");
   assert.equal(Ics.nomeDoArquivo("../garantia legal/\r\n", "2026-12-30"), "prazos-facil-garantia-legal-20261230.ics");
 });

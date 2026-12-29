@@ -37,7 +37,7 @@ const backupAtual = (pagina, versaoApp = "0.1.0") => pagina.evaluate(async (v) =
 const REAL = (problemas) => problemas.filter((p) => !/Failed to load resource|net::ERR/.test(p));
 
 // ---------- ataque M1: Restaurar confere o selo ----------
-test("ataque M1: Restaurar recusa backup da 0.1.0 com o selo errado, sem selo ou com total errado (nada é gravado); o íntegro e o sem selo de versão anterior abrem a confirmação", async () => {
+test("ataque M1: Restaurar recusa backup da 0.1.0 com o selo errado, sem selo ou com total errado (nada é gravado); o íntegro abre a confirmação e o sem selo é recusado mesmo com a versão apagada ou baixa", async () => {
   const { contexto, pagina, problemas } = await abrir();
   try {
     await criarItem(pagina, { tipo: "compra", texto: "Fogão", loja: "Loja Original", duravel: true });
@@ -62,10 +62,13 @@ test("ataque M1: Restaurar recusa backup da 0.1.0 com o selo errado, sem selo ou
     // o íntegro abre a confirmação
     await restaurar(pagina, JSON.stringify(bom));
     await pagina.waitForSelector("#confirmar-restauro");
-    // sem selo e de versão anterior à 0.1.0: continua restaurando
+    // sem selo, mesmo dizendo ser de versão anterior à 0.1.0 (ou sem versão): recusado, não se contorna apagando a versão
     const velho = { app: "prazos-facil", formato: 1, versaoApp: "0.0.9", criadoEm: "2026-12-01T10:00:00-03:00", dados: { itens: bom.dados.itens } };
-    await restaurar(pagina, JSON.stringify(velho));
-    await pagina.waitForSelector("#confirmar-restauro");
+    for (const v of ["0.0.9", undefined]) {
+      await restaurar(pagina, JSON.stringify({ ...velho, versaoApp: v }));
+      await pagina.waitForFunction(() => /incompleto|alterado/.test(document.getElementById("status").textContent), null, { timeout: 15000 });
+      assert.equal(await pagina.locator("#confirmar-restauro").count(), 0, "sem selo, versão " + v);
+    }
     assert.deepEqual(REAL(problemas), []);
   } finally { await contexto.close(); }
 });
@@ -89,10 +92,10 @@ test("ataque M2: com os comprovantes passando de 80% do teto de 50 MB o aviso ap
     await semearPdfs(pagina, 2, id);   // 16 PDFs = 42,7 MiB (85%)
     await ir(pagina, "#/item/" + id);
     await pagina.waitForSelector("#aviso-peso-comprovantes");
-    assert.match(await pagina.innerText("#aviso-peso-comprovantes"), /4\d MB de 50 MB[\s\S]*Apague/);
+    assert.match(await pagina.innerText("#aviso-peso-comprovantes"), /5\d MB de 50 MB[\s\S]*Apague/);
     await ir(pagina, "#/backup");
     await pagina.waitForSelector("#aviso-peso-backup:not([hidden])");
-    assert.match(await pagina.innerText("#aviso-peso-backup"), /4\d MB de 50 MB[\s\S]*Apague/);
+    assert.match(await pagina.innerText("#aviso-peso-backup"), /No backup com senha[\s\S]*5\d MB de 50 MB[\s\S]*Apague/, "no Backup a conta é a do arquivo com senha (4/3): 42,7 MB viram 57 MB");
     const lay = await medirLayout(pagina);
     assert.equal(lay.sw <= lay.w, true);
     await semearPdfs(pagina, 3, id);   // 19 PDFs = 50,7 MiB: o Exportar recusa
@@ -107,18 +110,19 @@ test("ataque M2: com os comprovantes passando de 80% do teto de 50 MB o aviso ap
 });
 
 // ---------- ataque M3: o Plano não promete o que não existe ----------
-test("ataque M3: na tela do Plano o backup no Drive vem marcado 'em breve' (e o texto do plano pago também); o dossiê não", async () => {
+test("ataque M3 (texto atualizado em 29/12/2026, o Drive existe): na tela do Plano o backup no Drive vem como 'opcional, quando disponível neste app' (e o texto do plano pago também); o dossiê não leva a ressalva", async () => {
   const { contexto, pagina } = await abrir();
   try {
     await ir(pagina, "#/plano");
     const itens = await pagina.$$eval("#tela ul li", (l) => l.map((x) => x.textContent.trim()));
     const drive = itens.find((x) => /Drive/.test(x));
-    assert.match(drive, /em breve/i);
-    assert.doesNotMatch(itens.find((x) => /Dossiê/.test(x)), /em breve/i);
+    assert.match(drive, /opcional, quando disponível neste app/i);
+    assert.doesNotMatch(drive, /em breve/i);
+    assert.doesNotMatch(itens.find((x) => /Dossiê/.test(x)), /opcional|em breve/i);
     const texto = await pagina.evaluate(() => AppMolde.plano = "pago") && "";
     await pagina.evaluate(() => { AppMolde.plano = "pago"; });
     await ir(pagina, "#/mais"); await ir(pagina, "#/plano");
-    assert.match(await pagina.innerText("#tela"), /backup no Drive \(em breve\)/i);
+    assert.match(await pagina.innerText("#tela"), /Backup no Drive: opcional, quando disponível neste app\./);
     void texto;
   } finally { await contexto.close(); }
 });
@@ -216,7 +220,11 @@ test("ataque B8 e visual E6: o controle de arquivo e o link de e-mail da Ajuda t
 // ---------- ataque B9: Carnaval e Corpus Christi ----------
 test("ataque B9: a Ajuda diz que feriado facultativo e local não entram na conta de dias úteis", async () => {
   const { contexto, pagina } = await abrir({ hash: "#/ajuda" });
-  try { assert.match(await pagina.innerText("#tela"), /feriado facultativo e local não entram/i); } finally { await contexto.close(); }
+  try {
+    const texto = await pagina.innerText("#tela");
+    assert.match(texto, /Feriado local e facultativo não entram na conta/i);   // a frase que a Ajuda diz (a Ajuda é a fonte)
+    assert.match(texto, /Carnaval, Corpus Christi, feriado da sua cidade/);
+  } finally { await contexto.close(); }
 });
 
 // ---------- visual A1: a faixa de backup ----------

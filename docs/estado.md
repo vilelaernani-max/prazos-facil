@@ -38,3 +38,6 @@ Uma linha por versão do APP-MOLDE (detalhes no fim do `CHANGELOG.md`); o estado
 - 0.2.1 (2026-11-28): - Erro de campo: o campo nasce com `aria-invalid="false"` e volta a `"false"` quando a pessoa corrige (antes o atributo era removido). No Safari e no Firefox, campo obrigatório sem o atributo é anunci
 - 0.2.0 (2026-11-02): Peças genéricas trazidas do RN Fácil, sem cor, fonte ou tamanho de toque novo. Cada peça tem teste unitário e teste de tela medido (320×640, 390×844, 1280×800, claro e escuro). Mutações em `tests/muta
 - 0.1.0 (2026-11-01): - Primeira versão do molde: PWA sem build, CSP sem inline, service worker versionado que invalida o cache antigo, versão visível e conferida por teste.
+
+## Leva de correções (29/12/2026)
+Revisor de contas e ataque 2 tratados (ver `CHANGELOG.md`, entrada "Leva de correções"). Suíte unitária e e2e novos em `tests/contas.test.mjs`, `tests/e2e/contas.e2e.mjs` e `tests/e2e/android.e2e.mjs`. Não validado em aparelho: Android sem Drive/downloads.

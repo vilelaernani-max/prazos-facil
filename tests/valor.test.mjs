@@ -9,7 +9,7 @@ const Limite = require("../src/limite.js");
 
 test("o leitor de valor aceita só reais com vírgula decimal (1.250,50) e devolve centavos; nada de ponto decimal, notação científica, símbolo ou dígito de outro alfabeto", () => {
   for (const [texto, c] of [["1.250,50", 125050], ["1250,5", 125050], ["1250", 125000], ["0,01", 1], ["999.999,99", 99999999], ["1.000.000,00", 100000000], ["  12 ,30", 1230], ["1\u00a0250,50", 125050], ["1 250,50", 125050], ["12 345", 1234500], ["10 200,5", 1020050]]) assert.equal(Valor.lerValor(texto), c, texto);
-  for (const ruim of ["", "abc", "1250.50", "1.25,50", "1,250.50", "1e3", "R$ 10", "-5", "+5", "١٢٣", "1,234", "1.2345,00", "1..000,00", ",50", "10,", "10 20", "1 2 3", "10 2000", "1 25,50", "1.250 000,00", "12\n34", "10 20,50", "10\t200", "10\n200", "10\u2009200", "10\u202f200", "10\u3000200", "10\u200a200", "10\u2003200,50"]) assert.equal(Valor.lerValor(ruim), null, JSON.stringify(ruim));
+  for (const ruim of ["", "abc", "1250.50", "1.25,50", "1,250.50", "1e3", "R$ 10", "-5", "+5", "١٢٣", "1,234", "1.2345,00", "1..000,00", ",50", "10,", "10 20", "1 2 3", "10 2000", "1 25,50", "1.250 000,00", "12\n34", "10 20,50", "10\t200", "10\n200", "10\u2009200", "10\u202f200", "10\u3000200", "10\u200a200", "10\u2003200,50", "0.500", "00.500", "0 500", "000.000", "0.000,50", "0\u00a0500"]) assert.equal(Valor.lerValor(ruim), null, JSON.stringify(ruim));
   assert.equal(Valor.lerValor("9".repeat(40)), Infinity, "número gigante não vira número seguro");
 });
 

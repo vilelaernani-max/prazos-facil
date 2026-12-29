@@ -1105,3 +1105,6 @@ Rodada de 29/12/2026. Todas pegas; DR10 só depois de acrescentar ao teste a con
 | DR11 | plano grátis vê o botão Ligar | e2e (convite) |
 | DR12 | restaurar do Drive sem a confirmação do app | e2e (nada muda antes de confirmar) |
 | DR13 | erro 500 despeja o corpo na tela | unit (erros claros) |
+
+## Leva de correções de 29/12/2026
+Prova por antes/depois, não por mutante: os testes novos (`contas`, `conferir2`, `drive`, `plano`, `valor`, `ics`, e2e `contas` e `android`) falham no HEAD 821a530 e passam agora. Mutantes de bolso rodados à mão (cada um derrubou 1 teste e foi desfeito): `semAntigo: false`, Drive sem `createdTime`, descrição de arquivo vazio desligada. Não rodei mutantes do valor, do UID do .ics nem do teto de `registrarDia`: a prova deles é só o antes/depois.

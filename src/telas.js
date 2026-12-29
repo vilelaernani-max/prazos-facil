@@ -8,7 +8,8 @@
   var t = raiz.Idioma.t, el = raiz.Dom.el, doc = raiz.document, $ = function (id) { return doc.getElementById(id); };
   var T = { rotas: [], atual: null, ordem: 0, depois: [] };
 
-  function plano() { return (raiz.AppMolde && raiz.AppMolde.plano) || "gratis"; }
+  // O plano na hora: no Android lê o registro guardado de novo (uma aba velha não grava o 6º item depois de o plano acabar); fora dele vale o que o app diz.
+  function plano() { return raiz.Plano && raiz.Plano.nivel ? raiz.Plano.nivel() : (raiz.AppMolde && raiz.AppMolde.plano) || "gratis"; }
   function hoje() { return raiz.Datas.hojeLocal(); }
   function falar(texto) { if (raiz.AvisoFalado) raiz.AvisoFalado.avisar(texto); }
   function dataTela(iso) { return raiz.Formatos.data(new Date(+iso.slice(0, 4), +iso.slice(5, 7) - 1, +iso.slice(8, 10))); }
@@ -116,6 +117,8 @@
     ctl.addEventListener("change", limpar);
     return { no: no, ctl: ctl, erro: mostrar, limpar: limpar, id: id };
   };
+  // O erro da gravação vai para o campo que o motivo cita (o resto, para `padrao`).
+  T.campoDoErro = function (f, e, padrao) { var d = (e && e.detalhe) || ""; return f[Object.keys(f).filter(function (k) { return new RegExp("\\b" + k + "\\b").test(d); })[0]] || padrao; };
   T.selo = function (texto, cor) { return el("span", { classe: "selo " + (cor || "accent"), texto: texto }); };
   T.par = function (rotulo, valor) { return valor === undefined || valor === null || valor === "" ? null : el("div", null, el("dt", { texto: rotulo }), el("dd", { texto: valor })); };
   var CANAL = { telefone: "canal.telefone", whatsapp: "canal.whatsapp", email: "canal.email", chat: "canal.chat", presencial: "canal.presencial", site: "canal.site", app: "canal.app", outro: "canal.outro" };
@@ -129,13 +132,14 @@
     raiz.setTimeout(function () { raiz.URL.revokeObjectURL(url); }, 1000);
   };
   T.botaoAgenda = function (ev, rotuloExtra) {
+    if (raiz.AppMolde.nativo) return null;   // o arquivo de agenda é um download: no Android empacotado ainda não funciona
     var b = el("button", { type: "button", classe: "btn sm", texto: t("agenda.botao"), "aria-label": t("agenda.botao") + (rotuloExtra ? ": " + rotuloExtra : ""), "data-acao": "agenda" });
     b.addEventListener("click", function () {
       b.disabled = true;
       raiz.AppMolde.carregar(["src/ics.js"]).then(function (ok) {
         b.disabled = false;
         if (!ok) return;
-        try { T.baixarTexto(raiz.Ics.nomeDoArquivo(ev.tipo, ev.data), raiz.Ics.evento({ id: ev.id, titulo: ev.titulo, descricao: ev.descricao, data: ev.data, agora: Date.now() }), "text/calendar"); }
+        try { T.baixarTexto(raiz.Ics.nomeDoArquivo(ev.tipo, ev.data), raiz.Ics.evento({ id: ev.id, titulo: ev.titulo, descricao: ev.descricao, data: ev.data, antes: ev.antes, agora: Date.now() }), "text/calendar"); }
         catch (e) { raiz.AvisoPerto.avisar(b, t("agenda.erro"), { tipo: "erro" }); return; }
         raiz.AvisoPerto.avisar(b, t("agenda.baixado")); falar(t("agenda.baixado"));
       });
@@ -148,7 +152,7 @@
   };
   T.agendaDaGarantia = function (item, g) {
     var tipo = T.tipoGarantia(g.tipo);
-    return { tipo: "garantia", id: item.id + "-" + g.tipo, data: g.fim, titulo: t("agenda.garantia.titulo", { tipo: tipo, item: item.texto }),
+    return { tipo: "garantia", antes: 30, id: item.id + "-" + (g.id || g.tipo), data: g.fim, titulo: t("agenda.garantia.titulo", { tipo: tipo, item: item.texto }),
       descricao: t("agenda.garantia.corpo", { tipo: tipo, item: item.texto }) + (g.quem ? " " + t("agenda.garantia.quem", { quem: g.quem }) : "") };
   };
 
@@ -181,7 +185,7 @@
     var abrir = el("a", { classe: "btn sm", href: chamado ? "#/chamado/" + encodeURIComponent(chamado.id) : "#/item/" + encodeURIComponent(d.itemId), texto: chamado ? t("decisao.abrir-chamado") : t("decisao.abrir-item"), "aria-label": (chamado ? t("decisao.abrir-chamado") : t("decisao.abrir-item")) + ": " + (sub || (item ? item.texto : "")) });   // link-ok: rota do app com id do banco codificado
     var visto = el("button", { type: "button", classe: "btn sm", "data-acao": "resolvi", texto: t("decisao.resolvi"), "aria-label": t("decisao.resolvi") + ": " + d.texto });
     var ag = chamado ? T.agendaDoChamado(chamado) : null;
-    var garantia = !chamado && item ? (raiz.Prazos.garantiasDoItem(raiz.Prazos.paraCalculo(item, dados.garantias)).filter(function (g) { return g.fim === d.data; })[0]) : null;
+    var garantia = !chamado && item ? (raiz.Prazos.garantiasDoItem(raiz.Prazos.paraCalculo(item, dados.garantias)).filter(function (g) { return d.garantiaId ? g.id === d.garantiaId : g.tipo === d.garantia && g.fim === d.data; })[0]) : null;
     var botaoAgenda = chamado ? T.botaoAgenda(ag, sub) : garantia ? T.botaoAgenda(T.agendaDaGarantia(item, garantia), item.texto) : null;
     var li = el("li", { classe: "item v-cartao", "data-decisao": d.chave },
       el("p", { classe: "cartao-titulo", texto: d.texto }),
@@ -269,7 +273,7 @@
       });
     }
     var resumo = el("p", { id: "dados-resumo", role: "status" }), apagar = el("button", { type: "button", classe: "btn perigo", id: "btn-apagar-tudo", texto: t("dados.apagar-tudo") });
-    var exportar = el("button", { type: "button", classe: "btn", id: "btn-exportar-dados", texto: t("dados.baixar"), onclick: function () { raiz.AppMolde.exportar(); } });
+    var exportar = el("button", { type: "button", classe: "btn", id: "btn-exportar-dados", texto: t("dados.baixar"), onclick: function () { raiz.AppMolde.exportar(); }, hidden: !!raiz.AppMolde.nativo });
     var acoes = el("div", { classe: "acoes" }, exportar, apagar);
     no.appendChild(el("section", { classe: "card", "aria-labelledby": "t-dados" }, el("h2", { id: "t-dados", texto: t("dados.titulo") }), el("p", { texto: t("dados.onde") }), el("p", { texto: t("dados.drive") }), resumo, acoes,
       el("p", { classe: "dica", texto: t("dados.baixar-dica") }), el("p", { classe: "dica", texto: t("dados.apagar-item") }), el("p", { classe: "dica", texto: t("dados.aviso-apagar") }),
@@ -286,7 +290,7 @@
         });
       },
       apagar: function () { return raiz.Dados.apagarTudo(assinatura); },
-      aoApagar: function (n) { try { raiz.localStorage.removeItem(CHAVE_VISTAS); } catch (e) { /* sem armazenamento: nada a apagar */ } raiz.document.dispatchEvent(new raiz.CustomEvent("dados-mudaram")); T.avisar(t("dados.apagado", { n: n })); contar(); }
+      aoApagar: function (n) { try { raiz.localStorage.removeItem(CHAVE_VISTAS); raiz.localStorage.removeItem("prazos-facil:plano"); } catch (e) { /* sem armazenamento: nada a apagar */ } raiz.document.dispatchEvent(new raiz.CustomEvent("dados-mudaram")); if (raiz.Plano && raiz.Plano.conferir) raiz.Plano.conferir(); T.avisar(t("dados.apagado", { n: n })); contar(); }
     });
     return contar().then(function () { return { titulo: "dados.titulo-tela", nav: "mais", no: no }; });
   }

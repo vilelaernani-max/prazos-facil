@@ -74,7 +74,7 @@
     var vazio = el("p", { classe: "vazio", id: "comprovantes-vazio", texto: t("comprovantes.vazio") });
     var peso = el("p", { classe: "banner warn", id: "aviso-peso-comprovantes", role: "status", hidden: true });
     function avisarPeso() {
-      A.pesoComprovantes().then(function (b) { peso.hidden = !raiz.Backup.pertoDoTeto(b); peso.textContent = peso.hidden ? "" : t("backup.aviso-grande", { mb: Math.ceil(b / 1048576) }); }, function () { peso.hidden = true; });
+      A.pesoComprovantes().then(function (b) { b = raiz.Backup.comSenha(b); peso.hidden = !raiz.Backup.pertoDoTeto(b); peso.textContent = peso.hidden ? "" : t("backup.aviso-grande", { mb: Math.ceil(b / 1048576) }); }, function () { peso.hidden = true; });
     }
     function soltar() { urls.forEach(function (u) { raiz.URL.revokeObjectURL(u); }); urls = []; }
     function pintar() {
@@ -106,7 +106,11 @@
       campo.ctl.disabled = true;
       var bytes = pdf ? arq.arrayBuffer().then(function (b) { return new Uint8Array(b); }) : FotoSemMetadados(arq).catch(function () { throw new Error(t("comprovantes.erro.imagem")); });
       bytes.then(function (u8) {
-        return raiz.Dados.criarComprovante(Object.assign({ tipo: pdf ? "application/pdf" : "image/jpeg", nome: nomeDoArquivo(arq.name, pdf ? ".pdf" : ".jpg"), conteudo: u8 }, dono));
+        // Passou do que o backup aceita (50 MB, com folga para o resto dos dados): recusa aqui, com a conta, em vez de deixar para o Exportar.
+        return A.pesoComprovantes().then(function (b) {
+          if (b + Math.ceil(u8.length / 3) * 4 > raiz.Backup.LIMITE_BYTES - 1048576) throw new Error(t("comprovantes.erro.teto"));
+          return raiz.Dados.criarComprovante(Object.assign({ tipo: pdf ? "application/pdf" : "image/jpeg", nome: nomeDoArquivo(arq.name, pdf ? ".pdf" : ".jpg"), conteudo: u8 }, dono));
+        });
       }).then(function () { document.dispatchEvent(new CustomEvent("dados-gravados")); T.util.falar(t("comprovantes.salvo")); return pintar(); })
         .catch(function (e) { erro.textContent = (e && e.message) || t("comprovantes.erro.salvar"); })
         .then(function () { campo.ctl.disabled = false; campo.ctl.value = ""; });
@@ -141,6 +145,7 @@
     };
     function ajustarTipo() { var compra = f.tipo.ctl.value === "compra"; var rotulo = compra ? t("item.duravel") : t("item.duravel-servico"); f.duravel.no.querySelector("label").textContent = rotulo + (compra ? " " + t("form.obrigatorio") : ""); }
     f.tipo.ctl.addEventListener("change", ajustarTipo); ajustarTipo();
+    f.valor.ctl.addEventListener("focus", function () { f.valor.ctl.select(); });   // o campo abre preenchido: digitar troca o valor, não vai para o fim dele
     f.duravel.ctl.setAttribute("aria-required", String(f.tipo.ctl.value === "compra")); f.tipo.ctl.addEventListener("change", function () { f.duravel.ctl.setAttribute("aria-required", String(f.tipo.ctl.value === "compra")); });
     [f.tipo, f.texto, f.loja, f.dataCompra, f.dataRecebimento, f.duravel, f.valor, f.nota].forEach(function (c) { form.appendChild(c.no); });
     var erroForm = el("div", { id: "erro-item" }), recarregar = el("button", { type: "button", classe: "btn sm", id: "recarregar-item", texto: t("comum.recarregar"), hidden: true });
@@ -157,10 +162,10 @@
 
     var limpo = function (c, uma) { return raiz.LimparTexto.limparTexto(c.ctl.value, { umaLinha: uma }); };
     function ler() {
-      var v = { tipo: f.tipo.ctl.value }, tam = function (c, max) { if (raiz.LimparTexto.contar(c.ctl.value.trim()) > max) { c.erro(t("item.erro.longo", { max: max })); return false; } return true; };
+      var v = { tipo: f.tipo.ctl.value }, tam = function (c, max, varias) { if (raiz.LimparTexto.contar(c.ctl.value, { umaLinha: !varias }) > max) { c.erro(t("item.erro.longo", { max: max })); return false; } return true; };
       v.texto = limpo(f.texto, true);
       if (!v.texto || !A.temGlifo(v.texto)) { f.texto.erro(t("item.erro.nome")); return null; }
-      if (!tam(f.texto, A.MAX_TEXTO) || !tam(f.loja, A.MAX.loja) || !tam(f.nota, A.MAX.nota)) return null;
+      if (!tam(f.texto, A.MAX_TEXTO) || !tam(f.loja, A.MAX.loja) || !tam(f.nota, A.MAX.nota, true)) return null;
       var dc = f.dataCompra.ctl.value, dr = f.dataRecebimento.ctl.value;
       if (dc && !A.dataOk(dc)) { f.dataCompra.erro(t("item.erro.data")); return null; }
       if (dr && !A.dataOk(dr)) { f.dataRecebimento.erro(t("item.erro.data")); return null; }
@@ -177,9 +182,23 @@
       erroForm.textContent = ""; recarregar.hidden = true;
       var v = ler();
       if (!v) return;
+      if (novo || !reg.dataRecebimento || !v.dataRecebimento || v.dataRecebimento === reg.dataRecebimento) return salvar(v, []);
+      // Corrigir o recebimento: a garantia legal acompanha sozinha; a contratual ou estendida que contava do recebimento antigo só muda se a pessoa disser que sim.
+      return raiz.Dados.listarGarantias(reg.id).then(function (gs) {
+        var seguem = gs.filter(function (g) { return g.tipo !== "legal" && g.meses !== undefined && g.inicio === reg.dataRecebimento; });
+        if (!seguem.length) return salvar(v, []);
+        var sim = el("button", { type: "button", classe: "btn primario sm", id: "garantia-acompanha", texto: t("item.pergunta-sim") }), nao = el("button", { type: "button", classe: "btn sm", id: "garantia-mantem", texto: t("item.pergunta-nao") });
+        var q = el("div", { classe: "banner warn", id: "pergunta-garantia", role: "alert" }, el("p", { texto: t("item.pergunta-garantia", { antiga: U.dataTela(reg.dataRecebimento), nova: U.dataTela(v.dataRecebimento) }) }), el("div", { classe: "acoes" }, sim, nao));
+        erroForm.appendChild(q); q.scrollIntoView({ block: "center" }); sim.focus({ preventScroll: true });
+        sim.addEventListener("click", function () { q.remove(); salvar(v, seguem); }); nao.addEventListener("click", function () { q.remove(); salvar(v, []); });
+      });
+    });
+    function salvar(v, mover) {
       barra.desabilitar(true); barra.botao.setAttribute("aria-busy", "true");
       var ficha = guarda.iniciarGravacao();
-      var p = novo ? raiz.Dados.criarItem(semNulos(v), { plano: U.plano() }) : raiz.Dados.editarItem(reg.id, v, { esperado: esperado });
+      var p = novo ? raiz.Dados.criarItem(semNulos(v), { plano: U.plano() }) : raiz.Dados.editarItem(reg.id, v, { esperado: esperado }).then(function (salvo) {
+        return mover.reduce(function (c, g) { return c.then(function () { return raiz.Dados.editarGarantia(g.id, { inicio: v.dataRecebimento }, { esperado: g }); }); }, Promise.resolve()).then(function () { return salvo; });
+      });
       return p.then(function (salvo) {
         document.dispatchEvent(new CustomEvent("dados-gravados"));
         if (guarda.concluirGravacao(ficha)) { guarda.limpar(); rascunho.apagar(); }
@@ -188,10 +207,10 @@
       }).catch(function (e) {
         erroForm.textContent = "";
         if (e && e.limite) { erroForm.appendChild(no.querySelector("#aviso-limite-plano") || avisoLimite(raiz.Dados.LIMITE_GRATIS)); erroForm.scrollIntoView({ block: "center" }); }   // o aviso do topo vem para junto do botão: nunca dois
-        else f.texto.erro((e && e.message) || t("item.erro.salvar"));
+        else T.campoDoErro(f, e, f.texto).erro((e && e.message) || t("item.erro.salvar"));
         if (e && e.mudouEmOutraAba) recarregar.hidden = false;
       }).then(function () { barra.desabilitar(false); barra.botao.removeAttribute("aria-busy"); });
-    });
+    }
     form.addEventListener("submit", function (ev) { ev.preventDefault(); gravar(); });
     recarregar.addEventListener("click", function () {
       function recarregarTudo() { guarda.limpar(); raiz.location.reload(); }
@@ -228,7 +247,7 @@
         var legal = raiz.Prazos.garantiaLegal(item.dataRecebimento, item.duravel), ulg = el("ul", { classe: "lista", id: "lista-garantias" });
         function linhaGarantia(g, reg) {
           var s = raiz.Prazos.situacao(g.fim, hoje), ag = el("div", { classe: "acoes" });
-          ag.appendChild(T.botaoAgenda(T.agendaDaGarantia(item, g), tipoNome(g)));
+          var bAg = T.botaoAgenda(T.agendaDaGarantia(item, g), tipoNome(g)); if (bAg) ag.appendChild(bAg);
           if (reg) {
             var ap = el("button", { type: "button", classe: "btn sm perigo", "data-acao": "apagar-garantia", texto: t("garantia.apagar"), "aria-label": t("garantia.apagar") + ": " + tipoNome(g) });
             ap.addEventListener("click", function () { T.apagarComDesfazer({ texto: t("garantia.apagada", { tipo: tipoNome(g) }), textoDesfeito: t("garantia.desfeita"), apagar: function () { return raiz.Dados.apagarGarantia(reg.id, { esperado: reg }); }, refazer: pintar }); });
@@ -240,7 +259,7 @@
         }
         if (legal) ulg.appendChild(linhaGarantia({ tipo: "legal", inicio: legal.inicio, fim: legal.fim }, null)); else ulg.appendChild(el("li", { classe: "dica", id: "legal-sem-dados", texto: t(item.tipo === "compra" ? "garantia.legal-sem-recebimento" : "garantia.legal-sem-dados") }));
         gars.forEach(function (reg) { var g = raiz.Prazos.garantiasDoItem({ garantias: [reg] })[0]; if (g) ulg.appendChild(linhaGarantia(g, reg)); });
-        var secG = el("section", { classe: "card", "aria-labelledby": "t-garantias" }, el("h2", { id: "t-garantias", texto: t("garantia.titulo-secao") }), el("p", { classe: "dica", texto: t("garantia.rascunho") }), ulg, formGarantia(item, pintar));
+        var secG = el("section", { classe: "card", "aria-labelledby": "t-garantias" }, el("h2", { id: "t-garantias", texto: t("garantia.titulo-secao") }), el("p", { classe: "dica", texto: t("garantia.rascunho") }), ulg, formGarantia(item, pintar, gars));
         cont.appendChild(secG);
         // comprovantes
         destruidos.splice(0).forEach(function (d) { d(); });
@@ -269,7 +288,7 @@
     return pintar().then(function () { return { titulo: "item.titulo-tela", nav: "itens", no: no, refazer: pintar, destruir: function () { solta(); destruidos.forEach(function (d) { d(); }); } }; });
   }
 
-  function formGarantia(item, depois) {
+  function formGarantia(item, depois, gars) {
     var form = el("form", { id: "form-garantia", novalidate: "" });
     var f = {
       tipo: T.campo({ nome: "gtipo", rotulo: t("garantia.tipo-rotulo"), tag: "select", valor: "contratual", opcoes: [["contratual", t("garantia.tipo.contratual")], ["estendida", t("garantia.tipo.estendida")]] }),
@@ -278,6 +297,14 @@
       fim: T.campo({ nome: "gfim", rotulo: t("garantia.fim"), tipo: "date", auto: "codigo", atributos: { min: A.MIN_DATA, max: A.MAX_DATA } }),
       quem: T.campo({ nome: "gquem", rotulo: t("garantia.quem-rotulo"), auto: "nome" })
     };
+    // A estendida começa quando a contratual acaba: sugere o dia seguinte ao fim dela, ou deixa em branco (nunca o recebimento, que cairia dentro da contratual).
+    var padrao = f.inicio.ctl.value, mexeu = false;
+    f.inicio.ctl.addEventListener("input", function () { mexeu = true; });
+    f.tipo.ctl.addEventListener("change", function () {
+      if (mexeu) return;
+      var contratual = raiz.Prazos.garantiasDoItem(raiz.Prazos.paraCalculo(item, gars)).filter(function (g) { return g.tipo === "contratual"; }).map(function (g) { return g.fim; }).sort().pop();
+      f.inicio.ctl.value = f.tipo.ctl.value === "estendida" ? (contratual ? raiz.Prazos.somarDias(contratual, 1) : "") : padrao;
+    });
     var botao = el("button", { type: "submit", classe: "btn", id: "salvar-garantia", texto: t("garantia.adicionar") }), msg = el("p", { classe: "erro", id: "erro-garantia", role: "alert" });
     [f.tipo, f.inicio, f.meses, f.fim, f.quem].forEach(function (c) { form.appendChild(c.no); });
     form.appendChild(msg); form.appendChild(el("div", { classe: "acoes" }, botao));

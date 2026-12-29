@@ -55,6 +55,15 @@
   }
   T.lerPrazo = lerPrazo;
 
+  // "Quando foi o contato" (datetime-local, hora local): em branco vale o agora (ou o instante já gravado, ao editar); preenchido vale como instante E como base do prazo em dias úteis.
+  function doCampo(txt, agora) {
+    var m = /^(\d{4}-\d\d-\d\d)T(\d\d):(\d\d)$/.exec(txt);
+    if (!m || !A.dataOk(m[1]) || +m[2] > 23 || +m[3] > 59) return null;
+    var ms = new Date(+m[1].slice(0, 4), +m[1].slice(5, 7) - 1, +m[1].slice(8), +m[2], +m[3]).getTime();
+    return ms > agora + 60000 ? null : ms;
+  }
+  function paraCampo(ms) { var d = new Date(ms), x = function (n) { return (n < 10 ? "0" : "") + n; }; return raiz.Datas.hojeLocal(d) + "T" + x(d.getHours()) + ":" + x(d.getMinutes()); }
+
   // ---------- formulário ----------
   function montarForm(params, rota) {
     var id = rota === "novo" ? null : params[0], itemInicial = rota === "novo" ? params[0] : null;
@@ -66,7 +75,7 @@
   }
 
   function construir(reg, itens, itemInicial) {
-    var novo = !reg, base = novo ? U.hoje() : U.dataDoInstante(reg.instante), esperado = reg, destruidos = [];
+    var novo = !reg, esperado = reg, destruidos = [];
     var form = el("form", { id: "form-chamado", novalidate: "" }), no = el("div");
     var f = {
       empresa: T.campo({ nome: "empresa", rotulo: t("chamado.empresa"), auto: "nome", valor: reg && reg.empresa }),
@@ -76,24 +85,34 @@
       com: T.campo({ nome: "com", rotulo: t("chamado.com"), auto: "nome", valor: reg && reg.com }),
       orientacao: T.campo({ nome: "orientacao", rotulo: t("chamado.orientacao"), tag: "textarea", linhas: 3, valor: reg && reg.orientacao }),
       itemId: T.campo({ nome: "itemId", rotulo: t("chamado.item"), tag: "select", valor: (reg && reg.itemId) || itemInicial || "", opcoes: [["", t("chamado.item-nenhum")]].concat(itens.map(function (i) { return [i.id, i.texto]; })) }),
+      contato: T.campo({ nome: "contato", rotulo: t("chamado.contato"), tipo: "datetime-local", auto: "codigo", valor: reg && paraCampo(reg.instante), dica: t("chamado.contato-dica") }),
       modo: T.campo({ nome: "modo", rotulo: t("prazo.como"), tag: "select", valor: reg && reg.prazo ? "data" : "nenhum", opcoes: [["nenhum", t("prazo.nenhum")], ["data", t("prazo.data")], ["dias", t("prazo.dias")]] }),
       data: T.campo({ nome: "data", rotulo: t("prazo.rotulo-data"), tipo: "date", auto: "codigo", valor: reg && reg.prazo, atributos: { min: A.MIN_DATA, max: A.MAX_DATA } }),
       dias: T.campo({ nome: "dias", rotulo: t("prazo.rotulo-dias"), tipo: "text", auto: "codigo", atributos: { inputmode: "numeric" }, dica: t("prazo.dias-dica") })
     };
     var previa = el("p", { classe: "banner ok", id: "prazo-previa", role: "status", hidden: true });
     function modo() { return f.modo.ctl.value; }
+    // O instante do contato e a base do prazo saem do mesmo valor (um só `agora` por leitura): formulário aberto antes da meia-noite não desencontra os dois.
+    function contato(agora) {
+      var txt = f.contato.ctl.value.trim();
+      if (!txt) return { ms: novo ? agora : reg.instante };
+      if (reg && txt === paraCampo(reg.instante)) return { ms: reg.instante };
+      var ms = doCampo(txt, agora);
+      return ms === null ? { erro: true } : { ms: ms };
+    }
+    function baseDe(agora) { var c = contato(agora); return c.erro ? raiz.Datas.hojeLocal(new Date(agora)) : U.dataDoInstante(c.ms); }
     function atualizarPrazo() {
       var m = modo();
       f.data.no.hidden = m !== "data"; f.dias.no.hidden = m !== "dias";
       previa.hidden = true; previa.textContent = "";
       if (m === "dias" && f.dias.ctl.value.trim()) {
-        var p = lerPrazo("dias", "", f.dias.ctl.value, base);
-        if (p.valor) { previa.textContent = t("prazo.previa", { n: p.dias, data: U.dataTela(p.valor) }); previa.hidden = false; }
+        var p = lerPrazo("dias", "", f.dias.ctl.value, baseDe(Date.now()));
+        if (p.valor) { var txt = t(p.dias === 1 ? "prazo.previa-um" : "prazo.previa", { n: p.dias, data: U.dataTela(p.valor) }); previa.textContent = txt; previa.hidden = false; }
       }
     }
-    ["modo", "dias", "data"].forEach(function (k) { f[k].ctl.addEventListener("input", atualizarPrazo); f[k].ctl.addEventListener("change", atualizarPrazo); });
+    ["modo", "dias", "data", "contato"].forEach(function (k) { f[k].ctl.addEventListener("input", atualizarPrazo); f[k].ctl.addEventListener("change", atualizarPrazo); });
     atualizarPrazo();
-    var mais = raiz.Blocos.montar({ id: "chamado-mais", titulo: t("chamado.mais"), contagem: 0, conteudo: el("div", null, f.canal.no, f.com.no, f.orientacao.no, f.itemId.no, f.modo.no, f.data.no, f.dias.no, previa) });
+    var mais = raiz.Blocos.montar({ id: "chamado-mais", titulo: t("chamado.mais"), contagem: 0, conteudo: el("div", null, f.canal.no, f.com.no, f.orientacao.no, f.itemId.no, f.contato.no, f.modo.no, f.data.no, f.dias.no, previa) });
     var resumoMais = mais.elemento.querySelector("summary"); resumoMais.textContent = t("chamado.mais");
     if (reg && (reg.canal || reg.com || reg.orientacao || reg.prazo || reg.itemId) || itemInicial) mais.elemento.open = true;
     form.appendChild(f.empresa.no); form.appendChild(f.protocolo.no); form.appendChild(f.disse.no); form.appendChild(mais.elemento);
@@ -106,19 +125,21 @@
     raiz.LimparTexto.limparAoColar(f.disse.ctl);
     var barra = raiz.Barra.montar({ rotulo: t("chamado.salvar"), form: "form-chamado", id: "salvar-chamado", nome: t("form.barra-nome") });
     var avisoLimite = el("p", { classe: "so-leitor", role: "status" }), contador = el("p", { classe: "contador-limite", "aria-hidden": "true", hidden: true });
-    var lim = raiz.Limite.ligarLimite({ campo: f.disse.ctl, contador: contador, aviso: avisoLimite, salvar: barra.botao, max: A.MAX.disse });
+    var lim = raiz.Limite.ligarLimite({ campo: f.disse.ctl, contador: contador, aviso: avisoLimite, salvar: barra.botao, max: A.MAX.disse, umaLinha: false });
     f.disse.no.insertBefore(contador, f.disse.no.querySelector(".dica")); f.disse.no.appendChild(avisoLimite);
 
-    var tamanho = function (campo, max, chave) { if (raiz.LimparTexto.contar(raiz.LimparTexto.limparTexto(campo.ctl.value, { umaLinha: chave !== "disse" && chave !== "orientacao" })) > max) { campo.erro(t("chamado.erro.longo", { max: max })); return false; } return true; };
+    var tamanho = function (campo, max, chave) { if (raiz.LimparTexto.contar(campo.ctl.value, { umaLinha: chave !== "disse" && chave !== "orientacao" }) > max) { campo.erro(t("chamado.erro.longo", { max: max })); return false; } return true; };
     function ler() {
       var v = {}, limpo = function (c, uma) { return raiz.LimparTexto.limparTexto(c.ctl.value, { umaLinha: uma }); };
       v.disse = limpo(f.disse, false);
       if (!v.disse || !raiz.Armazenamento.temGlifo(v.disse)) { f.disse.erro(t("chamado.erro.disse")); return null; }
       if (!tamanho(f.disse, A.MAX.disse, "disse") || !tamanho(f.protocolo, A.MAX.protocolo, "protocolo") || !tamanho(f.empresa, A.MAX.empresa, "empresa") || !tamanho(f.com, A.MAX.com, "com") || !tamanho(f.orientacao, A.MAX.orientacao, "orientacao")) return null;
-      var p = lerPrazo(modo(), f.data.ctl.value, f.dias.ctl.value, base);
+      var agora = Date.now(), co = contato(agora);
+      if (co.erro) { mais.elemento.open = true; f.contato.erro(t("chamado.erro.contato")); return null; }
+      var p = lerPrazo(modo(), f.data.ctl.value, f.dias.ctl.value, U.dataDoInstante(co.ms));
       if (p.erro) { mais.elemento.open = true; f[p.campo].erro(p.erro); return null; }
       v.empresa = limpo(f.empresa, true); v.protocolo = limpo(f.protocolo, true); v.com = limpo(f.com, true); v.orientacao = limpo(f.orientacao, false);
-      v.canal = f.canal.ctl.value || null; v.prazo = p.valor; v.itemId = f.itemId.ctl.value || null;
+      v.canal = f.canal.ctl.value || null; v.prazo = p.valor; v.instante = co.ms; v.itemId = f.itemId.ctl.value || null;
       return v;
     }
     var gravar = raiz.Envio.travar(function () {
@@ -135,7 +156,7 @@
         T.avisar(msg);
         T.ir(v.itemId ? "#/item/" + encodeURIComponent(v.itemId) : "#/chamados");
       }).catch(function (e) {
-        f.disse.erro(e && e.message ? e.message : t("chamado.erro.salvar"));
+        T.campoDoErro(f, e, f.disse).erro(e && e.message ? e.message : t("chamado.erro.salvar"));
         if (e && e.mudouEmOutraAba) recarregar.hidden = false;
       }).then(function () { barra.desabilitar(false); barra.botao.removeAttribute("aria-busy"); });
     });

@@ -34,7 +34,8 @@
   "backup.titulo": "Backup",
   "backup.secao": "Guardar e restaurar",
   "backup.faixa-titulo": "Decisão: backup",
-  "backup.aviso-grande": "Seus comprovantes ocupam {mb} MB de 50 MB (o limite do backup). Passando disso, o backup não sai. Apague os PDFs e as fotos que não precisa mais, na tela do item ou do chamado.",
+  "backup.aviso-grande": "No backup com senha, seus comprovantes ocupam {mb} MB de 50 MB (o limite). Passando disso, o backup não sai. Apague os PDFs e as fotos que não precisa mais, na tela do item ou do chamado.",
+  "nativo.backup": "Neste app do Android, exportar o backup e o backup no Google Drive ficam disponíveis na versão web por enquanto. Restaurar e conferir um backup funcionam.",
   "backup.exportar": "Exportar backup",
   "backup.restaurar": "Restaurar backup",
   "backup.exportado": "Backup exportado. Toque em Conferir um backup para ter certeza de que o arquivo abre.",
@@ -89,6 +90,8 @@
   "restauro.data-hora": "{data} às {hora}",
   "restauro.descricao-vazio": "O arquivo traz {itens}, criado em {data}. Este aparelho não tem itens: nada será apagado.",
   "restauro.descricao-cheio": "O arquivo traz {itens}, criado em {data}. Restaurar substitui tudo o que está neste aparelho ({atual}).",
+  "restauro.descricao-apaga": "O arquivo está vazio (traz 0 itens) e vai apagar tudo o que está neste aparelho ({atual}). Se não era isso que você queria, cancele.",
+  "restauro.substituir-vazio": "Apagar tudo e restaurar",
 
   "apagar.palavra": "APAGAR",
   "apagar.digite": "Para confirmar, digite {palavra}",

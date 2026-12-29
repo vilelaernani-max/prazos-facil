@@ -19,3 +19,7 @@ Os achados de gravidade média e os de contagem foram corrigidos (ver `CHANGELOG
 - E5 (T-10, com aparelho real): o seletor de arquivo nativo ("Choose File") sem estilo; no Android pt-BR sai em português. Validar no aparelho.
 - V1 (aparelho real): campos de data mostram mm/dd/yyyy no Chromium de teste; confirmar dd/mm/aaaa no Android pt-BR.
 - Não validado em aparelho: abrir comprovante PDF por blob sob a CSP no Chrome Android; disco cheio real; dobra do .ics no Google Agenda, Outlook e Apple; prévia do dossiê (iframe do PDF ou páginas desenhadas) no Chrome e na WebView do Android.
+
+## Anotado na leva de 29/12/2026 (ataque 2 e revisor de contas)
+Menores do ataque 2, sem correção: m2 aviso de relógio só em algumas telas; m3 emoji ZWJ no dossiê; m4 dossiê enorme congela a tela; m5 envio ao Drive monta o arquivo em memória; m6 `PISO` fixo no código; m7 título "Assinar pela Google Play" ativo na web; m8 jsPDF contra o gerador próprio (pede o sim do Ernani); m9 o PDF guarda metadados.
+Baixos do revisor: B1, B4, B5 e B7 (fuso a oeste) seguem como estavam. Sobras minhas: `encerrada()` do plano ainda usa `Date.now`; abrir comprovante por blob no Android; `montar-web` não leva `drive-retorno` (Drive escondido no Android); baixar, PDF, .ics e backup indisponíveis no Android até o plugin de arquivos; selo FNV-1a de 32 bits (SHA-256 pede peso).

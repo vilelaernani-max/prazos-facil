@@ -5,7 +5,7 @@
   if (typeof module === "object" && module.exports) module.exports = V;
   else { raiz.Valor = V; (raiz.PECAS = raiz.PECAS || {})["src/valor.js"] = "0.1.0"; }   // peça sob demanda: versão e registro no fim (src/app.js confere)
 })(this, function (Formatos) {
-  var FORMA = /^(\d{1,3}(?:\.\d{3})+|\d{1,3}(?:[ \u00a0]\d{3})+|\d+)(?:,(\d{1,2}))?$/;
+  var FORMA = /^([1-9]\d{0,2}(?:\.\d{3})+|[1-9]\d{0,2}(?:[ \u00a0]\d{3})+|\d+)(?:,(\d{1,2}))?$/;
   function lerValor(texto) {
     var m = FORMA.exec(String(texto).normalize("NFC").replace(/\s+,/, ",").trim());
     if (!m) return null;

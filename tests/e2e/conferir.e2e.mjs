@@ -7,7 +7,7 @@ import nodeCrypto from "node:crypto";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { createRequire } from "node:module";
-import { servir, abrirNavegador, TELAS } from "./ajuda.mjs";
+import { servir, abrirNavegador, TELAS, ADMITE_SEM_SELO } from "./ajuda.mjs";
 import { medirLayout } from "./medidas.mjs";
 
 const AQUI = path.dirname(fileURLToPath(import.meta.url));
@@ -26,9 +26,10 @@ const EMAIL_LONGO = "nome.sobrenome.muito.comprido@" + "x".repeat(88) + ".com.br
 const itens = (textos) => textos.map((texto, i) => ({ id: "s" + String(i + 1).padStart(3, "0"), texto, criadoEm: 1700000000000 + i, atualizadoEm: 1700000000000 + i }));
 const MUITOS = itens(["Primeiro", EMAIL_LONGO, ...Array.from({ length: 10 }, (_, i) => "Item " + (i + 1))]);   // 12 itens
 
-async function abrir(tela, tema = "claro", lista, { semSw = false, antes, inicio = false } = {}) {
+async function abrir(tela, tema = "claro", lista, { semSw = false, antes, inicio = false, admiteSemSelo = false } = {}) {
   const contexto = await navegador.newContext({ viewport: { width: tela.largura, height: tela.altura }, deviceScaleFactor: 1, acceptDownloads: true, serviceWorkers: semSw ? "block" : "allow" });
   const pagina = await contexto.newPage();
+  if (admiteSemSelo) await pagina.addInitScript(ADMITE_SEM_SELO);
   const problemas = [];
   pagina.on("pageerror", (e) => problemas.push("erro de página: " + e.message));
   pagina.on("console", (m) => { if (m.type() === "error") problemas.push("console: " + m.text()); });
@@ -209,7 +210,7 @@ test("CA-14 e CA-15: a peça é sob demanda: nada de conferir nem de restaurar b
 });
 
 test("CA-6, CA-7, CA-8 e CA-9: arquivo válido mostra data, versão, contagem e comparação com o aparelho; o antigo diz que não tem selo; nada é gravado", async () => {
-  const { contexto, pagina, problemas } = await abrir(TELAS[1], "claro", MUITOS);
+  const { contexto, pagina, problemas } = await abrir(TELAS[1], "claro", MUITOS, { admiteSemSelo: true });
   try {
     const antes = await foto(pagina);
     await escolher(pagina, "valido.json", VALIDO);
@@ -241,7 +242,7 @@ test("CA-6, CA-7, CA-8 e CA-9: arquivo válido mostra data, versão, contagem e 
 });
 
 test("CA-6 e CA-10: arquivo corrompido, total falso, item inválido, outro app, formato futuro, não JSON e gigante: cada um com a sua frase, sem JSON na tela e sem gravar nada", async () => {
-  const { contexto, pagina, problemas } = await abrir(TELAS[1], "claro", MUITOS);
+  const { contexto, pagina, problemas } = await abrir(TELAS[1], "claro", MUITOS, { admiteSemSelo: true });
   try {
     const antes = await foto(pagina);
     const casos = [
@@ -392,7 +393,7 @@ const ITEM_LONGO = mexer(VALIDO, (o) => { o.dados.itens[0]["campo" + "x".repeat(
 
 for (const tela of TELAS.filter((x) => ["celular-320", "celular-390", "desktop-1280", "celular-deitado-844x390"].includes(x.nome))) for (const tema of ["claro", "escuro"]) {
   test(`[${tela.nome}/${tema}] CA-17: o resultado (feito, aviso e erro) cabe, fica à vista, tem 44 px e não rola de lado`, async () => {
-    const { contexto, pagina, problemas } = await abrir(tela, tema, MUITOS);
+    const { contexto, pagina, problemas } = await abrir(tela, tema, MUITOS, { admiteSemSelo: true });
     try {
       for (const [nome, arq, classe] of [["certo", DIFICIL, "ok"], ["sem selo", ANTIGO, "warn"], ["item inválido", ITEM_LONGO, "bad"]]) {
         await pagina.evaluate(() => document.getElementById("resultado-conferir")?.remove());
@@ -630,13 +631,13 @@ test("B1: depois de exportar a tela convida a conferir (com e sem senha) e não 
   } finally { await contexto.close(); }
 });
 
-test("Z15 e B2 (leva T-7): Restaurar recusa selo ruim e selo ausente de versão 0.1.0 ou mais nova (nada é pedido nem gravado) e aceita o sem selo de versão antiga; o Conferir recusa com a frase certa (não 'versão antiga')", async () => {
+test("Z15 e B2 (leva T-7): Restaurar recusa selo ruim e selo ausente de versão 0.1.0 ou mais nova (nada é pedido nem gravado) e recusa também o sem selo de versão antiga (não dá para contornar apagando a versão); o Conferir recusa com a frase certa", async () => {
   const { contexto, pagina } = await abrir(TELAS[1], "claro", MUITOS);
   try {
     const selo_ruim = mexer(VALIDO, (o) => { o.selo = "00000000"; });
     const sem_selo_novo = mexer(VALIDO, (o) => { delete o.selo; o.versaoApp = "0.12.0"; });
     const sem_selo_velho = mexer(VALIDO, (o) => { delete o.selo; o.versaoApp = "0.0.9"; });
-    for (const [nome, arq, recusa] of [["selo ruim", selo_ruim, /selo de integridade não bate/], ["sem selo, versão nova", sem_selo_novo, /incompleto ou foi alterado/], ["sem selo, versão antiga", sem_selo_velho, null]]) {
+    for (const [nome, arq, recusa] of [["selo ruim", selo_ruim, /selo de integridade não bate/], ["sem selo, versão nova", sem_selo_novo, /incompleto ou foi alterado/], ["sem selo, versão antiga (apagar ou baixar a versão não contorna)", sem_selo_velho, /incompleto ou foi alterado/]]) {
       await restaurarArquivo(pagina, "r.json", arq);
       if (recusa) {
         await esperarStatus(pagina, recusa);
@@ -653,7 +654,8 @@ test("Z15 e B2 (leva T-7): Restaurar recusa selo ruim e selo ausente de versão 
     let r = await resultado(pagina);
     assert.match(r.texto, /incompleto ou foi alterado/); assert.doesNotMatch(r.texto, /antig/); assert.match(r.classe, /\bbad\b/);
     await escolher(pagina, "c.json", sem_selo_velho);
-    await pagina.waitForFunction(() => /versão antiga/.test(document.getElementById("resultado-conferir")?.innerText || ""));
+    r = await resultado(pagina);
+    assert.match(r.texto, /incompleto ou foi alterado/); assert.match(r.classe, /\bbad\b/);
   } finally { await contexto.close(); }
 });
 

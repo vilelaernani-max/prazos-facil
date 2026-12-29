@@ -112,6 +112,7 @@
       var fim = ms(g.fim) !== null ? g.fim : inteiro(g.meses) && g.meses >= 1 && g.meses <= MAX_MESES ? somarMeses(inicio, g.meses) : null;
       if (fim === null || fim < inicio) return;
       var r = { tipo: g.tipo, inicio: inicio, fim: fim };
+      if (typeof g.id === "string" && g.id) r.id = g.id;   // duas garantias do mesmo tipo e do mesmo dia só se distinguem pelo id do registro
       if (typeof g.quem === "string" && g.quem) r.quem = g.quem;
       lista.push(r);
     });
@@ -135,7 +136,7 @@
         var falta = diasEntreDatas(hoje, g.fim);
         if (falta < 0 || falta > ANTECEDENCIA) return;
         var nome = typeof item.nome === "string" && item.nome ? item.nome : t("garantia.item-sem-nome");
-        r.push({ tipo: "garantia", garantia: g.tipo, data: g.fim, itemId: item.id, texto: t("decisao.garantia", { tipo: (g.tipo === "legal" ? t("garantia.tipo.legal") : g.tipo === "contratual" ? t("garantia.tipo.contratual") : t("garantia.tipo.estendida")), item: nome, data: dataTela(g.fim) }) });
+        r.push({ tipo: "garantia", garantia: g.tipo, garantiaId: g.id, data: g.fim, itemId: item.id, texto: t("decisao.garantia", { tipo: (g.tipo === "legal" ? t("garantia.tipo.legal") : g.tipo === "contratual" ? t("garantia.tipo.contratual") : t("garantia.tipo.estendida")), item: nome, data: dataTela(g.fim) }) });
       });
     });
     return r.map(function (d, i) { return { d: d, i: i }; }).sort(function (a, b) {
@@ -146,13 +147,13 @@
   // Registros do banco (T-3) -> o formato das contas acima. item: { id, texto, dataRecebimento, duravel }; garantia: { itemId, tipo, inicio, fim | meses, quem }; chamado: { id, itemId, empresa, protocolo, prazo }.
   function paraCalculo(item, garantias) {
     return { id: item.id, nome: item.texto, tipo: item.tipo, recebidoEm: item.dataRecebimento, duravel: item.duravel,
-      garantias: (Array.isArray(garantias) ? garantias : []).filter(function (g) { return g && g.itemId === item.id; }).map(function (g) { return { tipo: g.tipo, inicio: g.inicio, fim: g.fim, meses: g.meses, quem: g.quem }; }) };
+      garantias: (Array.isArray(garantias) ? garantias : []).filter(function (g) { return g && g.itemId === item.id; }).map(function (g) { return { id: g.id, tipo: g.tipo, inicio: g.inicio, fim: g.fim, meses: g.meses, quem: g.quem }; }) };
   }
   // As decisões do dia a partir do que está guardado. Nada resolvido fica de fora aqui: quem dispensa uma decisão é a tela (a lista `vistas` guarda a chave de cada uma).
   function decisoesDosRegistros(itens, garantias, chamados, hoje) {
     var lista = (Array.isArray(itens) ? itens : []).filter(function (i) { return i && typeof i === "object"; }).map(function (i) { return paraCalculo(i, garantias); });
     var cs = (Array.isArray(chamados) ? chamados : []).filter(function (c) { return c && typeof c === "object"; }).map(function (c) { return { id: c.id, protocolo: c.protocolo, itemId: c.itemId, prazoPrometido: c.prazo }; });
-    return decisoesDoDia(lista, cs, hoje).map(function (d) { return Object.assign({ chave: d.tipo + ":" + (d.garantia ? d.garantia + ":" : "") + (d.chamadoId !== undefined ? d.chamadoId : d.itemId) + ":" + d.data }, d); });
+    return decisoesDoDia(lista, cs, hoje).map(function (d) { return Object.assign({ chave: d.tipo + ":" + (d.garantia ? d.garantia + ":" + (d.garantiaId ? d.garantiaId + ":" : "") : "") + (d.chamadoId !== undefined ? d.chamadoId : d.itemId) + ":" + d.data }, d); });
   }
   // Situação de um prazo em relação a hoje: "vencido" (já passou), "hoje", "perto" (até 30 dias) ou "longe"; `dias` é quantos faltam (negativo se passou).
   function situacao(fim, hoje) {

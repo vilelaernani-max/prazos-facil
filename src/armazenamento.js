@@ -410,8 +410,12 @@
       var loja = copia.loja, st = L(loja), agora = Date.now();
       VALIDAR[loja](copia.registro); copia.garantias.forEach(validarGarantia); copia.comprovantes.forEach(validarComprovante);
       var reg = Object.assign({}, copia.registro, { rev: Math.max(copia.registro.rev || 0, 0) + 1 });
-      aoLerTodos([st.get(reg.id), s.count(), s.get(reg.itemId || "-"), L("chamados").get(reg.chamadoId || "-")].concat(copia.desligados.map(function (id) { return L("chamados").get(id); })), falhar, function (r) {
+      aoLerTodos([st.get(reg.id), s.count(), s.get(reg.itemId || "-"), L("chamados").get(reg.chamadoId || "-"), L("comprovantes").count(), L("garantias").count(), L("chamados").count()].concat(copia.desligados.map(function (id) { return L("chamados").get(id); })), falhar, function (r) {
         if (r[0]) throw erro(t("armazenamento.erro.desfazer-existe"));
+        // O que volta também respeita o teto de cada lista (o 201º comprovante não entra por aqui).
+        [["comprovantes", r[4], copia.comprovantes.length + (loja === "comprovantes" ? 1 : 0)], ["garantias", r[5], copia.garantias.length + (loja === "garantias" ? 1 : 0)], ["chamados", r[6], loja === "chamados" ? 1 : 0]].forEach(function (x) {
+          if (x[1] + x[2] > MAX_REGISTROS[x[0]]) throw erro(t("armazenamento.erro.demais-de", { max: MAX_REGISTROS[x[0]], lista: x[0] }));
+        });
         if (loja === "itens") {
           var teto = Math.max(opcoes && opcoes.limite !== undefined && opcoes.limite !== null ? opcoes.limite : Infinity, copia.itensAntes || 0);
           if (r[1] >= teto) throw semLimite(opcoes.limite);
@@ -421,7 +425,7 @@
         VALIDAR[loja](reg); st.put(reg);
         copia.garantias.forEach(function (g) { L("garantias").put(Object.assign({}, g, { rev: (g.rev || 0) + 1 })); });
         copia.comprovantes.forEach(function (c) { L("comprovantes").put(Object.assign({}, c, { rev: (c.rev || 0) + 1 })); });
-        r.slice(4).forEach(function (c) { if (c && c.itemId === undefined && loja === "itens") L("chamados").put(validarChamado(Object.assign({}, c, { itemId: reg.id, atualizadoEm: proximoCarimbo(agora, c.atualizadoEm), rev: (c.rev || 0) + 1 }))); });
+        r.slice(7).forEach(function (c) { if (c && c.itemId === undefined && loja === "itens") L("chamados").put(validarChamado(Object.assign({}, c, { itemId: reg.id, atualizadoEm: proximoCarimbo(agora, c.atualizadoEm), rev: (c.rev || 0) + 1 }))); });
         saida.v = reg;
       });
     });
