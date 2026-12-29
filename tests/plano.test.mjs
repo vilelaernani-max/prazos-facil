@@ -36,14 +36,19 @@ test("CA-16/CA-17: sem registro ou sem resposta da Play o plano é gratis; ativo
   assert.deepEqual([web.estado, web.plano], ["semplay", "gratis"], "fora do Android a compra não existe");
 });
 
-test("CA-17: assinatura com data de fim passada e a Play consultada DEPOIS do fim sem renovar não é paga; sem consulta depois do fim segue paga e pede conferência (3 dias de folga)", () => {
+test("CA-17 (decisão de 29/12/2026): o pago vale até o fim que a Play informou + 3 dias; passou disso, conferida ou não, volta a gratis; sem data de fim, 35 dias desde a última conferência", () => {
   const r = (ate, em) => ({ v: 1, maior: HOJE, play: { estado: "ativo", em, ate } });
   assert.equal(sit(r(dia(-3), dia(-4)), HOJE).plano, "pago", "3 dias de folga");
   const velha = sit(r(dia(-10), dia(-2)), HOJE);
   assert.deepEqual([velha.plano, velha.estado], ["gratis", "gratis"], "consultada depois do fim e ainda com a data velha: não renovou");
   const sem = sit(r(dia(-10), dia(-20)), HOJE);
-  assert.deepEqual([sem.plano, sem.precisaConectar], ["pago", true], "nunca consultada depois do fim: não tira o que a pessoa pagou, pede conferência");
+  assert.deepEqual([sem.plano, sem.estado, sem.precisaConectar], ["gratis", "gratis", false], "nunca consultada depois do fim e já passou da folga: volta a gratis (o item fica)");
+  assert.deepEqual([sit(r(dia(-1), dia(-20)), HOJE).plano, sit(r(dia(-1), dia(-20)), HOJE).precisaConectar], ["pago", true], "dentro da folga de 3 dias: pago, pede conferência");
   assert.equal(sit(r(dia(30), dia(-1)), HOJE).precisaConectar, false);
+  const semFim = (em, estado = "ativo") => sit({ v: 1, maior: HOJE, play: { estado, em } }, HOJE);
+  assert.equal(semFim(dia(-35)).plano, "pago", "35 dias sem conferir ainda vale");
+  assert.deepEqual([semFim(dia(-36)).plano, semFim(dia(-36), "carencia").plano], ["gratis", "gratis"], "36 dias sem conferir e sem data de fim: gratis");
+  assert.equal(semFim(dia(-30)).precisaConectar, false); assert.equal(semFim(dia(-31)).precisaConectar, true);
 });
 
 test("CA-6 do molde de cobrança: ativo há mais de 30 dias sem falar com a Play pede para conectar, sem tirar o plano", () => {
@@ -55,7 +60,7 @@ test("CA-6 do molde de cobrança: ativo há mais de 30 dias sem falar com a Play
 
 test("relógio: para trás não prolonga (vale a maior data vista); 2099 não vira o maior guardado; antes da compilação vale a compilação; PISO é a data do topo do CHANGELOG", () => {
   const r = { v: 1, maior: dia(10), play: { estado: "ativo", em: dia(-20), ate: HOJE } };
-  assert.equal(sit(r, HOJE).precisaConectar, true, "relógio atrasado: a conta usa a maior data vista (dia 10), então o fim já passou");
+  assert.equal(sit(r, HOJE).plano, "gratis", "relógio atrasado: a conta usa a maior data vista (dia 10), então o fim (e a folga) já passou: não prolonga");
   assert.equal(sit(r, HOJE).relogioSuspeito, true);
   assert.equal(sit(pago(), HOJE).relogioSuspeito, false);
   assert.equal(Plano.registrarDia(pago(), "2099-05-05").maior, HOJE, "um dia absurdo não vira o maior");

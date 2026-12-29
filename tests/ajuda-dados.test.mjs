@@ -33,7 +33,7 @@ test("Ajuda e Meus dados não prometem o que o app não faz: sem preço, sem Dri
     assert.ok(!/conformidade|garantimos|Procon|Consumidor\.gov|você tem direito|seus direitos|resolve seu problema|cobramos|grátis para sempre/i.test(v), k + ": promessa ou conformidade");
     for (const f of frases(v)) {
       if (/aconselhamento|conselho jur/i.test(f)) assert.match(f, /\b[Nn]ão\b/, k + ": aconselhamento jurídico sem negar");
-      if (/\bDrive\b/.test(f)) assert.match(f, /ainda não|em breve|está previsto/i, k + ": Drive como se já existisse: " + f);
+      if (/\bDrive\b/.test(f)) assert.match(f, /ainda não|em breve|está previsto|opcional|quando disponível|só sai se você ligar|login do Google|Google Drive|Gerenciar aplicativos|Fora do Drive/i, k + ": Drive como se já existisse sem a ressalva: " + f);
       if (/\bGoogle Play\b|\bassinatura\b/i.test(f) && /\bvem pela\b|\bvendida\b/.test(f)) assert.match(f, /ainda não/, k + ": cobrança como se já existisse");
     }
   }
@@ -43,9 +43,10 @@ test("Ajuda e Meus dados não prometem o que o app não faz: sem preço, sem Dri
 
 test("Meus dados: diz onde ficam os dados, como baixar, apagar um, apagar tudo digitando APAGAR e que não há conta", () => {
   assert.match(TELAS["dados.onde"], /só neste aparelho/);
-  assert.match(TELAS["dados.onde"], /Não há conta nem login/);
-  assert.match(TELAS["dados.drive"], /ainda não existe/);
-  assert.match(TELAS["dados.drive"], /só sai se você ligar/);
+  assert.match(TELAS["dados.onde"], /Não há conta nem login no app[\s\S]*Só o backup no Drive, se você ligar, usa o login do Google/);
+  assert.match(TELAS["dados.drive"], /opcional, quando disponível neste app/);
+  assert.match(TELAS["dados.drive"], /Fora do Drive, nada sai do aparelho/);
+  assert.match(TELAS["dados.drive"], /Só sai se você ligar/);
   assert.match(TELAS["dados.baixar"], /Baixar meus dados/);
   assert.match(TELAS["dados.baixar-dica"], /backup/);
   assert.match(TELAS["dados.apagar-item"], /apagar só um item ou um chamado/);
@@ -89,7 +90,7 @@ for (const [nome, caminho] of Object.entries(JURIDICOS)) {
 
 test("política: descreve o que o app guarda (CPF em nota, foto de comprovante, nome do atendente), Drive e cobrança como futuros, apagar tudo digitando APAGAR", () => {
   const p = ler(JURIDICOS.politica).replace(/<[^>]+>/g, " ");
-  for (const t of ["CPF", "foto ou PDF", "atendente", "não vêm para nós", "digitando APAGAR", "Google Drive", "ainda não existe", "ainda não está à venda", "Pôr na minha agenda", "sem senha"]) assert.ok(p.includes(t), "falta: " + t);
+  for (const t of ["CPF", "foto ou PDF", "atendente", "não vêm para nós", "digitando APAGAR", "Google Drive", "quando está disponível", "em texto comum ou", "Gerenciar aplicativos", "ainda não está à venda", "Pôr na minha agenda", "sem senha"]) assert.ok(p.includes(t), "falta: " + t);
   assert.ok(!/localização do aparelho/.test(p) || /não usa a sua localização/.test(p));
 });
 

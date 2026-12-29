@@ -21,7 +21,8 @@
   // Defesa do relógio (sem servidor): PISO é a data desta compilação (tests/plano.test.mjs exige que seja a do topo do CHANGELOG; mudar a cada versão).
   var PISO = "2026-12-28";
   var SALTO_MAXIMO = 400;   // um dia visto mais de 400 dias além do último não vira o novo "maior" (2099 não pode ficar guardado)
-  var GRACA_ATE = 3;        // dias de folga depois do fim da assinatura antes de duvidar dela
+  var GRACA_ATE = 3;        // dias de folga depois do fim da assinatura que a Play informou: depois disso, sem conferir, volta a "gratis" (decisão do gerente de 29/12/2026, docs/decisoes.md)
+  var DIAS_SEM_FIM = 35;    // sem data de fim da Play: o pago vale até 35 dias depois da última conferência com a Play
   var TEMPO_PLAY = 15000;   // a Play não responde em 15 s: a tela volta ao último estado guardado
   var ASSINATURA = "prazos_facil_assinatura";   // id do produto de assinatura na Play Console, com dois planos base: mensal (P1M) e anual (P1Y) (docs/android.md)
   var PERIODO = { mensal: "P1M", anual: "P1Y" };
@@ -34,7 +35,9 @@
     return d.getUTCFullYear() === +s.slice(0, 4) && d.getUTCMonth() === +s.slice(5, 7) - 1 && d.getUTCDate() === +s.slice(8, 10);   // o dia existe no calendário (31 de fevereiro não)
   }
   function dias(de, ate) { return Math.round((Date.UTC(+ate.slice(0, 4), +ate.slice(5, 7) - 1, +ate.slice(8, 10)) - Date.UTC(+de.slice(0, 4), +de.slice(5, 7) - 1, +de.slice(8, 10))) / 864e5); }
-  function maior(a, b) { return a >= b ? a : b; }   // datas AAAA-MM-DD comparam como texto
+  function maior(a, b) { return a >= b ? a : b; }
+  function menor(a, b) { return a <= b ? a : b; }
+  function maisDias(s, n) { var d = new Date(Date.UTC(+s.slice(0, 4), +s.slice(5, 7) - 1, +s.slice(8, 10) + n)); return d.getUTCFullYear() + "-" + ("0" + (d.getUTCMonth() + 1)).slice(-2) + "-" + ("0" + d.getUTCDate()).slice(-2); }   // datas AAAA-MM-DD comparam como texto
   // A Play pode nunca responder (sem sinal, peça travada): depois de `ms` a promessa falha e a tela volta ao último estado guardado.
   function comTempo(promessa, ms) {
     return new Promise(function (ok, nok) {
@@ -62,7 +65,9 @@
   function registrarDia(reg, hoje) {
     if (!registroValido(reg)) { var h = relogioSuspeito(null, hoje) ? PISO : maior(hoje, PISO); return { v: 1, maior: h }; }
     if (reg.maior >= hoje || relogioSuspeito(reg, hoje)) return reg;
-    return Object.assign({}, reg, { maior: hoje });
+    // Com a data de fim da Play guardada, o `maior` nunca passa do fim + a graça: um relógio adiantado uma vez não trava o plano quando o relógio volta (a conta do vencimento usa o dia real do aparelho).
+    var teto = reg.play && reg.play.ate ? maisDias(reg.play.ate, GRACA_ATE) : null, novo = teto && hoje > teto ? maior(reg.maior, teto) : hoje;
+    return novo === reg.maior ? reg : Object.assign({}, reg, { maior: novo });
   }
   // android: false fora do Android empacotado (navegador, Windows): a compra não existe e o plano é "gratis".
   function situacao(reg, hoje, android) {
@@ -71,16 +76,15 @@
     var suspeito = salto || r.maior > hoje;
     if (!android) return { estado: "semplay", plano: "gratis", precisaConectar: false, relogioSuspeito: false, ref: ref };
     var play = r.play || null, estado = "gratis";
-    // Fim da assinatura (`ate`) passou: se a Play já foi consultada depois do fim e ainda mostra a data velha, ela não renovou: não é ativa. Sem consulta depois do fim, só pede conferência.
-    var passouFim = !!(play && play.estado === "ativo" && play.ate && dias(play.ate, ref) > GRACA_ATE);
-    var naoRenovou = passouFim && dias(play.ate, play.em) > 0;
-    if (play && play.estado === "ativo" && !naoRenovou) estado = "ativo";
-    else if (play && play.estado === "carencia") estado = "carencia";
+    // O pago vale até a data de fim que a Play informou + GRACA_ATE dias; sem data de fim, até DIAS_SEM_FIM dias depois da última conferência. Passou disso sem a Play confirmar, volta a "gratis" (os itens ficam).
+    var viva = !!(play && (play.estado === "ativo" || play.estado === "carencia"));
+    var venceu = viva && (play.ate ? dias(play.ate, ref) > GRACA_ATE : dias(play.em, ref) > DIAS_SEM_FIM);
+    if (viva && !venceu) estado = play.estado;
     var pago = estado === "ativo" || estado === "carencia";
     return {
       estado: estado,
       plano: pago ? "pago" : "gratis",
-      precisaConectar: pago && (dias(play.em, ref) > DIAS_SEM_PLAY || passouFim),
+      precisaConectar: pago && (dias(play.em, ref) > DIAS_SEM_PLAY || !!(play.ate && dias(play.ate, ref) > 0)),
       relogioSuspeito: suspeito,
       ate: pago ? play.ate : undefined,
       ciclo: pago ? play.plano : undefined,
@@ -89,7 +93,11 @@
   }
   // Resposta da Play ({ estado: "ativo"|"carencia"|"nenhuma", ate?, plano? }) vira o registro novo.
   function aplicarResposta(reg, resposta, hoje) {
-    var r = registrarDia(reg, hoje), play = { estado: resposta.estado, em: r.maior };   // relógio absurdo não vira a data da última conferência
+    var r = registrarDia(reg, hoje), play;
+    // A Play disse que a assinatura vale: a data de hoje do aparelho é aceita, e o `maior` passa a ser ela, limitada ao piso da compilação e ao fim informado + a graça.
+    // Um relógio adiantado uma vez não prende mais o plano (nem deixa no grátis quem acabou de pagar). Resposta "nenhuma" não mexe no `maior`.
+    if (resposta.estado !== "nenhuma") r = Object.assign({}, r, { maior: maior(PISO, ehData(resposta.ate) ? menor(hoje, maisDias(resposta.ate, GRACA_ATE)) : hoje) });
+    play = { estado: resposta.estado, em: r.maior };   // relógio absurdo não vira a data da última conferência
     if (ehData(resposta.ate)) play.ate = resposta.ate;
     if (resposta.plano === "mensal" || resposta.plano === "anual") play.plano = resposta.plano;
     return Object.assign({}, r, { play: play });
@@ -256,6 +264,7 @@
     function sincronizar() { var n = X.nivel(); if (n !== app.plano) { app.plano = n; if (doc) doc.dispatchEvent(new raiz.CustomEvent("dados-mudaram")); } }
     X.ouvir(sincronizar);
     if (doc) doc.addEventListener("dia-virou", sincronizar);
+    if (raiz.addEventListener) raiz.addEventListener("storage", function (e) { if (!e.key || e.key === CHAVE) sincronizar(); });   // outra aba conferiu a Play: esta acompanha
     sincronizar();
     return X.iniciar();
   };

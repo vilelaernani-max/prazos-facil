@@ -36,7 +36,7 @@
   "plano.achada": "Assinatura encontrada.",
   "plano.sem-play-agora": "Não foi possível falar com a Google Play agora. Tente de novo com internet.",
   "plano.abra-play": "Abra a Google Play e toque em Pagamentos e assinaturas, depois em Assinaturas.",
-  "plano.acima": "Você tem {n} itens, mais que o limite do plano grátis. Todos continuam aqui e você pode editar; só não dá para cadastrar item novo até voltar a {max} ou menos."
+  "plano.acima": "Você tem {n} itens, mais que o limite do plano grátis. Todos continuam aqui e você pode editar; só não dá para cadastrar item novo até ficar com menos de {max}."
   },
   "en": {
   "plano.frase-ambos": "",
