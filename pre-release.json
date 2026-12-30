@@ -1,6 +1,17 @@
 {
- "pacote": { "comando": "node tools/montar-web.mjs", "pasta": "dist-app" },
+ "pacote": {
+  "comando": "node tools/montar-web.mjs",
+  "pasta": "dist-app"
+ },
  "ignorar": [
-  { "id": "B01", "arquivo": "src/plano.js", "motivo": "usarLoja e usarAmbiente ficam entre as marcas @so-teste do fonte; tools/montar-web.mjs tira o trecho e falha se sobrar gancho (tests/pacote-sem-ganchos.test.mjs), e o portão confere o pacote montado." }
- ]
+  {
+   "id": "B01",
+   "arquivo": "src/plano.js",
+   "motivo": "usarLoja e usarAmbiente ficam entre as marcas @so-teste do fonte; tools/montar-web.mjs tira o trecho e falha se sobrar gancho (tests/pacote-sem-ganchos.test.mjs), e o portão confere o pacote montado."
+  }
+ ],
+ "e2e": {
+  "comando": "npm run test:e2e",
+  "tempoMs": 2400000
+ }
 }
