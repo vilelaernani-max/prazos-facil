@@ -7,7 +7,7 @@ Texto livre: normalizado (NFC, espaços Unicode viram espaço, invisíveis saem)
 | Loja | Campos | Limites |
 |---|---|---|
 | `itens` | `texto` (o nome), `tipo` (`compra`/`servico`), `loja`, `dataCompra`, `dataRecebimento` (não antes da compra), `duravel` (sim/não; a compra exige a resposta), `valor` (centavos, até `Limite.VALOR_MAXIMO`), `nota` (várias linhas) | nome 200, loja 120, nota 1000; 10.000 itens. Mais os campos de demonstração do molde (`situacao`, `vence`, `anexo`) |
-| `garantias` | `itemId`, `tipo` (`legal`/`contratual`/`estendida`), `inicio`, `fim` OU `meses` (1 a 600; só um dos dois; fim não antes do início, mesmo dia vale), `quem` | quem 120; 10.000 |
+| `garantias` | `itemId`, `tipo` (`legal`/`contratual`/`estendida`), `inicio`, `fim` OU `meses` (1 a 600; só um dos dois; fim não antes do início, mesmo dia vale), `quem` | quem 120; 10.000; no máximo uma `legal` por item |
 | `chamados` | `itemId` (sem ele o chamado é avulso), `empresa`, `protocolo`, `instante` (ms do contato), `canal` (`telefone`, `whatsapp`, `email`, `chat`, `presencial`, `site`, `app`, `outro`), `com`, `disse` (obrigatório), `orientacao`, `prazo` (data prometida) | empresa 120, protocolo 60, com 120, disse 2000, orientação 2000; 10.000 |
 | `comprovantes` | `itemId` OU `chamadoId`, `tipo` (`image/jpeg`, `image/png`, `application/pdf`), `nome`, `bytes`, `dados` (base64) | **2 MiB por arquivo** (2.097.152 bytes), nome 100, 200 comprovantes. O tipo declarado tem de bater com os primeiros bytes do arquivo (SVG e HTML nunca batem). O backup inteiro aceita 50 MB: uns 18 comprovantes cheios; acima disso o Exportar avisa e não gera |
 

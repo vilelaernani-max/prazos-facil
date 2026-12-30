@@ -45,7 +45,8 @@
   "drive.erro.cancelado": "Login cancelado. Nada foi alterado.",
   "drive.erro.sem-copia": "Esta cópia não está mais no Drive.",
   "drive.erro.grande": "Esta cópia é maior do que o app aceita restaurar.",
-  "drive.erro.geral": "Não foi possível falar com o Drive. Nada foi alterado."
+  "drive.erro.geral": "Não foi possível falar com o Drive. Nada foi alterado.",
+  "drive.erro.incerto": "A conexão falhou ou a resposta veio incompleta, e não deu para saber se o envio terminou. A cópia pode já estar no Drive: toque em Ver cópias no Drive antes de enviar de novo."
   },
   "en": {
   "drive.titulo": "",
@@ -89,7 +90,8 @@
   "drive.erro.cancelado": "",
   "drive.erro.sem-copia": "",
   "drive.erro.grande": "",
-  "drive.erro.geral": ""
+  "drive.erro.geral": "",
+  "drive.erro.incerto": ""
   },
   "es": {
   "drive.titulo": "",
@@ -133,6 +135,7 @@
   "drive.erro.cancelado": "",
   "drive.erro.sem-copia": "",
   "drive.erro.grande": "",
-  "drive.erro.geral": ""
+  "drive.erro.geral": "",
+  "drive.erro.incerto": ""
   }
 });

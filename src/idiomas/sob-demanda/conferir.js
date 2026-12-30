@@ -27,6 +27,8 @@
     "conferir.nada-gravado": "Nada foi gravado nem restaurado.",
     "conferir.proximo": "Para usar este backup, toque em Restaurar backup.",
     "conferir.extras": "Atenção: o backup traz listas que esta conferência não conta: {listas}.",
+    "restauro.vistas-nao-guardadas": "Atenção: não deu para guardar neste aparelho as decisões que você tinha marcado como \"Já resolvi\"; algumas podem aparecer de novo no Início.",
+    "restauro.extras": "Atenção: o arquivo traz listas que esta versão do app não conhece e NÃO serão restauradas: {listas}. Atualize o app antes de restaurar, se puder.",
     "conferir.erro-sem-selo": "Este backup está incompleto ou foi alterado: o app que o fez sempre grava o selo de integridade, e ele não está aqui. Não use para restaurar.",
     "conferir.fechar": "Fechar a conferência"
   },
@@ -53,6 +55,8 @@
     "conferir.nada-gravado": "",
     "conferir.proximo": "",
     "conferir.extras": "",
+    "restauro.vistas-nao-guardadas": "",
+    "restauro.extras": "",
     "conferir.erro-sem-selo": "",
     "conferir.fechar": ""
   },
@@ -79,6 +83,8 @@
     "conferir.nada-gravado": "",
     "conferir.proximo": "",
     "conferir.extras": "",
+    "restauro.vistas-nao-guardadas": "",
+    "restauro.extras": "",
     "conferir.erro-sem-selo": "",
     "conferir.fechar": ""
   }

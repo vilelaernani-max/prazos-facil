@@ -146,6 +146,8 @@
   "armazenamento.erro.lista-de": "a lista de {lista} do backup deve ser uma lista",
   "armazenamento.erro.demais-de": "{lista} demais no backup (limite {max}); apague os que não precisa mais e tente de novo",
   "armazenamento.erro.orfao": "uma das {lista} aponta para um item ou chamado que não está no backup",
+  "rascunho.nao-guardado": "Não deu para guardar o rascunho do que você está digitando. Salve antes de sair desta tela, senão o texto se perde.",
+  "armazenamento.erro.legal-repetida": "uma garantia legal repetida no mesmo item",
   "armazenamento.erro.fim-ou-meses": "informe o fim da garantia ou a duração em meses, só um dos dois",
   "armazenamento.erro.dono": "o comprovante precisa ser de um item ou de um chamado, só um dos dois",
   "armazenamento.erro.arquivo-tipo": "o comprovante precisa ser uma foto JPEG ou PNG ou um PDF",
@@ -155,6 +157,7 @@
   "armazenamento.erro.copia": "a cópia para desfazer está incompleta",
   "armazenamento.erro.desfazer-existe": "já existe um registro com este código; não dá para desfazer",
   "dados.limite": "o plano grátis guarda até {max} itens",
+  "dados.limite-restaurar": "o arquivo tem mais itens do que o plano grátis guarda (até {max}), então nada foi restaurado e o que você tem aqui ficou como estava. Se você já assina, toque em Restaurar assinatura na tela do plano e restaure de novo",
   "dados.erro.tipo": "diga se o item é uma compra ou um serviço",
   "dados.erro.duravel": "diga se a compra é de um produto durável ou não",
 

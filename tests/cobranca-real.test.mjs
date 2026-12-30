@@ -30,11 +30,11 @@ const ASSINATURA = "prazos_facil_assinatura";
 // buy/subscribe só resolvem DEPOIS do evento purchasesUpdated; cancelar rejeita com message "USER_CANCELED" e code "1" (texto); já assina rejeita com code "7".
 function aparelho(op) {
   op = Object.assign({ planos: { mensal: "P1M", anual: "P1Y" }, produtoNaPlay: true, compras: [], consultaFalha: false, atrasoConsulta: 30, estadoCompra: 1, cancelar: false, jaAssina: false, falhaAck: false, ackNunca: false, atrasoAck: 0, atrasoEvento: 60 }, op || {});
-  const g = { console: { log() {}, warn() {}, info() {}, error() {}, debug() {} }, setTimeout, clearTimeout, setInterval: () => 0, clearInterval() {}, Promise, Date, JSON, Math, Object, Array, Error, Number, String, isNaN, parseInt, Intl, Symbol, Map, Set, URL };
+  const g = { console: { log() {}, warn() {}, info() {}, error() {}, debug() {} }, setTimeout, clearTimeout, setInterval: () => 0, clearInterval() {}, Promise, Date, JSON, Math, Array, Error, Number, String, isNaN, parseInt, Intl, Symbol, Map, Set, URL };
   g.window = g; g.globalThis = g;
   const mem = new Map();
   g.localStorage = { getItem: (k) => (mem.has(k) ? mem.get(k) : null), setItem: (k, v) => mem.set(k, String(v)), removeItem: (k) => mem.delete(k) };
-  const ouvintes = {}, chamadas = [], emitir = (ev, data) => (ouvintes[ev] || []).forEach((f) => f(data));
+  const ouvintes = {}, chamadas = [], subscribes = [], emitir = (ev, data) => (ouvintes[ev] || []).forEach((f) => f(data));
   const compra = (extra) => Object.assign({ orderId: "GPA.1", purchaseToken: "tok-1", productIds: [ASSINATURA], getPurchaseState: 1, acknowledged: true, autoRenewing: true, purchaseTime: Date.now() - 86400000, quantity: 1, productId: ASSINATURA }, extra || {}); // relógio-livre: a peça real e os prazos dela rodam em tempo de verdade
   const fases = { mensal: ["R$ 9,90", 9900000], anual: ["R$ 79,90", 79900000] };
   const produto = () => ({ product_format: "v12.0", product_type: "subs", productId: ASSINATURA, title: "t", description: "", offers: ["mensal", "anual"].filter((p) => op.planos[p]).map((p) => ({ base_plan_id: p, offer_id: null, token: "tk-" + p, pricing_phases: [{ formatted_price: fases[p][0], price_amount_micros: fases[p][1], price_currency_code: "BRL", billing_period: op.planos[p], billing_cycle_count: 0, recurrence_mode: "INFINITE_RECURRING" }] })) });
@@ -62,7 +62,7 @@ function aparelho(op) {
         if (!op.consultaFalha) setTimeout(() => emitir("setPurchases", { purchases: naPlay.map((c) => compra(c)) }), op.atrasoConsulta);
         return Promise.resolve(); // resolve antes das compras; a falha da consulta nunca chega aqui
       },
-      subscribe() { chamadas.push("subscribe"); return comprar(); },
+      subscribe(a) { chamadas.push("subscribe"); subscribes.push(JSON.stringify(a)); return comprar(); },
       buy() { return comprar(); },
       acknowledgePurchase() {
         chamadas.push("acknowledgePurchase");
@@ -80,7 +80,7 @@ function aparelho(op) {
   vm.runInContext(readFileSync(PECA, "utf8"), g);
   for (const f of ["idiomas/pt-BR.js", "idiomas/en.js", "idiomas/es.js", "idioma.js", "datas.js", "idiomas/sob-demanda/plano.js", "plano.js"]) vm.runInContext(dados(f), g);
   g.Plano.usarAmbiente({ armazenamento: g.localStorage, android: true });
-  return { g, P: g.Plano, chamadas, mem, reg: () => JSON.parse(mem.get(g.Plano.CHAVE)), conta: (a) => chamadas.filter((x) => x === a).length };
+  return { g, P: g.Plano, chamadas, subscribes, mem, reg: () => JSON.parse(mem.get(g.Plano.CHAVE)), conta: (a) => chamadas.filter((x) => x === a).length };
 }
 // os objetos nascem noutro "realm" (vm): comparar pelo JSON
 const igual = (a, b, m) => assert.deepEqual(JSON.parse(JSON.stringify(a)), b, m);
@@ -240,13 +240,23 @@ t("M2: cancelar na folha da Play (reject USER_CANCELED, code \"1\" em texto) nã
 t("M2: quem já assina e toca Assinar em aparelho novo (ITEM_ALREADY_OWNED, code \"7\") é conferido e fica ativo; se a Play não mostrar a assinatura, a frase não diz 'Nada foi cobrado'", async () => {
   const ap = aparelho({ jaAssina: true, compras: ["x"] }); guardar(ap, SEM_PLANO);
   await ap.P.iniciar();
-  igual(await ap.P.assinar("anual"), { resultado: "aprovada" });
+  igual(await ap.P.assinar("anual"), { resultado: "erro", mensagem: ap.P.texto("plano.ja-assina-sem-ciclo") });   // mudou (Muse M2): antes dizia "aprovada" sem saber o ciclo; a conta fica ativa (restaurada), mas nada é dado por trocado
   assert.equal(ap.P.estado().estado, "ativo");
   const vazio = aparelho({ jaAssina: true, compras: [] }); guardar(vazio, SEM_PLANO);
   await vazio.P.iniciar();
   const r = await vazio.P.assinar("anual");
   assert.deepEqual([r.resultado, r.mensagem], ["erro", vazio.P.texto("plano.ja-assina")]);
   assert.doesNotMatch(r.mensagem, /Nada foi cobrado/);
+});
+
+t("Muse M2: celular novo, a conta assina o mensal e o recibo local não diz o ciclo: assinar o anual manda o token da compra à Play (troca) e, se ela ainda disser código 7, não responde 'aprovada' no escuro", async () => {
+  const ap = aparelho({ jaAssina: true, compras: ["x"] }); guardar(ap, SEM_PLANO);
+  await ap.P.iniciar();
+  assert.equal(ap.P.estado().estado, "ativo");
+  assert.equal(ap.P.estado().ciclo, undefined, "a peça real não traz a oferta: o ciclo é desconhecido");
+  const r = await ap.P.assinar("anual");
+  assert.match(ap.subscribes[0] || "", /oldPurchaseToken\W+tok-1/, "o pedido leva o token da compra conhecida: " + ap.subscribes[0]);
+  assert.deepEqual([r.resultado, r.mensagem], ["erro", ap.P.texto("plano.ja-assina-sem-ciclo")], JSON.stringify(r));
 });
 
 t("M3: o prazo de espera do evento não responde 'iniciada' enquanto o acknowledge ainda termina (aprovada chega depois do prazo)", async () => {
@@ -258,4 +268,25 @@ t("M3: o prazo de espera do evento não responde 'iniciada' enquanto o acknowled
   assert.ok(Date.now() - t0 > 900, "a resposta veio depois do prazo, com o acknowledge pronto"); // relógio-livre: a peça real e os prazos dela rodam em tempo de verdade
   assert.equal(ap.conta("acknowledgePurchase"), 1);
   assert.equal(ap.P.estado().estado, "ativo");
+});
+
+t("Muse 2 (peça real): quem assina o mensal e pede o anual manda ao Play Billing o token da assinatura antiga e o modo de troca; a primeira compra não leva token", async () => {
+  const ap = aparelho({ compras: ["x"] }); guardar(ap, { v: 1, maior: HOJE, play: { estado: "ativo", em: HOJE, ate: dia(20), plano: "mensal" } });
+  await ap.P.iniciar(); await ap.P.assinar("anual");
+  assert.equal(ap.subscribes.length, 1);
+  assert.match(ap.subscribes[0], /"oldPurchaseToken":"tok-1"/, ap.subscribes[0]);
+  assert.match(ap.subscribes[0], /IMMEDIATE_WITH_TIME_PRORATION/);
+  const nova = aparelho({}); guardar(nova, SEM_PLANO);
+  await nova.P.iniciar(); await nova.P.assinar("anual");
+  assert.doesNotMatch(nova.subscribes[0], /oldPurchaseToken/);
+});
+
+t("Muse 22 (peça real): acknowledge que falha depois de a compra entrar nos recibos: o plano fica pago e o texto não diz que a Play confirma sozinha", async () => {
+  const ap = aparelho({ falhaAck: true }); guardar(ap, SEM_PLANO);
+  ap.P.esperas.ack = 500;
+  await ap.P.iniciar();
+  const r = await ap.P.assinar("anual");
+  assert.deepEqual([r.resultado, r.confirmacao], ["erro", true]);
+  assert.equal(ap.P.estado().plano, "pago");
+  assert.doesNotMatch(r.mensagem, /confirma sozinha/);
 });

@@ -1141,3 +1141,19 @@ Todas pegas. Antes/depois: os 8 testes de `tests/e2e/visual2.e2e.mjs` falham no 
 | VG1 | foco por Tab sem folga na borda | e2e (g) |
 | VH1 | "Apagar de vez" desabilitado volta a 80% de opacidade | e2e (h) |
 
+
+## Revisão do atacante nas levas A, B e C (30/12/2026; `python3 tools/mutar.py LR1 ... LR13`, suíte `rv1`)
+Antes/depois: os testes novos e os alterados de `plano`, `cobranca-real`, `drive`, `dados`, `leva-b` e `leva-c` falham no HEAD 6f35f38 (10 falhas) e passam agora.
+| id | defeito plantado | quem pegou |
+|---|---|---|
+| LR1 | teto total (PISO + 730 dias) fora de `aplicarResposta` | unit `plano` (M1) |
+| LR2 | resposta "nenhuma" com relógio absurdo sem o teto | unit `plano` (M1) |
+| LR3 | troca de ciclo desconhecido não manda o token | unit `plano` e `cobranca-real` (M2) |
+| LR4 | "já assina" sem ciclo vira "aprovada" | unit `plano` e `cobranca-real` (M2) |
+| LR5 | queda de rede no envio volta a "sem-rede" | unit `drive` (B7) |
+| LR6 | 2xx ilegível no envio volta a "resposta" | unit `drive` (B7) |
+| LR7 | restaurar acima do limite com a frase seca | unit `leva-b` (B8) |
+| LR8 | oferta com fase grátis escolhida | unit `plano` (MA2) |
+| LR9 | `criarGarantia` aceita a segunda legal | unit `dados` (M10) |
+| LR10 a LR12 | `Dom` sem `srcset`, sem `cite` e `longdesc`, sem `ping`, `background` e `data` | unit `leva-c` (M12) |
+| LR13 | frase ambígua "toque em Gerenciar ou cancelar na Google Play" de volta | unit `plano` (M2) |

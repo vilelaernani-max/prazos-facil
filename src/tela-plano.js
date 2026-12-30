@@ -37,7 +37,7 @@
         if (s.estado === "carencia") corpo.appendChild(el("p", { classe: "dica", id: "plano-carencia", texto: t("plano.carencia") }));
         if (s.precisaConectar) corpo.appendChild(el("p", { classe: "dica", id: "plano-conectar", texto: acabou ? t("plano.conectar-periodo", { data: dataTela(s.ate) }) : t("plano.conectar") }));
         botao(t("plano.gerenciar"), "primario", "plano-gerenciar", function () { P.gerenciar().then(function (ok) { if (!saiu && !ok) dizer(t("plano.abra-play"), false); }); });
-        corpo.appendChild(el("p", { classe: "dica", texto: t("plano.renova") }));
+        corpo.appendChild(el("p", { classe: "dica", id: "plano-renova-pago", texto: t("plano.renova-pago") }));   // quem já assina pode ter cancelado na Play: o app não sabe, então não afirma que renova
         if (s.precisaConectar) botao(t("plano.conferir"), "", "plano-conferir", conferir);
         return;
       }
@@ -46,6 +46,8 @@
       if (precos.mensal || precos.anual) {
         if (precos.mensal) botao(t("plano.assinar-mensal", { preco: precos.mensal.texto }), "primario", "plano-assinar-mensal", function () { assinar("mensal"); });
         if (precos.anual) botao(t("plano.assinar-anual", { preco: precos.anual.texto }), precos.mensal ? "" : "primario", "plano-assinar-anual", function () { assinar("anual"); });
+        if (precos.mensal && precos.mensal.depois) corpo.appendChild(el("p", { classe: "dica", id: "plano-depois-mensal", texto: t("plano.depois-mensal", { depois: precos.mensal.depois }) }));
+        if (precos.anual && precos.anual.depois) corpo.appendChild(el("p", { classe: "dica", id: "plano-depois-anual", texto: t("plano.depois-anual", { depois: precos.anual.depois }) }));
         var eco = P.economiaAnual(precos);
         if (eco) corpo.appendChild(el("p", { classe: "dica", id: "plano-economia", texto: eco }));
         corpo.appendChild(el("p", { classe: "dica", id: "plano-renova", texto: t("plano.renova") }));

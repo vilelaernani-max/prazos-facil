@@ -125,9 +125,9 @@
       campo.ctl.disabled = true;
       var bytes = pdf ? arq.arrayBuffer().then(function (b) { return new Uint8Array(b); }) : FotoSemMetadados(arq).catch(function () { throw new Error(t("comprovantes.erro.imagem")); });
       bytes.then(function (u8) {
-        // Passou do que o backup aceita (50 MB, com folga para o resto dos dados): recusa aqui, com a conta, em vez de deixar para o Exportar.
+        // Passou do que o backup aceita COM senha (50 MB, 4/3 do claro, com folga para o resto dos dados): recusa aqui, com a conta, em vez de deixar para o Exportar.
         return A.pesoComprovantes().then(function (b) {
-          if (b + Math.ceil(u8.length / 3) * 4 > raiz.Backup.LIMITE_BYTES - 1048576) throw new Error(t("comprovantes.erro.teto"));
+          if (!raiz.Backup.cabeComprovante(b, u8.length)) throw new Error(t("comprovantes.erro.teto"));
           return raiz.Dados.criarComprovante(Object.assign({ tipo: pdf ? "application/pdf" : "image/jpeg", nome: nomeDoArquivo(arq.name, pdf ? ".pdf" : ".jpg"), conteudo: u8 }, dono));
         });
       }).then(function () { document.dispatchEvent(new CustomEvent("dados-gravados")); T.util.falar(t("comprovantes.salvo")); return pintar(); })

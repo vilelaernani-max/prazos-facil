@@ -148,3 +148,12 @@ test("M9: apagar(carimbo) tira só o rascunho que existia ao começar a gravar; 
   d.r.apagar(d.r.carimbo()); assert.equal(d.guardado(), null, "sem digitar durante a gravação: o rascunho do que foi gravado sai");
   const e = cenario(t); e.r.apagar(null); assert.equal(e.guardado(), null);
 });
+
+test("B28: armazenamento cheio ou bloqueado: a pessoa é avisada uma vez (evento rascunho-falhou), e o app segue", (t) => {
+  const c = cenario(t, { guardaQuebrada: true });
+  const avisos = [];
+  c.doc.dispatchEvent = (ev) => avisos.push(ev.tipo);
+  c.digitar(c.campos[0], "Rex"); c.tique(500);
+  c.digitar(c.campos[0], "Rex 2"); c.tique(500);
+  assert.deepEqual(avisos, ["rascunho-falhou"], "um aviso só, não um por tecla");
+});

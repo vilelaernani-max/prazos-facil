@@ -58,7 +58,15 @@
 
   // ---------- garantia ----------
   // campos: { tipo: 'legal'|'contratual'|'estendida', inicio, fim OU meses, quem }.
-  function criarGarantia(itemId, campos) { var c = limpar("garantias", campos); delete c.id; c.itemId = itemId; return A.salvarRegistro("garantias", c, { esperado: null }); }
+  // A garantia legal de um item é uma só (a mesma regra e o mesmo erro do backup, em armazenamento.js): a camada de dados recusa a segunda, sem depender da tela.
+  function criarGarantia(itemId, campos) {
+    var c = limpar("garantias", campos); delete c.id; c.itemId = itemId;
+    if (c.tipo !== "legal") return A.salvarRegistro("garantias", c, { esperado: null });
+    return listarGarantias(itemId).then(function (l) {
+      if (l.some(function (g) { return g.tipo === "legal"; })) throw regra(t("armazenamento.erro.legal-repetida"));
+      return A.salvarRegistro("garantias", c, { esperado: null });
+    });
+  }
   function editarGarantia(id, campos, opcoes) { var c = limpar("garantias", campos); c.id = id; return A.salvarRegistro("garantias", c, { esperado: esperadoDe(opcoes) }); }
   function apagarGarantia(id, opcoes) { return A.apagarRegistro("garantias", id, { esperado: esperadoDe(opcoes), copia: true }).then(function (c) { return c === false ? null : c; }); }
   function listarGarantias(itemId) {
@@ -124,6 +132,8 @@
   function desfazer(copia, opcoes) { return A.desfazerApagar(copia, { limite: limiteDe(opcoes && opcoes.plano) }); }
   // O "Apagar tudo" (a tela exige digitar APAGAR): lê a assinatura ao abrir a confirmação e a devolve ao confirmar; se outra aba mexeu no meio, nada é apagado.
   function assinatura() { return A.contarTudo().then(function (c) { return c.assinatura; }); }
+  // Restaurar respeita o limite do plano grátis (o pago não tem); `assinatura` é a lida na confirmação.
+  function restaurar(pacote, assinatura, p) { return A.substituirTudo(pacote, { esperado: assinatura, limite: limiteDe(p) }); }
   function apagarTudo(esperado) { return A.apagarTudo({ esperado: esperado }); }
 
   return {
@@ -132,6 +142,6 @@
     criarGarantia: criarGarantia, editarGarantia: editarGarantia, apagarGarantia: apagarGarantia, listarGarantias: listarGarantias,
     criarChamado: criarChamado, editarChamado: editarChamado, ligarChamado: ligarChamado, desligarChamado: desligarChamado, apagarChamado: apagarChamado, listarChamados: listarChamados,
     criarComprovante: criarComprovante, lerComprovante: lerComprovante, bytesDoComprovante: bytesDoComprovante, apagarComprovante: apagarComprovante, listarComprovantes: listarComprovantes,
-    desfazer: desfazer, assinatura: assinatura, apagarTudo: apagarTudo, paraBase64: paraBase64, deBase64: deBase64
+    desfazer: desfazer, restaurar: restaurar, assinatura: assinatura, apagarTudo: apagarTudo, paraBase64: paraBase64, deBase64: deBase64
   };
 });

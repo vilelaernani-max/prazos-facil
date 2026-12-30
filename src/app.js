@@ -62,9 +62,9 @@
   });
   // "Já resolvi" (src/telas.js): lista de chaves de decisão. Do arquivo só entra o que tem a forma de uma chave.
   var CHAVE_VISTAS = PREFIXO_APP + ":decisoes-vistas";
-  function chavesDeDecisao(l) { return Array.isArray(l) ? l.filter(function (k, i) { return typeof k === "string" && /^(prazo|garantia):[A-Za-z0-9_.:-]{1,300}$/.test(k) && l.indexOf(k) === i; }) : []; }
+  var chavesDeDecisao = Backup.chavesDeVistas;
   function lerVistas() { try { return chavesDeDecisao(JSON.parse(localStorage.getItem(CHAVE_VISTAS))); } catch (e) { return []; } }
-  function trocarVistas(l) { try { if (l.length) localStorage.setItem(CHAVE_VISTAS, JSON.stringify(l)); else localStorage.removeItem(CHAVE_VISTAS); } catch (e) { /* sem armazenamento: nada a guardar */ } }
+  function trocarVistas(l) { try { if (l.length) localStorage.setItem(CHAVE_VISTAS, JSON.stringify(l)); else localStorage.removeItem(CHAVE_VISTAS); return true; } catch (e) { return false; } }   // false = não coube: quem restaura avisa, as decisões marcadas voltariam à lista sem a pessoa saber
   // O texto do backup, o mesmo para baixar e para o Drive; null se a senha tem erro.
   function gerar() {
     var cifrar = btnSenha.getAttribute("aria-pressed") === "true", senha = senha1.value, erro = cifrar && Backup.erroDaSenha(senha), campo = senha1;
@@ -188,6 +188,7 @@
   }
   function guardarDeVez() { Persistencia.pedirUmaVez().then(function (v) { if (v !== null) return lerGuardado(); }); }
   document.addEventListener("dados-gravados", guardarDeVez);
+  document.addEventListener("rascunho-falhou", function () { mostrar(t("rascunho.nao-guardado"), true); });   // sem espaço para o rascunho: avisa uma vez por formulário, na faixa de erro
   // Troca de tela (acessibilidade 2): o app novo chama `AppMolde.tela.anunciarTela()` no fim do desenho de cada tela (e `guardarFoco()` antes de navegar por código).
   var tela = AnuncioDeTela.criarAnuncioDeTela({ nomeDoApp: document.title });
   // No Android empacotado (Capacitor) o arquivo sai pela ponte (entregar) e o login do Google no Drive ainda não funciona (docs/android.md): o Drive fica escondido, com o aviso honesto.
@@ -209,7 +210,7 @@
     if (!r.ok) { mostrar(t("backup.recusado", { erro: r.erro }), true); return; }
     var pacote, a = window.BackupConferir && BackupConferir.analisar(r);
     if (a && a.erro && a.erro !== "itens") { mostrar(BackupConferir.linhas(a)[0], true); return; }   // selo, total e backup sem selo da 0.1.0 em diante: recusa antes de qualquer confirmação
-    var vistas = chavesDeDecisao(r.dados.vistas);
+    var vistas = chavesDeDecisao(r.dados.vistas), futuras = a && a.extras && a.extras.length ? t("restauro.extras", { listas: a.extras.join(", ") }) : "";   // lista de versão futura: o Restaurar a deixaria de fora; a pessoa é avisada antes de confirmar
     try { pacote = Armazenamento.prepararImportacao(r.dados); }
     catch (e) { mostrar(t("backup.recusado", { erro: e.detalhe || e.message }), true); return; }
     // Nada muda até a pessoa confirmar na própria página.
@@ -219,12 +220,12 @@
         arquivo: contagens(pacote),
         atual: atual,
         criadoEm: r.criadoEm,
-        motivo: r.motivo,
+        motivo: [r.motivo, futuras].filter(Boolean).join(" "),
         aoCancelar: function () { mostrar(t("backup.cancelado")); $("btn-restaurar").focus(); },
         aoConfirmar: function () {
-          return Armazenamento.substituirTudo(pacote, { esperado: atual.assinatura }).then(function () {
-            trocarVistas(vistas);   // as marcadas aqui valiam para os dados de antes: ficam as do arquivo
-            mostrar(t("backup.restaurado", { itens: Restauro.quanto(contagens(pacote)) }));
+          return Dados.restaurar(pacote, atual.assinatura, AppMolde.plano).then(function () {
+            var guardou = trocarVistas(vistas);   // as marcadas aqui valiam para os dados de antes: ficam as do arquivo
+            mostrar(t("backup.restaurado", { itens: Restauro.quanto(contagens(pacote)) }) + (guardou ? "" : " " + t("restauro.vistas-nao-guardadas")), !guardou);
             avisarMudanca(); guardarDeVez();
           }, function (e) {
             if (e.mudouEmOutraAba) { r.motivo = e.message; return continuar(r); }   // os dados mudaram depois da confirmação: mostra outra, com o que há agora

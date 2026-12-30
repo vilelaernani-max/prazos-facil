@@ -98,7 +98,7 @@
   "dados.resumo": "Guardados: {itens}, {garantias}, {chamados} e {comprovantes}.",
   "dados.aviso-apagar": "Apagar tudo não tem volta. Exporte um backup antes.",
   "dados.apagar-tudo": "Apagar tudo",
-  "dados.descricao-apagar": "Vai apagar tudo o que está neste aparelho: {itens} e {chamados}, com garantias e comprovantes. Não dá para desfazer. Cópias que você mandou ao Google Drive continuam lá: para apagá-las, use o próprio Google Drive, em Gerenciar aplicativos.",
+  "dados.descricao-apagar": "Vai apagar tudo o que está neste aparelho: {itens}, {garantias}, {chamados} e {comprovantes}. Não dá para desfazer. Cópias que você mandou ao Google Drive continuam lá: para apagá-las, use o próprio Google Drive, em Gerenciar aplicativos.",
   "dados.apagado": "Tudo apagado ({registros}).",
   "registros.contagem": {"0": "nenhum registro", "one": "{n} registro", "other": "{n} registros", "many": "{n} registros"},
   "dados.apagado-plano": "Sem internet, o app ainda não conferiu sua assinatura: até você se conectar, vale o plano grátis. A assinatura não foi cancelada.",

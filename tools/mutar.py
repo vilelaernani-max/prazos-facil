@@ -975,6 +975,32 @@ M=[
  ("DR11 plano grátis vê o botão Ligar","src/drive-tela.js",'if (plano() !== "pago") {',"if (false) {","drivee"),
  ("DR12 restaurar do Drive sem a confirmação do app","src/app.js","restaurarTexto: function (texto) { restaurar(new Blob([texto]), CONFERIR); }","restaurarTexto: function (texto) { restaurar(new Blob([texto]), CONFERIR, function (r) { Armazenamento.substituirTudo(Armazenamento.prepararImportacao(r.dados)); }); }","drivee"),
  ("DR13 erro do Google (500) despeja o corpo na tela","src/drive.js","if (s >= 500) return Promise.resolve(erro(\"servidor\"));","if (s >= 500) return Promise.resolve(Object.assign(new Error(\"Google status 500 {}\"), { drive: true, codigo: \"servidor\" }));","drive"),
+ # ---- Leva B da auditoria da Muse (30/12/2026; suíte "lb": tests/leva-b.test.mjs e tests/e2e/leva-b.e2e.mjs) ----
+ ("LB1 Desfazer sobrescreve garantia recriada","src/armazenamento.js","|| r.slice(7 + copia.desligados.length).some(Boolean)","","lb"),
+ ("LB2 vistas: sem teto","src/backup.js","&& r.length < MAX_VISTAS; i--)","; i--)","lb"),
+ ("LB3 vistas: dedupe quadrático","src/backup.js","!vistos.has(k) &&","l.indexOf(k) === i && ","lb"),
+ ("LB4 garantia legal repetida aceita","src/armazenamento.js","if (legais.has(g.itemId)) throw","if (false) throw","lb"),
+ ("LB5 restaurar sem limite do plano","src/dados.js","limite: limiteDe(p) }","limite: null }","lb"),
+ ("LB6 restaurar ignora quem já tem mais que o limite (teto fixo)","src/armazenamento.js","Math.max(opcoes.limite, atuais[0].length)","opcoes.limite","lb"),
+ ("LB7 envio demorado volta a dizer sem-rede","src/drive.js","throw e.pedidoSaiu ? erro(\"incerto\") : e;","throw e;","lb"),
+ ("LB8 escopo extra aceito","src/drive.js","escopos.length !== 1 || escopos[0] !== ESCOPO","escopos.indexOf(ESCOPO) === -1","lb"),
+ ("LB9 teto de comprovante sem a conta da senha","src/backup.js","return comSenha(pesoBase64 + Math.ceil(bytesNovos / 3) * 4) <=","return (pesoBase64 + Math.ceil(bytesNovos / 3) * 4) <=","lb"),
+ ("LB10 restaurar sem avisar lista futura","src/app.js","futuras = a && a.extras && a.extras.length ?","futuras = false ?","lb"),
+ ("LB11 restaurar engole falha das decisões vistas","src/app.js",'(guardou ? "" : " " + t("restauro.vistas-nao-guardadas")), !guardou)','"", false)',"lb"),
+ ("LB12 rascunho não avisa quando falha","src/rascunho.js","if (!avisou && raiz.document.dispatchEvent)","if (false)","lb"),
+ ("LR1 teto total do relógio fora (M1)","src/plano.js","maior(PISO, menor(ehData(resposta.ate) ? menor(dia0, maisDias(resposta.ate, GRACA_ATE)) : dia0, maisDias(PISO, VIDA_DA_COMPILACAO)))","maior(PISO, ehData(resposta.ate) ? menor(dia0, maisDias(resposta.ate, GRACA_ATE)) : dia0)","rv1"),
+ ("LR2 resposta 'nenhuma' sem o teto (M1)","src/plano.js","maior(r.maior, menor(hoje, maisDias(PISO, VIDA_DA_COMPILACAO)))","hoje","rv1"),
+ ("LR3 ciclo desconhecido não manda o token (M2)","src/plano.js","if ((!ciclo || ciclo !== plano) && tk) token = tk;","if (ciclo && ciclo !== plano && tk) token = tk;","rv1"),
+ ("LR4 'já assina' sem ciclo vira aprovada (M2)","src/plano.js","if (!ciclo) return { resultado: \"erro\", mensagem: t(\"plano.ja-assina-sem-ciclo\") };","","rv1"),
+ ("LR5 queda de rede no envio volta a 'sem-rede' (B7)","src/drive.js","x.pedidoSaiu = true; throw x;","x.pedidoSaiu = !!e && e.name === \"AbortError\"; throw x;","rv1"),
+ ("LR6 2xx ilegível no envio volta a 'resposta' (B7)","src/drive.js","throw e && e.codigo === \"resposta\" ? erro(\"incerto\") : e;","throw e;","rv1"),
+ ("LR7 restaurar acima do limite com a frase seca (B8)","src/armazenamento.js","semLimite(opcoes.limite, \"dados.limite-restaurar\")","semLimite(opcoes.limite)","rv1"),
+ ("LR8 oferta com fase grátis escolhida (MA2)","src/plano.js","f.billingPeriod === PERIODO[plano] && semGratis(o); });","f.billingPeriod === PERIODO[plano]; });","rv1"),
+ ("LR9 criarGarantia aceita a segunda legal (M10)","src/dados.js","if (l.some(function (g) { return g.tipo === \"legal\"; })) throw regra(","if (false) throw regra(","rv1"),
+ ("LR10 Dom sem srcset (M12)","src/dom.js","(href|src|srcset|action","(href|src|action","rv1"),
+ ("LR11 Dom sem cite e longdesc (M12)","src/dom.js","|cite|longdesc|","|","rv1"),
+ ("LR12 Dom sem ping, background e data (M12)","src/dom.js","|poster|data|ping|background|","|poster|","rv1"),
+ ("LR13 frase ambígua de volta (Gerenciar ou cancelar)","src/idiomas/sob-demanda/plano.js","Para mudar de ciclo, abra a assinatura na Google Play pelo botão Gerenciar ou cancelar, aqui na tela. Se a Play não oferecer a troca, cancele a atual e assine o outro ciclo quando o período pago terminar.","Para mudar de ciclo, toque em Gerenciar ou cancelar na Google Play.","rv1"),
 ]
 res=[]
 only=sys.argv[1:] 
@@ -1053,6 +1079,16 @@ for nome,arq,a,b,suites in M:
         out.append("unit: "+(r.stdout.strip().replace("\n"," | ")[:150] or "PASSOU (não pegou)"))
         if suites=="drivee" or "PASSOU" in out[-1]:
             r=subprocess.run("node --test --test-concurrency=1 tests/e2e/drive.e2e.mjs 2>&1 | grep -E '^not ok' ",shell=True,cwd=d,capture_output=True,text=True)
+            nots=r.stdout.strip().split("\n") if r.stdout.strip() else []
+            out.append("e2e: "+(str(len(nots))+" falhas, ex.: "+nots[0][:110] if nots else "PASSOU (não pegou)"))
+    if suites=="rv1":   # revisão das levas A, B e C (30/12/2026): precisa de CDV_PURCHASE_DIR com a peça real
+        r=subprocess.run("CDV_PURCHASE_DIR=${CDV_PURCHASE_DIR:-/tmp/cdv/package} node --import ./tests/apoio/preparo.mjs --test tests/plano.test.mjs tests/cobranca-real.test.mjs tests/drive.test.mjs tests/dados.test.mjs tests/leva-b.test.mjs tests/leva-c.test.mjs 2>&1 | grep -E '^not ok' ",shell=True,cwd=d,capture_output=True,text=True)
+        out.append("unit: "+(r.stdout.strip().replace("\n"," | ")[:150] or "PASSOU (não pegou)"))
+    if suites=="lb":   # leva B da Muse
+        r=subprocess.run("node --import ./tests/apoio/preparo.mjs --test tests/leva-b.test.mjs tests/rascunho.test.mjs 2>&1 | grep -E '^not ok' ",shell=True,cwd=d,capture_output=True,text=True)
+        out.append("unit: "+(r.stdout.strip().replace("\n"," | ")[:150] or "PASSOU (não pegou)"))
+        if "PASSOU" in out[-1]:
+            r=subprocess.run("node --test --test-concurrency=1 tests/e2e/leva-b.e2e.mjs 2>&1 | grep -E '^not ok' ",shell=True,cwd=d,capture_output=True,text=True)
             nots=r.stdout.strip().split("\n") if r.stdout.strip() else []
             out.append("e2e: "+(str(len(nots))+" falhas, ex.: "+nots[0][:110] if nots else "PASSOU (não pegou)"))
     if suites=="l6":
