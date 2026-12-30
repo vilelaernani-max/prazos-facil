@@ -3,7 +3,7 @@
 (function (raiz, fabrica) {
   var A = fabrica(raiz);
   raiz.Ajuda = A;
-  (raiz.PECAS = raiz.PECAS || {})["src/ajuda.js"] = "0.1.0";
+  (raiz.PECAS = raiz.PECAS || {})["src/ajuda.js"] = "0.1.1";
 })(this, function (raiz) {
   var t = raiz.Idioma.t, el = raiz.Dom.el;
   var POLITICA = "./docs/juridico/politica-de-privacidade.html", TERMOS = "./docs/juridico/termos-de-uso.html";

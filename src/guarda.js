@@ -81,7 +81,7 @@
     return b;
   }
 
-  // Observa um formulário. opcoes.onde: elemento antes do qual o aviso entra (padrão: o próprio formulário).
+  // Observa um formulário. opcoes.onde: elemento antes do qual o aviso entra (padrão: o próprio formulário). opcoes.aoSair: roda em "Sair sem salvar" (ex.: jogar o rascunho fora).
   G.observar = function (form, opcoes) {
     opcoes = opcoes || {};
     var estado = criarEstado();
@@ -105,6 +105,7 @@
     var sair = botao(t("guarda.sair"), aviso.id + "-sair", "btn", function () {
       var d = destinoPendente;
       estado.limpar(); aviso.hidden = true; destinoPendente = null;
+      if (opcoes.aoSair) opcoes.aoSair();
       if (d !== null) irPara(d);
     });
     acoes.appendChild(continuar); acoes.appendChild(sair);

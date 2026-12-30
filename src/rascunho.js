@@ -1,6 +1,6 @@
 // Regra 4 (interface): rascunho que não se perde (localStorage, nunca no backup; lógica do Repositório SoluFácil, src/demos/4-rascunho.js). Grava 0,5 s depois de parar de digitar e na hora ao sair da aba;
 // nunca guarda senha, arquivo, botão nem campo com data-nao-guardar; vence em 7 dias (data no futuro também) e não sobrescreve o que a pessoa já digitou.
-// Uso: var r = Rascunho.ligar(form, { chave: "ficha-nova", ativo: fn, aoRecuperar: fn }); ao salvar com sucesso ou cancelar: r.apagar(). A chave do aparelho leva o nome do app (PREFIXO_APP, src/versao.js).
+// Uso: var r = Rascunho.ligar(form, { chave: "ficha-nova", ativo: fn, soMudado: true, aoRecuperar: fn }); ao salvar com sucesso ou cancelar: r.apagar(). A chave do aparelho leva o nome do app (PREFIXO_APP, src/versao.js).
 (function (raiz, fabrica) {
   var R = fabrica(raiz);
   if (typeof module === "object" && module.exports) module.exports = R;
@@ -51,6 +51,7 @@
   function ligar(form, o) {
     var espera = 0, editados = Object.create(null), recuperando = false, meu = null, aba = Math.random().toString(36).slice(2), n = 0;
     var ativo = o.ativo || function () { return true; };
+    var inicial = o.soMudado ? JSON.stringify(dadosDoRascunho(form)) : null;   // como o formulário abriu: enquanto estiver assim (opção soMudado), não há nada a guardar
     function k() { return (raiz.PREFIXO_APP || "app") + ":rascunho:" + (typeof o.chave === "function" ? o.chave() : o.chave); }   // texto-tecnico: prefixo da chave no armazenamento do aparelho (src/versao.js)
     function ler() { try { return JSON.parse(raiz.localStorage.getItem(k())); } catch (e) { return null; } }
     function remover() { try { raiz.localStorage.removeItem(k()); } catch (e) { /* sem armazenamento: nada a apagar */ } }
@@ -63,9 +64,9 @@
     function carimbo() { var r = ler(); return r && r.c ? r.c : null; }
     function gravar() {
       espera = 0;
-      if (!ativo()) return;
+      if (!ativo() || !form.isConnected) return;   // saiu da tela antes da espera acabar: não ressuscita o que foi descartado
       var d = dadosDoRascunho(form);
-      if (vazio(d)) { soltar(); return; }
+      if (vazio(d) || JSON.stringify(d) === inicial) { soltar(); return; }
       meu = aba + ":" + (++n);
       try { raiz.localStorage.setItem(k(), JSON.stringify({ dados: d, em: Date.now(), c: meu })); } catch (e) { /* cheio ou bloqueado: o rascunho é um extra, o app segue */ }
     }

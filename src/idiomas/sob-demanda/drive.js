@@ -1,7 +1,7 @@
 // Textos do backup no Drive (src/drive.js e src/drive-tela.js), peça sob demanda: en e es nascem vazios, como em src/idiomas/pt-BR.js.
 (function (raiz, catalogos) {
   if (typeof module === "object" && module.exports) module.exports = catalogos;
-  else { Object.keys(catalogos).forEach(function (l) { var c = raiz.Idiomas && raiz.Idiomas[l]; if (c) Object.assign(c, catalogos[l]); }); (raiz.PECAS = raiz.PECAS || {})["src/idiomas/sob-demanda/drive.js"] = "0.1.0"; }
+  else { Object.keys(catalogos).forEach(function (l) { var c = raiz.Idiomas && raiz.Idiomas[l]; if (c) Object.assign(c, catalogos[l]); }); (raiz.PECAS = raiz.PECAS || {})["src/idiomas/sob-demanda/drive.js"] = "0.1.1"; }
 })(this, {
   "pt-BR": {
   "drive.titulo": "Backup no Drive",
@@ -21,7 +21,8 @@
   "drive.nunca": "Nenhuma cópia enviada ao Drive por este aparelho.",
   "drive.aguardando": "Aguardando o Google. Termine o login na janela que abriu.",
   "drive.enviando": "Enviando a cópia…",
-  "drive.enviado": "Cópia enviada ao Drive. O app guarda as 3 mais recentes.",
+  "drive.enviado": "Cópia enviada ao Drive. O app guarda as 3 mais recentes deste aparelho.",
+  "drive.vazio": "Ainda não há nada para copiar. Registre um chamado ou um item antes.",
   "drive.lendo": "Buscando as cópias no Drive…",
   "drive.baixando": "Baixando a cópia…",
   "drive.lista-vazia": "Nenhuma cópia no Drive.",
@@ -65,6 +66,7 @@
   "drive.aguardando": "",
   "drive.enviando": "",
   "drive.enviado": "",
+  "drive.vazio": "",
   "drive.lendo": "",
   "drive.baixando": "",
   "drive.lista-vazia": "",
@@ -108,6 +110,7 @@
   "drive.aguardando": "",
   "drive.enviando": "",
   "drive.enviado": "",
+  "drive.vazio": "",
   "drive.lendo": "",
   "drive.baixando": "",
   "drive.lista-vazia": "",

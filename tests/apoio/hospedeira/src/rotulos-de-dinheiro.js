@@ -4,7 +4,7 @@
 (function (raiz, fabrica) {
   var R = fabrica(raiz.Idioma || require("./idioma.js"), raiz.Datas || require("./datas.js"), raiz.Formatos || require("./formatos.js"));
   if (typeof module === "object" && module.exports) module.exports = R;
-  else { raiz.RotulosDeDinheiro = R; (raiz.PECAS = raiz.PECAS || {})["src/rotulos-de-dinheiro.js"] = "0.1.0"; }   // peça sob demanda: versão e registro no fim (src/app.js confere)
+  else { raiz.RotulosDeDinheiro = R; (raiz.PECAS = raiz.PECAS || {})["src/rotulos-de-dinheiro.js"] = "0.1.1"; }   // peça sob demanda: versão e registro no fim (src/app.js confere)
 })(this, function (Idioma, Datas, Formatos) {
   var t = Idioma.t;
   // Node (testes): os textos entram nos catálogos como entram no navegador.

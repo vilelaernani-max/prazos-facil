@@ -4,7 +4,7 @@
 (function (raiz, fabrica) {
   var C = fabrica(raiz, raiz.Idioma || require("./idioma.js"), raiz.Backup || require("./backup.js"), raiz.Restauro || require("./restauro.js"), raiz.Armazenamento || require("./armazenamento.js"));
   if (typeof module === "object" && module.exports) module.exports = C;
-  else { raiz.BackupConferir = C; (raiz.PECAS = raiz.PECAS || {})["src/backup-conferir.js"] = "0.1.0"; }   // peça sob demanda: versão e registro no fim (src/app.js confere)
+  else { raiz.BackupConferir = C; (raiz.PECAS = raiz.PECAS || {})["src/backup-conferir.js"] = "0.1.1"; }   // peça sob demanda: versão e registro no fim (src/app.js confere)
 })(this, function (raiz, Idioma, Backup, Restauro, Armazenamento) {
   var t = Idioma.t;
   // Node (testes): os textos desta peça entram nos catálogos como entram no navegador (src/idiomas/sob-demanda/conferir.js).
@@ -18,6 +18,7 @@
   var Ponto = {
     selo: "0.1.0",   // o Prazos Fácil grava o selo desde a 0.1.0, a primeira versão: backup que se diz desta versão ou de uma mais nova e não tem selo está incompleto ou alterado
     semAntigo: true, // não existe backup legítimo sem selo (a 0.1.0 é a primeira): apagar ou baixar `versaoApp` não contorna a regra
+    semContar: ["vistas"],   // lista que não é registro: as decisões marcadas como "Já resolvi"
     validar: function (dados) { Armazenamento.prepararImportacao(dados); },
     contar: function (dados) {
       return [["itens", "conferir.tipo-itens"], ["garantias", "conferir.tipo-garantias"], ["chamados", "conferir.tipo-chamados"], ["comprovantes", "conferir.tipo-comprovantes"]]
@@ -54,7 +55,7 @@
     try { o.validar(r.dados); } catch (e) { return { erro: "itens", motivo: curto(e.detalhe || e.message) }; }
     if (typeof o.contar !== "function") throw new RangeError("backup-conferir:ponto-sem-contar");
     var tipos = o.contar(r.dados), total = soma(tipos);
-    var extras = Object.keys(r.dados).filter(function (k) { return Array.isArray(r.dados[k]) && r.dados[k].length && !tipos.some(function (x) { return x.lista === k; }); }).slice(0, 5).map(function (k) { return /^[\w.-]{1,32}$/.test(k) ? k : "?"; });
+    var extras = Object.keys(r.dados).filter(function (k) { return Array.isArray(r.dados[k]) && r.dados[k].length && (o.semContar || []).indexOf(k) === -1 && !tipos.some(function (x) { return x.lista === k; }); }).slice(0, 5).map(function (k) { return /^[\w.-]{1,32}$/.test(k) ? k : "?"; });
     return {
       erro: "", criadoEm: r.criadoEm, versaoApp: versaoLimpa(r.versaoApp), tipos: tipos, total: total, extras: extras,
       selo: env.selo === undefined ? "ausente" : "confere",
@@ -71,7 +72,7 @@
     a.tipos.forEach(function (x) { l.push(t("conferir.linha", { tipo: x.rotulo, n: x.n })); });
     l.push(t("conferir.total", { itens: porTipo(a.tipos) }));
     if (a.extras.length) l.push(t("conferir.extras", { listas: a.extras.join(", ") }));
-    l.push(n === false || n === null || n === undefined ? t("conferir.aparelho-erro") : n === a.total ? t("conferir.aparelho-igual", { itens: ap ? porTipo(ap) : t("itens.contagem", { n: n }) }) : t("conferir.aparelho-diferente", { aparelho: ap ? porTipo(ap) : t("itens.contagem", { n: n }), backup: porTipo(a.tipos) }));
+    l.push(n === false || n === null || n === undefined ? t("conferir.aparelho-erro") : n === a.total && (!ap || ap.every(function (x) { return a.tipos.some(function (y) { return y.lista === x.lista && y.n === x.n; }); })) ? t("conferir.aparelho-igual", { itens: ap ? porTipo(ap) : t("itens.contagem", { n: n }) }) : t("conferir.aparelho-diferente", { aparelho: ap ? porTipo(ap) : t("itens.contagem", { n: n }), backup: porTipo(a.tipos) }));
     l.push(t("conferir.proximo"));
     return l;
   }

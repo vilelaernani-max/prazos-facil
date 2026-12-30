@@ -29,3 +29,12 @@ O que foi decidido e por quê. Só entra o que foi dito ou feito de fato. A mais
 - **Marca e cor (30/12/2026):** ícone, logo e abertura de 3,0 s do pacote oficial (selo de garantia com visto, musgo `#47650B`, claro; `#CCE699`, escuro; texto `#1B2608`), aprovados pelo Ernani em 29/12. Só a abertura e os ícones usam o musgo; os tokens do app (`--accent` `#1D6B58` e `#98D1AD`, `theme-color`, `manifest`) NÃO mudaram, porque mudar token pede proposta do Ernani. Resultado: ícone musgo com telas verde-azuladas. Proposta pendente: trocar `--accent` e `theme-color` para o musgo (a cor musgo já está no registro de cores do JERVIS). Os testes de CSS liberam só as duas linhas de cor da abertura em `estilo.css`.
 - **Ícones em PNG pequenos:** os PNG gerados pelo Chromium pesavam 57 KB e estouravam o teto do CASCO; foram reduzidos a 32 cores com Pillow (11,5 KB, sem diferença visível). `node tools/gerar-icones.mjs` volta a gerar PNG grandes: repetir a redução depois.
 - **Metadados C2PA dos SVG:** o pacote traz um bloco `<metadata>` de 8 KB em cada SVG; foi retirado de `icones/*.svg` (só peso; o desenho é o mesmo).
+
+## 2026-12-30: 0.1.1, escolhas que tornam o texto verdadeiro (reversíveis; o Ernani confirma)
+- **Lembrete da garantia na agenda:** 30, 7 ou 1 dia antes, o primeiro que ainda não passou; no último dia, só o evento (`T.agendaDaGarantia`, `src/telas.js`).
+- **Garantia curta:** a decisão entra nos últimos 30 dias ou em 2/3 da duração, o menor (garantia de 30 dias avisa nos últimos 20; `src/prazos.js`).
+- **Anual sem data de fim da Play:** vale 370 dias sem conferir (`DIAS_SEM_FIM_ANUAL`, `src/plano.js`); o mensal segue em 35.
+- **"Já resolvi" vai no backup** (lista `vistas`, opcional: backup sem ela restaura) e marca o chamado como Resolvido.
+- **Apagar tudo sem internet:** o assinante cai no grátis até conectar, com aviso; o registro do plano não fica guardado porque a tela promete apagar tudo.
+- **Drive:** as 3 cópias são por aparelho, reconhecido por um código aleatório (`prazos-facil:aparelho`) que vai junto da cópia; cópia vazia não é enviada.
+- **Estendida emendada:** só acompanha a contratual quando começa no dia seguinte ao fim dela.

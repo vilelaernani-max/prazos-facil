@@ -40,7 +40,7 @@ test("CA-100-11: nenhum catálogo de src/idiomas/ (todas as chaves, plurais incl
   const html = ["index.html", "404.html"].flatMap((f) => textosDoHtml(f, "pt-BR", ler(f)));
   assert.ok(html.length > 15, "leu os textos do HTML: " + html.length);
   const json = [...textosDoJson("novidades.json", "pt-BR", JSON.parse(ler("novidades.json"))), ...textosDoJson("manifest.webmanifest", "pt-BR", JSON.parse(ler("manifest.webmanifest")))];
-  assert.ok(json.length > 20 && json.some((x) => x.arquivo === "manifest.webmanifest" && x.chave === "short_name"), "leu novidades e manifest: " + json.length);
+  assert.ok(json.some((x) => x.arquivo === "novidades.json") && json.length > 5 && json.some((x) => x.arquivo === "manifest.webmanifest" && x.chave === "short_name"), "leu novidades e manifest: " + json.length);
   assert.equal(formatarTermos([...achados, ...acharTermos(html, termos), ...acharTermos(json, termos)]), "");
 });
 

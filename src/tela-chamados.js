@@ -11,7 +11,7 @@
     var dl = el("dl", { classe: "cartao-campos" }, T.par(t("chamado.quando"), raiz.Formatos.dataHora(new Date(c.instante))), T.par(t("chamado.canal"), T.canal(c.canal)), T.par(t("chamado.com"), c.com), T.par(t("chamado.prazo"), c.prazo ? U.dataTela(c.prazo) : ""));
     return el("li", { classe: "item v-cartao", "data-chamado": c.id },
       el("div", { classe: "cartao-topo" }, el("p", { classe: "cartao-titulo", texto: c.empresa || t("chamado.sem-empresa") }), c.protocolo ? el("p", { classe: "cartao-num cartao-quebra", texto: c.protocolo }) : null),
-      el("div", { classe: "horario-selos" }, item ? T.selo(item.texto, "ok") : T.selo(t("chamado.avulso"), "accent"), sit && sit.estado === "vencido" ? T.selo(t("chamado.prazo-passou"), "bad") : null),
+      el("div", { classe: "horario-selos" }, item ? T.selo(item.texto, "ok") : T.selo(t("chamado.avulso"), "accent"), sit && T.vistas.prazo(c) ? T.selo(t("chamado.resolvido"), "ok") : sit && sit.estado === "vencido" ? T.selo(t("chamado.prazo-passou"), "bad") : null),
       dl, el("p", { classe: "chamado-disse", texto: c.disse }),
       el("div", { classe: "acoes" }, el("a", { classe: "btn sm", href: "#/chamado/" + encodeURIComponent(c.id), texto: t("chamado.abrir"), "aria-label": t("chamado.abrir") + ": " + (c.empresa || t("chamado.sem-empresa")) + (c.protocolo ? " " + c.protocolo : "") }), c.prazo ? T.botaoAgenda(T.agendaDoChamado(c), c.empresa || c.protocolo || "") : null));   // link-ok: rota do app com id do banco codificado
   }
@@ -85,7 +85,7 @@
       com: T.campo({ nome: "com", rotulo: t("chamado.com"), auto: "nome", valor: reg && reg.com }),
       orientacao: T.campo({ nome: "orientacao", rotulo: t("chamado.orientacao"), tag: "textarea", linhas: 3, valor: reg && reg.orientacao }),
       itemId: T.campo({ nome: "itemId", rotulo: t("chamado.item"), tag: "select", valor: (reg && reg.itemId) || itemInicial || "", opcoes: [["", t("chamado.item-nenhum")]].concat(itens.map(function (i) { return [i.id, i.texto]; })) }),
-      contato: T.campo({ nome: "contato", rotulo: t("chamado.contato"), tipo: "datetime-local", auto: "codigo", valor: reg && paraCampo(reg.instante), dica: t("chamado.contato-dica") }),
+      contato: T.campo({ nome: "contato", rotulo: t("chamado.contato"), tipo: "datetime-local", auto: "codigo", valor: reg && paraCampo(reg.instante), dica: t(novo ? "chamado.contato-dica" : "chamado.contato-dica-editar") }),
       modo: T.campo({ nome: "modo", rotulo: t("prazo.como"), tag: "select", valor: reg && reg.prazo ? "data" : "nenhum", opcoes: [["nenhum", t("prazo.nenhum")], ["data", t("prazo.data")], ["dias", t("prazo.dias")]] }),
       data: T.campo({ nome: "data", rotulo: t("prazo.rotulo-data"), tipo: "date", auto: "codigo", valor: reg && reg.prazo, atributos: { min: A.MIN_DATA, max: A.MAX_DATA } }),
       dias: T.campo({ nome: "dias", rotulo: t("prazo.rotulo-dias"), tipo: "text", auto: "codigo", atributos: { inputmode: "numeric" }, dica: t("prazo.dias-dica") })
@@ -95,33 +95,40 @@
     // O instante do contato e a base do prazo saem do mesmo valor (um só `agora` por leitura): formulário aberto antes da meia-noite não desencontra os dois.
     function contato(agora) {
       var txt = f.contato.ctl.value.trim();
+      if (T.pelaMetade(f.contato)) return { erro: t("form.data-metade") };
       if (!txt) return { ms: novo ? agora : reg.instante };
       if (reg && txt === paraCampo(reg.instante)) return { ms: reg.instante };
       var ms = doCampo(txt, agora);
-      return ms === null ? { erro: true } : { ms: ms };
+      return ms === null ? { erro: t("chamado.erro.contato") } : { ms: ms };
     }
-    function baseDe(agora) { var c = contato(agora); return c.erro ? raiz.Datas.hojeLocal(new Date(agora)) : U.dataDoInstante(c.ms); }
     function atualizarPrazo() {
       var m = modo();
       f.data.no.hidden = m !== "data"; f.dias.no.hidden = m !== "dias";
       previa.hidden = true; previa.textContent = "";
       if (m === "dias" && f.dias.ctl.value.trim()) {
-        var p = lerPrazo("dias", "", f.dias.ctl.value, baseDe(Date.now()));
-        if (p.valor) { var txt = t(p.dias === 1 ? "prazo.previa-um" : "prazo.previa", { n: p.dias, data: U.dataTela(p.valor) }); previa.textContent = txt; previa.hidden = false; }
+        var c = contato(Date.now()), p = c.erro ? {} : lerPrazo("dias", "", f.dias.ctl.value, U.dataDoInstante(c.ms));
+        previa.className = "banner " + (c.erro ? "warn" : "ok");
+        if (c.erro) { previa.textContent = t("chamado.contato") + ": " + c.erro; previa.hidden = false; }   // sem o dia do contato não há de onde contar
+        else if (p.valor) { var txt = t(p.dias === 1 ? "prazo.previa-um" : "prazo.previa", { n: p.dias, data: U.dataTela(p.valor) }); previa.textContent = txt; previa.hidden = false; }
       }
     }
     ["modo", "dias", "data", "contato"].forEach(function (k) { f[k].ctl.addEventListener("input", atualizarPrazo); f[k].ctl.addEventListener("change", atualizarPrazo); });
+    f.contato.ctl.addEventListener("blur", atualizarPrazo);   // data pela metade não avisa por input nem change
     atualizarPrazo();
     var mais = raiz.Blocos.montar({ id: "chamado-mais", titulo: t("chamado.mais"), contagem: 0, conteudo: el("div", null, f.canal.no, f.com.no, f.orientacao.no, f.itemId.no, f.contato.no, f.modo.no, f.data.no, f.dias.no, previa) });
     var resumoMais = mais.elemento.querySelector("summary"); resumoMais.textContent = t("chamado.mais");
     if (reg && (reg.canal || reg.com || reg.orientacao || reg.prazo || reg.itemId) || itemInicial) mais.elemento.open = true;
-    form.appendChild(f.empresa.no); form.appendChild(f.protocolo.no); form.appendChild(f.disse.no); form.appendChild(mais.elemento);
+    var pergunta = el("div");
+    form.appendChild(f.empresa.no); form.appendChild(f.protocolo.no); form.appendChild(f.disse.no); form.appendChild(mais.elemento); form.appendChild(pergunta);
     var recarregar = el("button", { type: "button", classe: "btn sm", id: "recarregar-chamado", texto: t("comum.recarregar"), hidden: true });
     f.disse.no.appendChild(recarregar);
     var titulo = el("h2", { id: "t-form-chamado", texto: novo ? t("chamado.novo") : t("chamado.editar") });
     no.appendChild(el("section", { classe: "card", "aria-labelledby": "t-form-chamado" }, titulo, form));
 
-    var guarda = raiz.Guarda.observar(form), rascunho = raiz.Rascunho.ligar(form, { chave: "chamado-novo", ativo: function () { return novo; }, aoRecuperar: function () { T.util.falar(t("rascunho.recuperado")); atualizarPrazo(); } });
+    function temDetalhe() { return [f.canal, f.com, f.orientacao, f.contato].some(function (c) { return c.ctl.value.trim(); }) || modo() !== "nenhum" || f.itemId.ctl.value !== (itemInicial || ""); }
+    // Um rascunho por ponto de partida: o do "Registrar chamado deste item" fica com o item dele e não aparece no chamado de outro.
+    var rascunho = raiz.Rascunho.ligar(form, { chave: "chamado-novo" + (itemInicial ? ":" + itemInicial : ""), ativo: function () { return novo; }, soMudado: true, aoRecuperar: function () { T.avisarRascunho(form); atualizarPrazo(); if (temDetalhe()) mais.elemento.open = true; } });
+    var guarda = raiz.Guarda.observar(form, { aoSair: function () { if (novo) rascunho.apagar(); } });
     raiz.LimparTexto.limparAoColar(f.disse.ctl);
     var barra = raiz.Barra.montar({ rotulo: t("chamado.salvar"), form: "form-chamado", id: "salvar-chamado", nome: t("form.barra-nome") });
     var avisoLimite = el("p", { classe: "so-leitor", role: "status" }), contador = el("p", { classe: "contador-limite", "aria-hidden": "true", hidden: true });
@@ -135,15 +142,30 @@
       if (!v.disse || !raiz.Armazenamento.temGlifo(v.disse)) { f.disse.erro(t("chamado.erro.disse")); return null; }
       if (!tamanho(f.disse, A.MAX.disse, "disse") || !tamanho(f.protocolo, A.MAX.protocolo, "protocolo") || !tamanho(f.empresa, A.MAX.empresa, "empresa") || !tamanho(f.com, A.MAX.com, "com") || !tamanho(f.orientacao, A.MAX.orientacao, "orientacao")) return null;
       var agora = Date.now(), co = contato(agora);
-      if (co.erro) { mais.elemento.open = true; f.contato.erro(t("chamado.erro.contato")); return null; }
+      if (co.erro) { mais.elemento.open = true; f.contato.erro(co.erro); return null; }
+      if (modo() === "data" && T.pelaMetade(f.data)) { mais.elemento.open = true; T.recusarMetade(f.data); return null; }
       var p = lerPrazo(modo(), f.data.ctl.value, f.dias.ctl.value, U.dataDoInstante(co.ms));
       if (p.erro) { mais.elemento.open = true; f[p.campo].erro(p.erro); return null; }
       v.empresa = limpo(f.empresa, true); v.protocolo = limpo(f.protocolo, true); v.com = limpo(f.com, true); v.orientacao = limpo(f.orientacao, false);
       v.canal = f.canal.ctl.value || null; v.prazo = p.valor; v.instante = co.ms; v.itemId = f.itemId.ctl.value || null;
       return v;
     }
+    // Corrigiu o dia do contato e deixou o prazo como estava: se ele caía certinho em N dias úteis do dia antigo, pergunta se a conta acompanha.
+    var respondida = "";
+    function perguntarPrazo() {
+      var co = contato(Date.now());
+      if (novo || !reg.prazo || co.erro || modo() !== "data" || f.data.ctl.value !== reg.prazo) return false;
+      var antes = U.dataDoInstante(reg.instante), depois = U.dataDoInstante(co.ms), n = antes === depois ? null : raiz.Prazos.uteisEntre(antes, reg.prazo), certo = n && raiz.Prazos.diasUteisA(depois, n);
+      if (!certo || certo === reg.prazo) return false;
+      var texto = t("prazo.pergunta", { antes: U.dataTela(antes), depois: U.dataTela(depois), n: n, prazo: U.dataTela(reg.prazo), novo: U.dataTela(certo) });
+      if (respondida === texto) return false;
+      T.perguntar({ onde: pergunta, id: "pergunta-prazo", texto: texto, sim: ["prazo-acompanha", t("prazo.pergunta-sim", { data: U.dataTela(certo) })], nao: ["prazo-mantem", t("prazo.pergunta-nao", { data: U.dataTela(reg.prazo) })],
+        aoResponder: function (sim) { respondida = texto; if (sim) { f.data.ctl.value = certo; f.data.limpar(); } gravar(); } });
+      return true;
+    }
     var gravar = raiz.Envio.travar(function () {
-      recarregar.hidden = true;
+      recarregar.hidden = true; pergunta.textContent = "";
+      if (perguntarPrazo()) return;
       var v = ler();
       if (!v) return;
       barra.desabilitar(true); barra.botao.setAttribute("aria-busy", "true");
@@ -151,8 +173,10 @@
       var p = novo ? raiz.Dados.criarChamado(semNulos(v)) : raiz.Dados.editarChamado(reg.id, v, { esperado: esperado });
       return p.then(function (salvo) {
         document.dispatchEvent(new CustomEvent("dados-gravados"));
-        if (guarda.concluirGravacao(ficha)) { guarda.limpar(); rascunho.apagar(); }
         var msg = t(novo ? "chamado.salvo" : "chamado.salvo-edicao") + (salvo.prazo ? " " + t("prazo.salvo", { data: U.dataTela(salvo.prazo) }) : "");
+        if (guarda.concluirGravacao(ficha)) guarda.limpar();
+        rascunho.apagar();
+        novo = false; reg = esperado = salvo; titulo.textContent = t("chamado.editar");   // digitou durante a gravação e ficou na tela: salvar de novo edita este, não cria outro
         T.avisar(msg);
         T.ir(v.itemId ? "#/item/" + encodeURIComponent(v.itemId) : "#/chamados");
       }).catch(function (e) {
@@ -195,5 +219,5 @@
     T.registrar(/^#\/chamado\/novo(?:\/([^/]+))?$/, "chamado-novo", function (p) { return montarForm(p, "novo"); });
     T.registrar(/^#\/chamado\/([^/]+)$/, "chamado", function (p) { return montarForm(p, "editar"); });
   });
-  (raiz.PECAS = raiz.PECAS || {})["src/tela-chamados.js"] = "0.1.0";
+  (raiz.PECAS = raiz.PECAS || {})["src/tela-chamados.js"] = "0.1.1";
 })(this);

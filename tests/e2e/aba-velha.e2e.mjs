@@ -62,7 +62,7 @@ async function criar(p, texto) {
 async function editar(p, texto) {
   const id = await idDe(p, texto);
   await ir(p, "#/item/" + id + "/editar");
-  await p.waitForFunction((t) => document.getElementById("f-texto").value.startsWith(t), texto);
+  await p.waitForFunction((t) => (document.getElementById("f-texto") || { value: "" }).value.startsWith(t), texto);
 }
 async function gravar(p, texto) { await p.fill("#f-texto", texto); await p.click("#salvar-item"); }
 const caixa = (p, s) => p.evaluate((q) => { const r = document.querySelector(q).getBoundingClientRect(); return { top: r.top, bottom: r.bottom, left: r.left, right: r.right, height: r.height, width: r.width }; }, s);

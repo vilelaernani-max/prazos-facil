@@ -47,7 +47,7 @@
     if (c.tipo === "compra" && typeof c.duravel !== "boolean") return Promise.reject(regra(t("dados.erro.duravel")));
     return A.salvarItem(c, { esperado: null, limite: limite });
   }
-  function editarItem(id, campos, opcoes) { var c = limpar("itens", campos); c.id = id; return A.salvarItem(c, { esperado: esperadoDe(opcoes) }); }
+  function editarItem(id, campos, opcoes) { var c = limpar("itens", campos); c.id = id; return A.salvarItem(c, { esperado: esperadoDe(opcoes), mover: opcoes && opcoes.mover }); }
   // Devolve a cópia do que saiu (item, garantias, comprovantes e os chamados que ficaram avulsos): é o que `desfazer` recebe.
   function apagarItem(id, opcoes) { return A.apagarItem(id, { esperado: esperadoDe(opcoes), copia: true }).then(function (c) { return c === false ? null : c; }); }
   function lerItem(id) { return A.lerItem(id); }

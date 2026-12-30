@@ -2,10 +2,10 @@
 // Só desenha: a regra mora em src/plano.js. Todo texto entra por textContent. O preço mostrado é o que a Play devolveu, nunca um valor escrito aqui.
 (function (raiz, fabrica) {
   raiz.TelaPlano = fabrica(raiz);
-  (raiz.PECAS = raiz.PECAS || {})["src/tela-plano.js"] = "0.1.0";   // peça sob demanda: versão e registro no fim (src/app.js confere)
+  (raiz.PECAS = raiz.PECAS || {})["src/tela-plano.js"] = "0.1.1";   // peça sob demanda: versão e registro no fim (src/app.js confere)
 })(this, function (raiz) {
   var t = raiz.Idioma.t, el = raiz.Dom.el, P = raiz.Plano;
-  var ultima = null;   // { texto, erro }: a frase fica quando a tela se refaz por causa da mudança de plano
+  var ultima = null, vez = 0;   // ultima: { texto, erro }, a frase fica quando a tela se refaz por causa da mudança de plano; vez: cada visita à tela Plano, a resposta de uma visita antiga não fala na nova
 
   function dataTela(iso) { return raiz.Formatos.data(new Date(+iso.slice(0, 4), +iso.slice(5, 7) - 1, +iso.slice(8, 10))); }
 
@@ -13,9 +13,10 @@
     var corpo = el("div", { id: "plano-corpo" });
     var status = el("p", { classe: "dica", id: "plano-status", role: "status", "aria-live": "polite" });
     var no = el("section", { classe: "card", id: "cartao-plano", "aria-labelledby": "t-plano-android" }, el("h2", { id: "t-plano-android", texto: t("plano.android-titulo") }), corpo, status);
-    var saiu = false;
+    var saiu = false, minha = vez;
 
     function dizer(texto, erro) {
+      if (minha !== vez) return;
       ultima = texto ? { texto: texto, erro: !!erro } : null;
       status.textContent = texto || "";
       status.className = erro && texto ? "banner bad" : "dica";
@@ -31,9 +32,10 @@
       corpo.textContent = "";
       if (s.relogioSuspeito) corpo.appendChild(el("p", { classe: "banner warn", id: "plano-relogio", texto: t("plano.relogio") }));
       if (s.plano === "pago") {
-        corpo.appendChild(el("p", { classe: "plano-linha", id: "plano-estado", texto: s.ate ? t("plano.ativo-ate", { data: dataTela(s.ate) }) : t("plano.ativo") }));
+        var acabou = !!s.ate && s.ate < s.ref;   // o período pago terminou e a renovação ainda não foi conferida (folga de 3 dias)
+        corpo.appendChild(el("p", { classe: "plano-linha", id: "plano-estado", texto: s.ate && !acabou ? t("plano.ativo-ate", { data: dataTela(s.ate) }) : t("plano.ativo") }));
         if (s.estado === "carencia") corpo.appendChild(el("p", { classe: "dica", id: "plano-carencia", texto: t("plano.carencia") }));
-        if (s.precisaConectar) corpo.appendChild(el("p", { classe: "dica", id: "plano-conectar", texto: t("plano.conectar") }));
+        if (s.precisaConectar) corpo.appendChild(el("p", { classe: "dica", id: "plano-conectar", texto: acabou ? t("plano.conectar-periodo", { data: dataTela(s.ate) }) : t("plano.conectar") }));
         botao(t("plano.gerenciar"), "primario", "plano-gerenciar", function () { P.gerenciar().then(function (ok) { if (!saiu && !ok) dizer(t("plano.abra-play"), false); }); });
         corpo.appendChild(el("p", { classe: "dica", texto: t("plano.renova") }));
         if (s.precisaConectar) botao(t("plano.conferir"), "", "plano-conferir", conferir);
@@ -82,5 +84,5 @@
     P.conferir();
     return no;
   }
-  return { montar: montar };
+  return { montar: montar, esquecer: function () { vez++; ultima = null; } };
 });

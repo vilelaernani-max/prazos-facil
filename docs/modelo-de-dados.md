@@ -15,6 +15,6 @@ Regras entre as lojas: garantia, chamado ligado e comprovante só existem se o i
 
 Plano: `Dados.podeCadastrarItem(plano, n)`; grátis guarda 5 itens (o 6º é recusado, na mesma transação), pago sem limite; chamado nunca é limitado; restaurar backup e editar não são limitados (quem cai do pago mantém o que tem).
 
-Backup: `dados` leva `itens`, `garantias`, `chamados` e `comprovantes` (lista que falta vale vazia: cópias do molde e da 0.1.0 sem tudo restauram). O Restaurar confere tudo antes de gravar e recusa referência solta, id repetido, campo desconhecido e anexo forjado; `rev` do arquivo não vale.
+Backup: `dados` leva `itens`, `garantias`, `chamados` e `comprovantes` e, se houver decisão marcada com "Já resolvi", `vistas` (textos, fora do banco) (lista que falta vale vazia: cópias do molde e da 0.1.0 sem tudo restauram). O Restaurar confere tudo antes de gravar e recusa referência solta, id repetido, campo desconhecido e anexo forjado; `rev` do arquivo não vale.
 
 Resolvido na T-5: a foto é reencodada em canvas (sem EXIF, 1600 px). Pendência: o texto da confirmação do Restaurar conta tudo como "itens".

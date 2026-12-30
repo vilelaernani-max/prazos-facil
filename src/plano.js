@@ -9,7 +9,7 @@
   var node = typeof module === "object" && module.exports;
   var P = fabrica(raiz, raiz.Datas || (node ? require("./datas.js") : null), raiz.Idioma || (node ? require("./idioma.js") : null));
   if (node) module.exports = P;
-  else { raiz.Plano = P; (raiz.PECAS = raiz.PECAS || {})["src/plano.js"] = "0.1.0"; }   // peça sob demanda: versão e registro no fim (src/app.js confere)
+  else { raiz.Plano = P; (raiz.PECAS = raiz.PECAS || {})["src/plano.js"] = "0.1.1"; }   // peça sob demanda: versão e registro no fim (src/app.js confere)
 })(this, function (raiz, D, Idioma) {
   if (typeof module === "object" && module.exports) {   // Node (testes): os textos entram nos catálogos como entram no navegador
     var textos = require("./idiomas/sob-demanda/plano.js");
@@ -19,10 +19,11 @@
   var CHAVE = "prazos-facil:plano";
   var DIAS_SEM_PLAY = 30;
   // Defesa do relógio (sem servidor): PISO é a data desta compilação (tests/plano.test.mjs exige que seja a do topo do CHANGELOG; mudar a cada versão).
-  var PISO = "2026-12-28";
+  var PISO = "2026-12-30";
   var SALTO_MAXIMO = 400;   // um dia visto mais de 400 dias além do último não vira o novo "maior" (2099 não pode ficar guardado)
   var GRACA_ATE = 3;        // dias de folga depois do fim da assinatura que a Play informou: depois disso, sem conferir, volta a "gratis" (decisão do gerente de 29/12/2026, docs/decisoes.md)
   var DIAS_SEM_FIM = 35;    // sem data de fim da Play: o pago vale até 35 dias depois da última conferência com a Play
+  var DIAS_SEM_FIM_ANUAL = 370;   // idem, no plano anual (o ano pago mais a mesma folga de 5 dias)
   var TEMPO_PLAY = 15000;   // a Play não responde em 15 s: a tela volta ao último estado guardado
   var ASSINATURA = "prazos_facil_assinatura";   // id do produto de assinatura na Play Console, com dois planos base: mensal (P1M) e anual (P1Y) (docs/android.md)
   var PERIODO = { mensal: "P1M", anual: "P1Y" };
@@ -73,18 +74,18 @@
   function situacao(reg, hoje, android) {
     var r = registrarDia(reg, hoje), salto = relogioSuspeito(r, hoje);
     var ref = salto ? r.maior : maior(r.maior, hoje);   // relógio absurdamente adiante nunca vira a referência (não vence assinatura por engano nem a prolonga)
-    var suspeito = salto || r.maior > hoje;
+    var suspeito = salto || dias(hoje, r.maior) > 1;   // um dia para trás é viagem de fuso, não relógio errado
     if (!android) return { estado: "semplay", plano: "gratis", precisaConectar: false, relogioSuspeito: false, ref: ref };
     var play = r.play || null, estado = "gratis";
     // O pago vale até a data de fim que a Play informou + GRACA_ATE dias; sem data de fim, até DIAS_SEM_FIM dias depois da última conferência. Passou disso sem a Play confirmar, volta a "gratis" (os itens ficam).
     var viva = !!(play && (play.estado === "ativo" || play.estado === "carencia"));
-    var venceu = viva && (play.ate ? dias(play.ate, ref) > GRACA_ATE : dias(play.em, ref) > DIAS_SEM_FIM);
+    var venceu = viva && (play.ate ? dias(play.ate, ref) > GRACA_ATE : dias(play.em, ref) > (play.plano === "anual" ? DIAS_SEM_FIM_ANUAL : DIAS_SEM_FIM));
     if (viva && !venceu) estado = play.estado;
     var pago = estado === "ativo" || estado === "carencia";
     return {
       estado: estado,
       plano: pago ? "pago" : "gratis",
-      precisaConectar: pago && (dias(play.em, ref) > DIAS_SEM_PLAY || !!(play.ate && dias(play.ate, ref) > 0)),
+      precisaConectar: pago && (salto || dias(play.em, ref) > DIAS_SEM_PLAY || !!(play.ate && dias(play.ate, ref) > 0)),
       relogioSuspeito: suspeito,
       ate: pago ? play.ate : undefined,
       ciclo: pago ? play.plano : undefined,
@@ -97,6 +98,8 @@
     // A Play disse que a assinatura vale: a data de hoje do aparelho é aceita, e o `maior` passa a ser ela, limitada ao piso da compilação e ao fim informado + a graça.
     // Um relógio adiantado uma vez não prende mais o plano (nem deixa no grátis quem acabou de pagar). Resposta "nenhuma" não mexe no `maior`.
     if (resposta.estado !== "nenhuma") r = Object.assign({}, r, { maior: maior(PISO, ehData(resposta.ate) ? menor(hoje, maisDias(resposta.ate, GRACA_ATE)) : hoje) });
+    // Mais de SALTO_MAXIMO dias parado: a Play respondeu, então a data do aparelho passa a valer (senão o aviso de relógio errado nunca mais sairia). Só avança, nunca recua.
+    else if (relogioSuspeito(r, hoje)) r = Object.assign({}, r, { maior: hoje });
     play = { estado: resposta.estado, em: r.maior };   // relógio absurdo não vira a data da última conferência
     if (ehData(resposta.ate)) play.ate = resposta.ate;
     if (resposta.plano === "mensal" || resposta.plano === "anual") play.plano = resposta.plano;

@@ -11,12 +11,12 @@
   function desenhar(s) {
     s.textContent = "";
     s.appendChild(el("h3", { id: "t-drive", texto: t("drive.titulo") }));
+    if (!D.configurado()) { s.appendChild(el("p", { classe: "dica", id: "drive-sem-config", texto: t("drive.sem-config") })); return; }   // antes do convite: não se vende o que ainda não funciona
     if (plano() !== "pago") {
       s.appendChild(el("p", { classe: "dica", id: "drive-convite", texto: t("drive.convite") }));
       s.appendChild(el("div", { classe: "acoes" }, el("a", { classe: "btn sm", href: "#/plano", texto: t("drive.ver-plano") })));
       return;
     }
-    if (!D.configurado()) { s.appendChild(el("p", { classe: "dica", id: "drive-sem-config", texto: t("drive.sem-config") })); return; }
     var ocupado = !!estado.ocupado, acoes = el("div", { classe: "acoes" });
     if (!D.ligado()) {
       s.appendChild(el("p", { classe: "dica", texto: t("drive.explica") }));
@@ -48,26 +48,31 @@
   function refazer() { var s = raiz.document.getElementById(ID); if (s) desenhar(s); }
   function dizer(msg, erro, foco) { estado.msg = msg || ""; estado.erro = !!erro; if (foco) estado.foco = foco; refazer(); }
 
+  var vez = 0;   // desconectar durante o login: a resposta do que estava em curso não fala por cima de "Desconectado"
   // Roda uma ação do Drive: marca ocupado, mostra o andamento e traduz a falha em frase (nunca o que o Google mandou).
   function rodar(nome, andamento, foco, f) {
     if (estado.ocupado) return Promise.resolve();
+    var minha = vez;
     estado.ocupado = nome; dizer(andamento, false);
-    return Promise.resolve().then(f).then(function (fim) { estado.ocupado = ""; estado.entrando = false; refazer(); return fim; }, function (e) { estado.ocupado = ""; estado.entrando = false; dizer(texto(e), true, foco); });
+    return Promise.resolve().then(f).then(function (fim) { if (minha !== vez) return; estado.ocupado = ""; estado.entrando = false; refazer(); return fim; }, function (e) { if (minha !== vez) return; estado.ocupado = ""; estado.entrando = false; dizer(texto(e), true, foco); });
   }
   function ligar() {   // o login abre dentro do toque (a janela só abre assim); nada do app é lido antes
     estado.entrando = true;
     var p = D.ligar();
-    return rodar("ligar", t("drive.aguardando"), "btn-drive-ligar", function () { return p; }).then(function () { estado.entrando = false; if (D.ligado()) dizer(t("drive.ligado"), false, "btn-drive-enviar"); });
+    return rodar("ligar", t("drive.aguardando"), "btn-drive-ligar", function () { return p; }).then(function () { if (D.ligado()) dizer(t("drive.ligado"), false, "btn-drive-enviar"); });
   }
   function enviar() {
     var entrou = D.temToken() ? Promise.resolve() : (estado.entrando = true, D.entrar());   // o login vem ANTES de gerar a cópia: a janela só abre dentro do toque
     return rodar("enviar", D.temToken() ? t("drive.enviando") : t("drive.aguardando"), "btn-drive-enviar", function () {
       return entrou.then(function () {
         estado.entrando = false; dizer(t("drive.enviando"), false);
+        return raiz.Armazenamento.contar();
+      }).then(function (c) {
+        if (c.total === 0) { var v = new Error(t("drive.vazio")); v.drive = true; throw v; }   // cópia vazia tomaria a vaga de uma boa
         return raiz.AppMolde.gerarBackup();
       }).then(function (r) {
-        if (!r) { estado.ocupado = ""; dizer("", false, "btn-drive-enviar"); return; }   // senha com erro: o campo já mostra o motivo
-        return D.enviar(r.texto, { cifrado: r.cifrado }).then(function () { if (r.cifrado) raiz.AppMolde.fecharSenha(); estado.copias = null; dizer(t("drive.enviado"), false, "btn-drive-enviar"); });
+        if (!r) { estado.ocupado = ""; dizer("", false); return; }   // senha com erro: o campo já mostra o motivo e tem o foco
+        return D.enviar(r.texto, { cifrado: r.cifrado }).then(function () { raiz.AppMolde.marcarBackup(); if (r.cifrado) raiz.AppMolde.fecharSenha(); estado.copias = null; dizer(t("drive.enviado"), false, "btn-drive-enviar"); });
       });
     });
   }
@@ -83,7 +88,7 @@
       return entrou.then(function () { estado.entrando = false; return D.baixar(c.id); }).then(function (txt) { dizer("", false); raiz.AppMolde.restaurarTexto(txt); });
     });
   }
-  function desconectar() { D.desconectar(); estado.copias = null; estado.ocupado = ""; estado.entrando = false; dizer(t("drive.desligado"), false, "btn-drive-ligar"); }
+  function desconectar() { vez++; D.desconectar(); estado.copias = null; estado.ocupado = ""; estado.entrando = false; dizer(t("drive.desligado"), false, "btn-drive-ligar"); }
 
   raiz.DriveTela = {
     montar: function (pai) {
@@ -93,5 +98,5 @@
       return s;
     }
   };
-  (raiz.PECAS = raiz.PECAS || {})["src/drive-tela.js"] = "0.1.0";
+  (raiz.PECAS = raiz.PECAS || {})["src/drive-tela.js"] = "0.1.1";
 })(this);

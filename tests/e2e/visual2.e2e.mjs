@@ -120,6 +120,7 @@ test("(d) convite do Drive: título perto do topo do bloco e 'Ver o plano' a 12 
   for (const largura of [320, 390, 1280]) {
     const { contexto, p, problemas } = await abrir({ largura });
     try {
+      await p.route("**/src/drive.js", async (r) => { const res = await r.fetch(); await r.fulfill({ response: res, body: (await res.text()).replace("SEU_CLIENT_ID.apps.googleusercontent.com", "123456789012-abcdefghijklmnop.apps.googleusercontent.com") }); });   // o convite só aparece com o Drive ligado no app (0.1.1)
       await ir(p, "#/backup"); await p.waitForSelector("#drive-convite");
       const g = await p.evaluate(() => { const s = document.querySelector("#drive-secao").getBoundingClientRect(), h = document.querySelector("#t-drive").getBoundingClientRect(), d = document.querySelector("#drive-convite").getBoundingClientRect(), b = document.querySelector("#drive-secao a.btn").getBoundingClientRect(); return { topo: h.top - s.top, entre: b.top - d.bottom, sw: document.documentElement.scrollWidth, w: innerWidth }; });
       assert.ok(g.topo <= 14, largura + ": folga do título " + g.topo);

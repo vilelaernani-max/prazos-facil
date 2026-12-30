@@ -3,7 +3,7 @@
 (function (raiz, fabrica) {
   var T = fabrica(raiz);
   raiz.Telas = T;
-  (raiz.PECAS = raiz.PECAS || {})["src/telas.js"] = "0.1.0";
+  (raiz.PECAS = raiz.PECAS || {})["src/telas.js"] = "0.1.1";
 })(this, function (raiz) {
   var t = raiz.Idioma.t, el = raiz.Dom.el, doc = raiz.document, $ = function (id) { return doc.getElementById(id); };
   var T = { rotas: [], atual: null, ordem: 0, depois: [] };
@@ -37,7 +37,7 @@
     if (T.avisoPassa && T.avisoIdade++ >= 1) limparAviso();   // o aviso (de "salvou" ou "Desfazer") vale na tela para onde a pessoa foi e some na seguinte
     Promise.resolve().then(function () { return relogioOk() || SEM_DATA.indexOf(ach.rota.nome) !== -1 ? ach.rota.montar(ach.params, T) : { titulo: "app.titulo", nav: "", no: el("p", { classe: "banner bad", role: "alert", texto: t("relogio.fora", { data: hoje() }) }) }; }).then(function (d) {
       if (minha !== T.ordem) { if (d && d.destruir) d.destruir(); return; }
-      T.atual = d;
+      T.atual = d; apagando = false;
       $("t-tela").textContent = t(d.titulo);
       $("t-tela").setAttribute("data-titulo", t(d.titulo));
       Array.prototype.forEach.call(doc.querySelectorAll(".nav a"), function (a) { if (a.getAttribute("data-nav") === d.nav) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
@@ -66,16 +66,18 @@
 
   // ---------- avisos e Desfazer ----------
   function limparAviso() { var a = $("avisos-tela"); a.textContent = ""; T.avisoPassa = false; }
+  function verAviso() { var r = $("avisos-tela").getBoundingClientRect(); if (r.top < 0 || r.bottom > raiz.innerHeight) $("avisos-tela").scrollIntoView({ block: "center" }); }   // quem apagou no fim da página precisa ver o Desfazer
+  function focoNoAviso() { var b = $("btn-desfazer") || $("avisos-tela").firstChild; if (b && (!doc.activeElement || doc.activeElement === doc.body)) b.focus({ preventScroll: true }); }   // a tela se refez e o botão tocado sumiu: o foco não fica solto
   T.avisar = function (texto, opcoes) {
     var a = $("avisos-tela"), o = opcoes || {};
     a.textContent = "";
-    var caixa = el("div", { classe: "banner ok", "data-tela": "" }, el("p", { texto: texto }));
+    var caixa = el("div", { classe: "banner ok", "data-tela": "", tabindex: "-1" }, el("p", { texto: texto }));
     var acoes = el("div", { classe: "acoes" });
     if (o.desfazer) {
       var d = el("button", { type: "button", classe: "btn sm", id: "btn-desfazer", texto: t("desfazer.botao") });
       d.addEventListener("click", function () {
         d.disabled = true;
-        Promise.resolve().then(o.desfazer).then(function (msg) { T.avisar(msg || t("desfazer.feito")); if (o.depois) o.depois(); }, function (e) { d.disabled = false; a.appendChild(el("p", { classe: "erro", role: "alert", texto: (e && e.message) || t("desfazer.erro") })); });
+        Promise.resolve().then(o.desfazer).then(function (msg) { apagando = false; T.avisar(msg || t("desfazer.feito")); var refaz = (T.atual && T.atual.refazer) || o.depois; return Promise.resolve(refaz && refaz()).then(focoNoAviso); }, function (e) { d.disabled = false; a.appendChild(el("p", { classe: "erro", role: "alert", texto: (e && e.message) || t("desfazer.erro") })); verAviso(); });
       });
       acoes.appendChild(d);
     }
@@ -83,15 +85,20 @@
     if (acoes.children.length) caixa.appendChild(acoes);
     a.appendChild(caixa);
     T.avisoPassa = true; T.avisoIdade = 0;
+    verAviso();
     falar(texto);
   };
+  // Um apagar por vez: o segundo toque seguido no mesmo lugar é ignorado (devolve false; tela nova ou Desfazer soltam a trava), senão "já tinha sido apagado" tomaria o lugar do Desfazer.
+  var apagando = false;
   T.apagarComDesfazer = function (o) {
+    if (apagando) return Promise.resolve(false);
+    apagando = true;
     return Promise.resolve().then(o.apagar).then(function (copia) {
-      if (!copia) { T.avisar(t("desfazer.ja-apagado")); return o.refazer && o.refazer(); }
+      if (!copia) { if (!$("btn-desfazer")) T.avisar(t("desfazer.ja-apagado")); return o.refazer && o.refazer(); }
       T.avisar(o.texto, { desfazer: function () { return raiz.Dados.desfazer(copia, { plano: plano() }).then(function () { raiz.document.dispatchEvent(new raiz.CustomEvent("dados-gravados")); return o.textoDesfeito; }); }, depois: o.refazer });
       raiz.document.dispatchEvent(new raiz.CustomEvent("dados-gravados"));
-      if (o.refazer) return o.refazer();
-    }).then(function () { return true; }, function (e) { T.avisar(""); $("avisos-tela").textContent = ""; $("avisos-tela").appendChild(el("p", { classe: "banner bad", role: "alert", texto: (e && e.message) || t("apagar.erro") })); return false; });
+      if (o.refazer) return Promise.resolve(o.refazer()).then(focoNoAviso);
+    }).then(function () { return true; }, function (e) { T.avisar(""); $("avisos-tela").textContent = ""; $("avisos-tela").appendChild(el("p", { classe: "banner bad", role: "alert", texto: (e && e.message) || t("apagar.erro") })); verAviso(); return false; }).then(function (r) { raiz.setTimeout(function () { apagando = false; }, 500); return r; });
   };
 
   // ---------- peças de formulário ----------
@@ -117,6 +124,17 @@
     ctl.addEventListener("change", limpar);
     return { no: no, ctl: ctl, erro: mostrar, limpar: limpar, id: id };
   };
+  // Data digitada pela metade: o navegador entrega "" (igual a em branco), mas marca badInput. Mostra o erro no campo e devolve true.
+  T.pelaMetade = function (c) { return !!(c.ctl.validity && c.ctl.validity.badInput); };
+  T.recusarMetade = function (c) { if (!T.pelaMetade(c)) return false; c.erro(t("form.data-metade")); return true; };
+  // Pergunta de duas respostas dentro do formulário. o: { onde, id, texto, sim: [id, rótulo], nao: [id, rótulo], aoResponder(sim) }.
+  T.perguntar = function (o) {
+    function botao(par, classe, v) { return el("button", { type: "button", classe: classe, id: par[0], texto: par[1], onclick: function () { q.remove(); o.aoResponder(v); } }); }
+    var sim = botao(o.sim, "btn primario sm", true), q = el("div", { classe: "banner warn", id: o.id, role: "alert" }, el("p", { texto: o.texto }), el("div", { classe: "acoes" }, sim, botao(o.nao, "btn sm", false)));
+    o.onde.appendChild(q); q.scrollIntoView({ block: "center" }); sim.focus({ preventScroll: true });
+  };
+  // O rascunho voltou: diz isso na tela, não só ao leitor.
+  T.avisarRascunho = function (form) { form.insertBefore(el("p", { classe: "banner ok", id: "rascunho-recuperado", texto: t("rascunho.recuperado") }), form.firstChild); falar(t("rascunho.recuperado")); };
   // O erro da gravação vai para o campo que o motivo cita (o resto, para `padrao`).
   T.campoDoErro = function (f, e, padrao) { var d = (e && e.detalhe) || ""; return f[Object.keys(f).filter(function (k) { return new RegExp("\\b" + k + "\\b").test(d); })[0]] || padrao; };
   T.selo = function (texto, cor) { return el("span", { classe: "selo " + (cor || "accent"), texto: texto }); };
@@ -127,6 +145,7 @@
   T.tipoGarantia = function (tipo) { return TIPO_GARANTIA[tipo] ? t(TIPO_GARANTIA[tipo]) : ""; };
   T.baixarTexto = function (nome, texto, tipo) { return raiz.AppMolde.entregar(new raiz.Blob([texto], { type: tipo + ";charset=utf-8" }), nome); };   // web: download; Android: folha de compartilhar (src/arquivo-nativo.js)
   T.botaoAgenda = function (ev, rotuloExtra) {
+    if (ev.data < hoje()) return null;   // o dia já passou: não há o que pôr na agenda
     var b = el("button", { type: "button", classe: "btn sm", texto: t("agenda.botao"), "aria-label": t("agenda.botao") + (rotuloExtra ? ": " + rotuloExtra : ""), "data-acao": "agenda" });
     b.addEventListener("click", function () {
       b.disabled = true;
@@ -147,9 +166,10 @@
     return { tipo: "chamado", id: c.id, data: c.prazo, titulo: c.empresa ? t("agenda.chamado.titulo", { empresa: c.empresa }) : t("agenda.chamado.titulo-sem"),
       descricao: (c.protocolo ? t("agenda.chamado.protocolo", { protocolo: c.protocolo }) : t("agenda.chamado.sem-protocolo")) + " " + t("agenda.chamado.corpo") + (c.orientacao ? " " + t("agenda.chamado.orientacao", { texto: c.orientacao }) : "") };
   };
+  // Lembrete antes do fim: 30 dias, ou 7, ou 1; o primeiro que ainda não passou. No último dia o evento é o próprio lembrete.
   T.agendaDaGarantia = function (item, g) {
-    var tipo = T.tipoGarantia(g.tipo);
-    return { tipo: "garantia", antes: 30, id: item.id + "-" + (g.id || g.tipo), data: g.fim, titulo: t("agenda.garantia.titulo", { tipo: tipo, item: item.texto }),
+    var tipo = T.tipoGarantia(g.tipo), faltam = raiz.Prazos.diasEntreDatas(hoje(), g.fim);
+    return { tipo: "garantia", antes: [30, 7, 1].filter(function (n) { return n < faltam; })[0], id: item.id + "-" + (g.id || g.tipo), data: g.fim, titulo: t("agenda.garantia.titulo", { tipo: tipo, item: item.texto }),
       descricao: t("agenda.garantia.corpo", { tipo: tipo, item: item.texto }) + (g.quem ? " " + t("agenda.garantia.quem", { quem: g.quem }) : "") };
   };
 
@@ -164,11 +184,11 @@
   };
   T.limiteDoPlano = function () { return raiz.Dados.situacao(plano()); };
 
-  // ---------- decisões vistas (só neste aparelho) ----------
+  // ---------- decisões vistas (vão no backup: src/app.js, `gerar`) ----------
   const CHAVE_VISTAS = "prazos-facil:decisoes-vistas";   // texto-tecnico: chave do aparelho (docs/guardado-no-aparelho.json); apaga com "Apagar tudo"
   function lerVistas() { try { var v = JSON.parse(raiz.localStorage.getItem(CHAVE_VISTAS)); return Array.isArray(v) ? v.filter(function (x) { return typeof x === "string"; }) : []; } catch (e) { return []; } }
-  function gravarVistas(l) { try { raiz.localStorage.setItem(CHAVE_VISTAS, JSON.stringify(l.slice(-300))); return true; } catch (e) { return false; } }
-  T.vistas = { ler: lerVistas, marcar: function (k) { var l = lerVistas(); if (l.indexOf(k) === -1) l.push(k); return gravarVistas(l); }, tirar: function (k) { return gravarVistas(lerVistas().filter(function (x) { return x !== k; })); } };
+  function gravarVistas(l) { try { raiz.localStorage.setItem(CHAVE_VISTAS, JSON.stringify(l)); return true; } catch (e) { return false; } }
+  T.vistas = { ler: lerVistas, prazo: function (c) { return lerVistas().indexOf(["prazo", c.id, c.prazo].join(":")) !== -1; }, marcar: function (k) { var l = lerVistas(); if (l.indexOf(k) === -1) l.push(k); return gravarVistas(l); }, tirar: function (k) { return gravarVistas(lerVistas().filter(function (x) { return x !== k; })); } };
 
   // ---------- Início ----------
   function dadosTodos() { return Promise.all([raiz.Dados.listarItens(), raiz.Dados.listarGarantias(), raiz.Dados.listarChamados()]).then(function (r) { return { itens: r[0], garantias: r[1], chamados: r[2] }; }); }
@@ -192,9 +212,10 @@
     visto.addEventListener("click", function () {
       if (!T.vistas.marcar(d.chave)) { raiz.AvisoPerto.avisar(visto, t("decisao.erro-guardar"), { tipo: "erro" }); return; }
       T.avisar(t("decisao.marcada"), { desfazer: function () { T.vistas.tirar(d.chave); return t("decisao.desmarcada"); }, depois: T.atual && T.atual.refazer });
-      if (T.atual && T.atual.refazer) T.atual.refazer();
-      var prox = $("tela").querySelector('[data-acao="resolvi"]') || $("registrar-chamado");
-      if (prox) prox.focus();
+      Promise.resolve(T.atual && T.atual.refazer && T.atual.refazer()).then(function () {   // o foco só depois de a tela se refazer: antes, o botão focado sumiria com a lista velha
+        var prox = $("tela").querySelector('[data-acao="resolvi"]') || $("registrar-chamado");
+        if (prox) prox.focus({ preventScroll: true });
+      });
     });
     return li;
   }
@@ -203,7 +224,7 @@
   function cartaoGrupo(ds, dados) {
     var item = dados.itens.filter(function (i) { return i.id === ds[0].itemId; })[0], nome = item ? item.texto : t("garantia.item-sem-nome");
     return el("li", { classe: "item v-cartao", "data-grupo": ds[0].itemId },
-      el("p", { classe: "cartao-titulo", texto: t("decisao.grupo", { item: nome }) }),
+      el("p", { classe: "cartao-titulo", texto: t(item && item.tipo === "servico" ? "decisao.grupo-servico" : "decisao.grupo", { item: nome }) }),
       el("ul", { classe: "lista" }, ds.map(function (d) { return cartaoDecisao(d, dados, true); })),
       el("div", { classe: "acoes" }, el("a", { classe: "btn sm", href: "#/item/" + encodeURIComponent(ds[0].itemId), texto: t("decisao.abrir-item"), "aria-label": t("decisao.abrir-item") + ": " + nome })));   // link-ok: rota do app com id do banco codificado
   }
@@ -252,6 +273,7 @@
 
   function montarPlano() {
     var cont = el("div");
+    if (raiz.TelaPlano) raiz.TelaPlano.esquecer();   // a frase da visita anterior (erro, "Conferindo...") não volta
     function pintar() {
       return T.limiteDoPlano().then(function (s) {
         var pago = plano() === "pago";
@@ -303,7 +325,16 @@
         });
       },
       apagar: function () { return raiz.Dados.apagarTudo(assinatura); },
-      aoApagar: function (n) { try { raiz.localStorage.removeItem(CHAVE_VISTAS); raiz.localStorage.removeItem("prazos-facil:plano"); } catch (e) { /* sem armazenamento: nada a apagar */ } raiz.document.dispatchEvent(new raiz.CustomEvent("dados-mudaram")); if (raiz.Plano && raiz.Plano.conferir) raiz.Plano.conferir(); T.avisar(t("dados.apagado", { n: n })); contar(); }
+      aoApagar: function (n) {
+        var pago = plano() === "pago";
+        try {
+          raiz.localStorage.removeItem(CHAVE_VISTAS); raiz.localStorage.removeItem("prazos-facil:plano"); raiz.localStorage.removeItem("prazos-facil:drive:ultimo");
+          Object.keys(raiz.localStorage).forEach(function (k) { if (/^prazos-facil:(rascunho|backup):/.test(k)) raiz.localStorage.removeItem(k); });   // texto-tecnico: chaves do aparelho (docs/guardado-no-aparelho.json)
+        } catch (e) { /* sem armazenamento: nada a apagar */ }
+        raiz.document.dispatchEvent(new raiz.CustomEvent("dados-mudaram")); T.avisar(t("dados.apagado", { registros: t("registros.contagem", { n: n }) })); contar();
+        // Assinante sem internet: a Play só confirma de novo quando houver conexão. Diz isso em vez de cair calado no grátis.
+        if (raiz.Plano && raiz.Plano.conferir) raiz.Plano.conferir().then(function (r) { if (pago && !(r && r.ok)) T.avisar(t("dados.apagado", { registros: t("registros.contagem", { n: n }) }) + " " + t("dados.apagado-plano")); });
+      }
     });
     return contar().then(function () { return { titulo: "dados.titulo-tela", nav: "mais", no: no }; });
   }

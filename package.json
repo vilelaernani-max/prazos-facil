@@ -1,6 +1,6 @@
 {
   "name": "prazos-facil",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "engines": { "node": "22.x" },
   "description": "Molde da fábrica de apps: PWA sem build com padrões embutidos.",

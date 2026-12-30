@@ -441,7 +441,7 @@ test("98: o primeiro uso guarda a versão e não mostra o cartão", async () => 
 for (const tela of TELAS) for (const tema of ["claro", "escuro"]) test(`[${tela.nome}/${tema}] 98: depois de atualizar, o cartão mostra até três linhas (a de 120 letras sem espaço quebra), o botão Entendi tem 44 px, e some de vez ao tocar`, async () => {
   const { contexto, pagina, problemas } = await abrir(tela, tema, { init: SEMEAR_VERSAO("0.0.4"), semSw: true });
   try {
-    await pagina.route("**/novidades.json", (r) => r.fulfill({ contentType: "application/json", body: JSON.stringify([{ versao: "0.1.0", linhas: ["x".repeat(120), "Segunda linha.", "Terceira linha.", "Quarta linha que não entra."] }]) }));
+    await pagina.route("**/novidades.json", (r) => r.fulfill({ contentType: "application/json", body: JSON.stringify([{ versao: "0.1.1", linhas: ["x".repeat(120), "Segunda linha.", "Terceira linha.", "Quarta linha que não entra."] }]) }));
     await pagina.reload(); await pagina.waitForSelector('html[data-pronto="1"]'); if (tema === "escuro") await pagina.click("#tema-escuro");
     await pagina.waitForFunction(() => document.querySelectorAll("#novidades p").length === 3);
     const m = await pagina.evaluate(() => {
@@ -457,7 +457,7 @@ for (const tela of TELAS) for (const tema of ["claro", "escuro"]) test(`[${tela.
     assert.deepEqual(vazio(await chamar(pagina, 10, "conferirBotoesD10(document)")), []);
     await pagina.click("#novidades button");
     assert.equal(await pagina.evaluate(() => document.activeElement.id), "app", "B1: o foco vai para o main quando o botão some");
-    assert.equal(await pagina.evaluate(() => localStorage.getItem("prazos-facil:versao-vista")), "0.1.0");
+    assert.equal(await pagina.evaluate(() => localStorage.getItem("prazos-facil:versao-vista")), "0.1.1");
     assert.equal(await pagina.evaluate(() => document.getElementById("novidades").children.length), 0);
     await pagina.reload(); await pagina.waitForSelector('html[data-pronto="1"]');
     assert.equal(await pagina.evaluate(() => document.getElementById("novidades").children.length), 0, "uma vez só");
@@ -484,7 +484,7 @@ test("98: o novidades.json do molde é uma lista de { versao, linhas } com até 
 });
 
 // ---------- ataque da leva 5 (M1, B2, B6, B10) ----------
-const NOVIDADES_JSON = JSON.stringify([{ versao: "0.1.0", linhas: ["x".repeat(120), "Segunda linha.", "Terceira linha."] }]);
+const NOVIDADES_JSON = JSON.stringify([{ versao: "0.1.1", linhas: ["x".repeat(120), "Segunda linha.", "Terceira linha."] }]);
 // M1: o cartão chega com o novidades.json atrasado e não empurra nada que está acima dele (a regra 26 do próprio molde).
 for (const tela of TELAS) test(`[${tela.nome}] 26: o cartão de novidades que chega com o JSON atrasado (800 ms) não empurra o que está acima`, async () => {
   const antes = (p) => p.route("**/novidades.json", async (r) => { await new Promise((ok) => setTimeout(ok, 800)); await r.fulfill({ contentType: "application/json", body: NOVIDADES_JSON }).catch(() => {}); });

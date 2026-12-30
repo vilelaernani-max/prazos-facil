@@ -2,7 +2,7 @@
 // Mesmas regras de src/idiomas/pt-BR.js (en e es nascem vazios). Os rótulos de dinheiro (`rotulo.*`) são os de src/rotulos-de-dinheiro.js: rótulo novo entra lá e aqui, nunca solto no código de uma saída.
 (function (raiz, catalogos) {
   if (typeof module === "object" && module.exports) module.exports = catalogos;
-  else { Object.keys(catalogos).forEach(function (l) { var c = raiz.Idiomas && raiz.Idiomas[l]; if (c) Object.assign(c, catalogos[l]); }); (raiz.PECAS = raiz.PECAS || {})["src/idiomas/sob-demanda/dinheiro.js"] = "0.1.0"; }
+  else { Object.keys(catalogos).forEach(function (l) { var c = raiz.Idiomas && raiz.Idiomas[l]; if (c) Object.assign(c, catalogos[l]); }); (raiz.PECAS = raiz.PECAS || {})["src/idiomas/sob-demanda/dinheiro.js"] = "0.1.1"; }
 })(this, {
   "pt-BR": {
     "rotulo.total": "Total",
