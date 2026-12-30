@@ -12,7 +12,7 @@ import { readFileSync } from "node:fs";
 
 function ambiente({ guardado, falhaGravar = false, falhaLer = false } = {}) {
   const attrs = {};
-  const meta = { content: "#1D6B58", setAttribute(k, v) { if (k === "content") meta.content = v; } };
+  const meta = { content: "#47650B", setAttribute(k, v) { if (k === "content") meta.content = v; } };
   const armazem = guardado === undefined ? {} : { "familia:tema": guardado };
   const raiz = {
     localStorage: {
@@ -35,7 +35,7 @@ test("sem escolha guardada, o padrão é claro", () => {
   const e = ambiente();
   assert.equal(e.raiz.Tema.ler(), "claro");
   assert.equal(e.attrs["data-theme"], "light");
-  assert.equal(e.meta.content, "#1D6B58");
+  assert.equal(e.meta.content, "#47650B");
 });
 
 test("escolha guardada vale já na carga (escuro)", () => {

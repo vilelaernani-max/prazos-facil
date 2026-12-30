@@ -19,7 +19,7 @@
     if (VALIDOS.indexOf(tema) === -1) tema = "claro";
     raiz.document.documentElement.setAttribute("data-theme", tema === "escuro" ? "dark" : "light");
     var meta = raiz.document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute("content", tema === "escuro" ? "#111C18" : "#1D6B58");
+    if (meta) meta.setAttribute("content", tema === "escuro" ? "#111C18" : "#47650B");
     return tema;
   }
 

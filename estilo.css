@@ -5,8 +5,8 @@
 @font-face{font-family:"Atkinson Hyperlegible";font-style:normal;font-weight:700;font-display:swap;src:url(fonts/atkinson-hyperlegible-700.woff) format("woff")}
 @font-face{font-family:"Bricolage Grotesque";font-style:normal;font-weight:700;font-display:swap;src:url(fonts/bricolage-grotesque-700.woff) format("woff")}
 
-:root{--bg:#EEF3F1;--surface:#FFFFFF;--ink:#173F36;--muted:#566A60;--line:#DFE7DF;--accent:#1D6B58;--accent-soft:#E6EFED;--on-accent:#FFFFFF;--ok:#266B44;--warn:#A05D00;--bad:#B0281F;--ok-soft:#E2F0E7;--warn-soft:#FAEEDA;--bad-soft:#F7E2DF;--sos:#B64035}
-:root[data-theme="dark"]{--bg:#111C18;--surface:#1B2922;--ink:#E7EFE8;--muted:#ADBCB0;--line:#34463A;--accent:#98D1AD;--accent-soft:#243C2D;--on-accent:#102519;--ok:#72C996;--warn:#E5AA4E;--bad:#F08A80;--ok-soft:#1A3124;--warn-soft:#33281A;--bad-soft:#3A221F;--sos:#B64035}
+:root{--bg:#EEF3F1;--surface:#FFFFFF;--ink:#173F36;--muted:#566A60;--line:#DFE7DF;--accent:#47650B;--accent-soft:#EEF2E1;--on-accent:#FFFFFF;--ok:#266B44;--warn:#A05D00;--bad:#B0281F;--ok-soft:#E2F0E7;--warn-soft:#FAEEDA;--bad-soft:#F7E2DF;--sos:#B64035}
+:root[data-theme="dark"]{--bg:#111C18;--surface:#1B2922;--ink:#E7EFE8;--muted:#ADBCB0;--line:#34463A;--accent:#CCE699;--accent-soft:#2F3A1C;--on-accent:#102519;--ok:#72C996;--warn:#E5AA4E;--bad:#F08A80;--ok-soft:#1A3124;--warn-soft:#33281A;--bad-soft:#3A221F;--sos:#B64035}
 
 :root{
   --display:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif;

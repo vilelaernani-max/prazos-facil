@@ -5,7 +5,7 @@
   "start_url": "./",
   "display": "standalone",
   "background_color": "#EEF3F1",
-  "theme_color": "#1D6B58",
+  "theme_color": "#47650B",
   "lang": "pt-BR",
   "shortcuts": [
     { "name": "Novo item", "url": "./#/item/novo" },
