@@ -12,7 +12,7 @@ const pedir = (u) => new Request(u, { cache: "reload" });
 
 self.addEventListener("install", (e) => {
   // Sem skipWaiting aqui: a versão nova espera e a página mostra "Versão nova pronta" (src/atualizacao.js); só a mensagem abaixo a ativa.
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(CASCO.map(pedir)).then(() => { c.addAll(TARDIO.map(pedir)).catch(() => Promise.all(TARDIO.map((u) => c.addAll([pedir(u)]).catch(() => {})))).catch(() => {}); })));   // TARDIO: se uma falha, as outras entram uma a uma
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(CASCO.map(pedir)).then(() => { c.addAll(TARDIO.map(pedir)).catch(() => Promise.all(TARDIO.map((u) => c.addAll([pedir(u)]).catch(() => { /* melhor esforço: sem a peça tardia o app instala igual */ })))).catch(() => { /* melhor esforço: sem a peça tardia o app instala igual */ }); })));   // TARDIO: se uma falha, as outras entram uma a uma
 });
 
 self.addEventListener("message", (e) => {
@@ -30,5 +30,5 @@ self.addEventListener("activate", (e) => {
 self.addEventListener("fetch", (e) => {
   if (e.request.method !== "GET") return;
   // Só o cache desta versão (caches.match solto acharia o arquivo de uma versão velha ainda não apagada) e sem a query (./?origem=pwa abre o mesmo casco).
-  e.respondWith(caches.open(CACHE).then((c) => c.match(e.request, { ignoreSearch: true })).then((r) => r || fetch(e.request).then((res) => { const copia = res.ok && res.clone(); if (copia && TARDIO.some((u) => new URL(e.request.url).pathname.endsWith("/" + u))) e.waitUntil(caches.open(CACHE).then((c) => c.put(e.request, copia)).catch(() => {})); return res; })));   // o clone sai antes de entregar a resposta: depois ela já foi lida
+  e.respondWith(caches.open(CACHE).then((c) => c.match(e.request, { ignoreSearch: true })).then((r) => r || fetch(e.request).then((res) => { const copia = res.ok && res.clone(); if (copia && TARDIO.some((u) => new URL(e.request.url).pathname.endsWith("/" + u))) e.waitUntil(caches.open(CACHE).then((c) => c.put(e.request, copia)).catch(() => { /* melhor esforço: sem a peça tardia o app instala igual */ })); return res; })));   // o clone sai antes de entregar a resposta: depois ela já foi lida
 });

@@ -267,3 +267,11 @@ test("os textos do Drive e o CLIENT_ID andam juntos: com o ID de exemplo dizem '
   else for (const k of ["plano.pago-texto", "plano.drive-futuro", "dados.drive", "drive.sem-config", "ajuda.plano-texto"]) assert.ok(dizNaoLigado.includes(k), k + " diz que o Drive ainda não está ligado");
   assert.ok(!Object.values(tudo).some((v) => /quando disponível neste app/.test(v)), "a frase vaga saiu");
 });
+
+// Padrão 8 (30/12/2026): chamada de rede sem prazo deixa a tela esperando para sempre. Toda chamada ao Google leva um sinal de tempo.
+test("toda chamada ao Google leva um prazo (signal), inclusive o cancelamento do acesso", async () => {
+  const { g, d } = montar();
+  await d.ligar(); await d.enviar(BACKUP); await d.listar(); d.desconectar();
+  assert.ok(g.chamadas.length >= 3, "o teste chamou o Google");
+  for (const c of g.chamadas) assert.ok(c.opcoes.signal instanceof AbortSignal, `${c.metodo || "GET"} ${c.url.slice(0, 60)} sem prazo`);
+});

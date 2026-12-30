@@ -36,7 +36,7 @@
     }
     pronto();
     // Procura versão nova ao abrir e toda vez que a aba volta a ficar visível: app aberto há dias não espera uma navegação. Sem rede, a falha é silenciosa.
-    function procurar() { if (typeof reg.update === "function") reg.update().catch(function () {}); }
+    function procurar() { if (typeof reg.update === "function") reg.update().catch(function () { /* sem rede agora: tenta de novo na próxima vez */ }); }
     procurar();
     if (raiz.document.addEventListener) raiz.document.addEventListener("visibilitychange", function () { if (raiz.document.visibilityState === "visible") procurar(); });
     reg.addEventListener("updatefound", function () {
