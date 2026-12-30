@@ -58,12 +58,12 @@ test("Meus dados: diz onde ficam os dados, como baixar, apagar um, apagar tudo d
   assert.ok(telas.includes('t("dados.apagar-tudo")'));
 });
 
-test("e-mail de contato: só prazosfacil@gruposolufacil.com.br (alias do app, sem o prefixo contato.); o geral e o antigo não voltam", () => {
+test("e-mail de contato: só contato.prazosfacil@gruposolufacil.com.br (alias do app); o geral e o antigo não voltam", () => {
   const fontes = ["src/telas.js", "src/ajuda.js", "docs/juridico/politica-de-privacidade.html", "docs/juridico/termos-de-uso.html", "README.md"].map(ler).join("\n");
-  assert.ok(fontes.includes("prazosfacil@gruposolufacil.com.br"));
-  assert.ok(!/contato(\.prazos\w*)?@gruposolufacil/.test(fontes), "e-mail geral ou com prefixo que o app não usa");
+  assert.ok(fontes.includes("contato.prazosfacil@gruposolufacil.com.br"));
+  assert.ok(!/contato@gruposolufacil|contato\.(?!prazosfacil)\w+@gruposolufacil/.test(fontes), "e-mail geral ou com prefixo que o app não usa");
   assert.ok(!/@gmail\.com/.test(fontes), "e-mail pessoal");
-  assert.match(ler("CLAUDE.md"), /E-mail de contato: `prazosfacil@gruposolufacil\.com\.br`/);
+  assert.match(ler("CLAUDE.md"), /E-mail de contato: `contato.prazosfacil@gruposolufacil\.com\.br`/);
   assert.ok(!/provisório/i.test([ler("CLAUDE.md"), ler("README.md"), ler("docs/juridico/termos-de-uso.html")].join("\n").replace(/appId[^\n]*/g, "")), "nome fechado");
 });
 

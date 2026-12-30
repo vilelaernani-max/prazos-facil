@@ -4,7 +4,7 @@ Nada foi enviado à Play. Conta, envio e preço só com o sim do Ernani. Texto s
 
 - **Nome (até 30):** Prazos Fácil
 - **Descrição curta (até 80):** Guarde nota, garantia e cada contato com a empresa, no celular. (63)
-- **E-mail de contato:** prazosfacil@gruposolufacil.com.br
+- **E-mail de contato:** contato.prazosfacil@gruposolufacil.com.br
 - **Política de privacidade (URL):** a definir (a página ainda não está no ar; o texto é rascunho em `docs/juridico/`)
 - **Site:** a definir
 - **Categoria:** a definir (sugestão: Ferramentas ou Produtividade)

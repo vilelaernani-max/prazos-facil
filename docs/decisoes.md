@@ -16,7 +16,7 @@ O que foi decidido e por quê. Só entra o que foi dito ou feito de fato. A mais
 - **Garantia (25/12):** três tipos, legal, contratual e estendida. Texto de lei só com advogado, em RASCUNHO.
 - **Aviso (27/12):** "Pôr na minha agenda" (arquivo de agenda) mais a lista "Decisões do dia" ao abrir o app.
 - **Prazo prometido (27/12):** a pessoa digita a data ou "em N dias úteis"; o app calcula e mostra a data para conferir.
-- **Nome (27/12; fechado em 29/12):** "Prazos Fácil", escolhido por cartão. Alias de e-mail `prazosfacil@gruposolufacil.com.br` criado. Sem INPI nem domínio.
+- **Nome (27/12; fechado em 29/12):** "Prazos Fácil", escolhido por cartão. Alias de e-mail `contato.prazosfacil@gruposolufacil.com.br` criado. Sem INPI nem domínio.
 - **Nomes técnicos (28/12, T-1):** banco, chaves, `app` do backup e prefixo do cache passam a `prazos-facil`; as cópias de backup de teste foram refeitas com esse nome (a cifrada com a mesma senha e os mesmos itens).
 - **Leva de correções (29/12, reversíveis):** plano vencido: pago vale até o fim informado pela Play + 3 dias; sem fim, 35 dias desde a última conferência; depois volta a `gratis` mantendo os itens (reverter = tirar `GRACA_ATE`/`DIAS_SEM_FIM` em `src/plano.js`). No Android, Drive e downloads ficam escondidos até haver plugin de arquivos (decisão do Ernani). A garantia que acompanha o recebimento só se move para garantias com `meses` que começavam no recebimento antigo; estendida sugere o dia seguinte ao fim da contratual. Aviso de peso com senha usa 4/3 e anexo é recusado com folga de 1 MiB do teto. UID do .ics sem data; chave de decisão da garantia leva o id dela. Contato do chamado em `datetime-local`.
 

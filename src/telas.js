@@ -269,7 +269,7 @@
   }
 
   function montarAjuda() {
-    var no = el("div"), contato = el("section", { classe: "card", "aria-labelledby": "t-aj-contato" }, el("h2", { id: "t-aj-contato", texto: t("ajuda.contato") }), el("p", null, t("ajuda.contato-texto") + " ", el("a", { href: "mailto:prazosfacil@gruposolufacil.com.br", texto: "prazosfacil@gruposolufacil.com.br" })));
+    var no = el("div"), contato = el("section", { classe: "card", "aria-labelledby": "t-aj-contato" }, el("h2", { id: "t-aj-contato", texto: t("ajuda.contato") }), el("p", null, t("ajuda.contato-texto") + " ", el("a", { href: "mailto:contato.prazosfacil@gruposolufacil.com.br", texto: "contato.prazosfacil@gruposolufacil.com.br" })));
     return raiz.AppMolde.carregar(["src/idiomas/sob-demanda/ajuda.js", "src/ajuda.js"]).then(function (ok) {   // peça sob demanda: se falhar, o aviso já foi dado e o contato continua na tela
       if (ok) no.appendChild(raiz.Ajuda.montar());
       no.appendChild(contato);

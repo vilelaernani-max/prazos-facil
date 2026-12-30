@@ -41,7 +41,7 @@ Ainda não publica. Android pela Google Play (casca Capacitor, tarefa T-8 do pla
 ## Links
 - Repositório: https://github.com/vilelaernani-max/prazos-facil
 - MONITOR DEV: ainda sem id (cadastrar na primeira entrega, grupo `ecvv` ou `ernani`)
-- E-mail de contato: `prazosfacil@gruposolufacil.com.br` (alias criado no Zoho, sem o prefixo "contato."). Está na Ajuda (`src/telas.js`), na política e nos termos (`docs/juridico/`) e no README.
+- E-mail de contato: `contato.prazosfacil@gruposolufacil.com.br` (alias criado no Zoho, sem o prefixo "contato."). Está na Ajuda (`src/telas.js`), na política e nos termos (`docs/juridico/`) e no README.
 
 ## Mais detalhes
 Estado atual: `docs/estado.md` · Decisões: `docs/decisoes.md` · Próximos passos: `docs/proximos-passos.md` · Spec: `docs/spec/0.1.0.md` · Plano: `docs/plano.md`

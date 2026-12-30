@@ -5,7 +5,7 @@ Nada foi enviado. Este repositório ainda não tem casca iOS (só Android pelo C
 - **Nome (até 30):** Prazos Fácil
 - **Subtítulo (até 30):** Nota, garantia e protocolo (26)
 - **Texto promocional / descrição curta:** Guarde nota, garantia e cada contato com a empresa, no celular.
-- **E-mail de suporte:** prazosfacil@gruposolufacil.com.br
+- **E-mail de suporte:** contato.prazosfacil@gruposolufacil.com.br
 - **URL de suporte e de privacidade:** a definir
 - **Categoria:** a definir (sugestão: Produtividade ou Finanças)
 - **Ícone 1024:** a gerar a partir do selo oficial (o pacote tem 512)

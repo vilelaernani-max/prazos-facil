@@ -16,7 +16,7 @@ Guarda nota, garantia e o diário de cada contato com empresa (protocolo, canal,
 - Testar: `npm test` e, uma vez antes, `npm install` e `npm run test:e2e` (telas em 320, 390×844 e 1280, claro e escuro).
 
 ## Contato
-`prazosfacil@gruposolufacil.com.br`.
+`contato.prazosfacil@gruposolufacil.com.br`.
 
 O restante deste arquivo descreve a base herdada do molde.
 

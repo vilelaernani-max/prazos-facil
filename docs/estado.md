@@ -12,7 +12,7 @@ Atualizado em: 2026-12-28 (versão 0.1.0, branch `main`, um commit, sem remoto a
 
 ## Pendências conhecidas
 - Ícone e marca: selo de garantia com visto, musgo `#47650B` (pacote oficial aprovado em 29/12/2026), em `icones/`; abertura de 3,0 s em `src/abertura.js`. Os tokens de cor do app seguem os do molde (`#1D6B58`): trocar pede proposta (ver `docs/decisoes.md`).
-- Nome fechado em 29/12: Prazos Fácil. Sem busca de INPI nem domínio; e-mail `prazosfacil@gruposolufacil.com.br`. Sem id no MONITOR DEV.
+- Nome fechado em 29/12: Prazos Fácil. Sem busca de INPI nem domínio; e-mail `contato.prazosfacil@gruposolufacil.com.br`. Sem id no MONITOR DEV.
 - O histórico do molde (até a 0.13.0) está no fim do `CHANGELOG.md`; `docs/spec/0.2.1.md` a `0.13.0.md` e `docs/REGRAS-NO-MOLDE.md` são do molde.
 - Risco conhecido herdado do molde (0.13.0): uma aba de versão anterior apaga campos que não conhece (`docs/decisoes.md` do molde, resumido em `docs/INVENTARIO-DE-ESCRITORES.md`). Não vale para este app, que nasce na 0.1.0.
 
