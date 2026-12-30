@@ -1,8 +1,14 @@
 {
- "pacote": {
-  "comando": "node tools/montar-web.mjs",
-  "pasta": "dist-app"
- },
+ "pacote": [
+  {
+   "comando": "node tools/montar-web.mjs",
+   "pasta": "dist-app"
+  },
+  {
+   "comando": "node tools/montar-web.mjs --web",
+   "pasta": "dist-web"
+  }
+ ],
  "ignorar": [
   {
    "id": "B01",
