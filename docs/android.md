@@ -17,7 +17,7 @@ Para o Ernani. Nada daqui entra no repositório: **a chave e as senhas ficam só
 ## Play Console: o produto da assinatura
 - Um produto de assinatura com id **`prazos_facil_assinatura`** e dois planos base: **mensal** (cobrança a cada 1 mês) e **anual** (a cada 1 ano). O app acha o preço pelo período (P1M e P1Y), não pelo nome do plano.
 - Preço (decisão do Ernani de 30/12/2026, tabela em `docs/precos.json`): R$ 39,90 por mês no lançamento e depois R$ 49,90; anual com 20% de desconto, R$ 383,04 no lançamento e depois R$ 479,04. **Esse valor só existe na Play**: o app lê o preço de lá e nenhum arquivo do app o traz (um teste varre todos).
-- Sem oferta de teste grátis: o plano grátis (5 itens, chamado sem limite) já faz esse papel. Se criar promoção, o app pega a oferta sem promoção primeiro.
+- Sem oferta de teste grátis: o plano grátis (5 itens, chamado sem limite) já faz esse papel; o app nunca escolhe oferta com fase grátis. O preço de lançamento é uma oferta do plano base com 2 fases (lançamento por alguns ciclos, depois o cheio): o app a escolhe primeiro e mostra o preço de depois. Sem essa oferta, usa a sem promoção.
 - Conta de teste de licença e faixa de teste interno antes de qualquer publicação.
 
 ## O que só se prova no aparelho (lista do aceite)

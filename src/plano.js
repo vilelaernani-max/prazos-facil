@@ -67,7 +67,8 @@
     if (!registroValido(reg)) { var h = relogioSuspeito(null, hoje) ? PISO : maior(hoje, PISO); return { v: 1, maior: h }; }
     if (reg.maior >= hoje || relogioSuspeito(reg, hoje)) return reg;
     // Com a data de fim da Play guardada, o `maior` nunca passa do fim + a graça: um relógio adiantado uma vez não trava o plano quando o relógio volta (a conta do vencimento usa o dia real do aparelho).
-    var teto = reg.play && reg.play.ate ? maisDias(reg.play.ate, GRACA_ATE) : null, novo = teto && hoje > teto ? maior(reg.maior, teto) : hoje;
+    // Sem data de fim (o normal no aparelho: a peça não a traz sem validador), o teto é o prazo sem conferir contado da última conferência: o mesmo salto de relógio não faz o pago vencer quando o relógio volta.
+    var pl = reg.play, teto = pl && pl.ate ? maisDias(pl.ate, GRACA_ATE) : pl && pl.estado !== "nenhuma" ? maisDias(pl.em, pl.plano === "anual" ? DIAS_SEM_FIM_ANUAL : DIAS_SEM_FIM) : null, novo = teto && hoje > teto ? maior(reg.maior, teto) : hoje;
     return novo === reg.maior ? reg : Object.assign({}, reg, { maior: novo });
   }
   // android: false fora do Android empacotado (navegador, Windows): a compra não existe e o plano é "gratis".
@@ -97,12 +98,15 @@
     var r = registrarDia(reg, hoje), play;
     // A Play disse que a assinatura vale: a data de hoje do aparelho é aceita, e o `maior` passa a ser ela, limitada ao piso da compilação e ao fim informado + a graça.
     // Um relógio adiantado uma vez não prende mais o plano (nem deixa no grátis quem acabou de pagar). Resposta "nenhuma" não mexe no `maior`.
-    if (resposta.estado !== "nenhuma") r = Object.assign({}, r, { maior: maior(PISO, ehData(resposta.ate) ? menor(hoje, maisDias(resposta.ate, GRACA_ATE)) : hoje) });
+    // Relógio fora do salto (2099): a data do aparelho não vale inteira; avança no máximo SALTO_MAXIMO por conferência (e nada no primeiro uso), para o 2099 não ficar guardado.
+    if (resposta.estado !== "nenhuma") { var dia0 = relogioSuspeito(r, hoje) ? (registroValido(reg) ? menor(hoje, maisDias(r.maior, SALTO_MAXIMO)) : r.maior) : hoje; r = Object.assign({}, r, { maior: maior(PISO, ehData(resposta.ate) ? menor(dia0, maisDias(resposta.ate, GRACA_ATE)) : dia0) }); }
     // Mais de SALTO_MAXIMO dias parado: a Play respondeu, então a data do aparelho passa a valer (senão o aviso de relógio errado nunca mais sairia). Só avança, nunca recua.
     else if (relogioSuspeito(r, hoje)) r = Object.assign({}, r, { maior: hoje });
     play = { estado: resposta.estado, em: r.maior };   // relógio absurdo não vira a data da última conferência
     if (ehData(resposta.ate)) play.ate = resposta.ate;
     if (resposta.plano === "mensal" || resposta.plano === "anual") play.plano = resposta.plano;
+    // A peça não diz o ciclo do recibo da Play (a transação não traz a oferta): o que o app soube na compra fica enquanto a assinatura segue viva (sem ele o anual valeria 35 dias, e a troca de ciclo não saberia o que substituir).
+    else if (resposta.estado !== "nenhuma" && r.play && r.play.estado !== "nenhuma" && r.play.plano) play.plano = r.play.plano;
     return Object.assign({}, r, { play: play });
   }
   // Economia do anual contra 12 meses do mensal, dos dois preços lidos na mesma moeda; null se não há economia.
@@ -162,7 +166,7 @@
   X.esperas = { evento: 4000, ack: 8000, consulta: 10000 };   // ms: depois do pedido, esperar o evento da peça; esperar o acknowledge terminar; esperar a resposta da consulta das compras (os testes encurtam)
   /* @so-teste-inicio: ganchos de teste (loja e ambiente falsos); tools/montar-web.mjs tira este trecho do pacote */
   X.usarAmbiente = function (a) { ambiente = a || null; };
-  X.usarLoja = function (l) { X.TEMPO_PLAY = TEMPO_PLAY; X.esperas.evento = 4000; X.esperas.ack = 8000; X.esperas.consulta = 10000; loja = l || null; lojaFalsa = !!l; geracao = 0; precos = {}; comprando = null; conferindo = null; pendenteAgora = false; };
+  X.usarLoja = function (l) { X.TEMPO_PLAY = TEMPO_PLAY; X.esperas.evento = 4000; X.esperas.ack = 8000; X.esperas.consulta = 10000; loja = l || null; lojaFalsa = !!l; geracao = 0; pedidos = 0; aplicadoSeq = 0; precos = {}; comprando = null; conferindo = null; pendenteAgora = false; };
   /* @so-teste-fim */
   X.precos = function () { return precos; };
   X.pendente = function () { return pendenteAgora; };
@@ -192,13 +196,16 @@
   // Devolve true só quando a resposta é uma que a Play pode dar (ativo, carência, nenhuma ou pendente); estado desconhecido não grava nada.
   // `geracao` sobe a cada "ativo" ou "carência" guardado. Uma consulta que começou ANTES de uma compra aprovada e responde "nenhuma" DEPOIS é resposta velha:
   // não grava (senão a assinatura recém-paga seria apagada até a próxima conferência). `desde` é a geração em que a consulta começou.
-  var geracao = 0;
-  function guardarResposta(r, desde) {
+  var geracao = 0, pedidos = 0, aplicadoSeq = 0;   // pedidos: numera cada pergunta à Play (e cada aprovação que chega); aplicadoSeq: a mais nova já guardada
+  function guardarResposta(r, desde, seq) {
     if (!ehObj(r)) return false;
     if (desde !== undefined && desde !== geracao && r.estado === "nenhuma") return false;
     if (r.pendente === true && !r.estado) { pendenteAgora = true; avisarMudanca(); return true; }   // pagamento em análise; o estado não muda
     if (ehObj(r.precos)) precos = r.precos;
     if (r.estado === "ativo" || r.estado === "carencia" || r.estado === "nenhuma") {
+      var meu = seq === undefined ? ++pedidos : seq;
+      if (meu < aplicadoSeq) return true;   // a pergunta é mais velha que uma resposta já guardada (conferir e restaurar em paralelo): não sobrescreve a nova
+      aplicadoSeq = meu;
       pendenteAgora = r.pendente === true;   // resposta da consulta: vale o que a Play disse agora (inclui a compra em análise que aparece como "iniciada" na peça)
       var a = armazenamento(), hoje = D.hojeLocal();
       gravar(a, aplicarResposta(ler(a), r, hoje));
@@ -213,8 +220,8 @@
     if (conferindo) return conferindo;
     conferindo = comTempo(obterLoja(), X.TEMPO_PLAY).then(function (l) {
       if (!l) { conferindo = null; return { ok: false, semPlay: true }; }
-      var desde = geracao;
-      return comTempo(Promise.resolve().then(function () { return l.consultar(); }), X.TEMPO_PLAY).then(function (r) { var valeu = guardarResposta(r, desde); conferindo = null; return { ok: valeu }; }, function () { conferindo = null; return { ok: false }; });
+      var desde = geracao, seq = ++pedidos;
+      return comTempo(Promise.resolve().then(function () { return l.consultar(); }), X.TEMPO_PLAY).then(function (r) { var valeu = guardarResposta(r, desde, seq); conferindo = null; return { ok: valeu }; }, function () { conferindo = null; return { ok: false }; });
     }, function () { conferindo = null; return { ok: false }; });
     return conferindo;
   };
@@ -231,8 +238,15 @@
       if (res === "aprovada") { guardarResposta({ estado: "ativo", ate: r.ate, plano: r.plano || plano }); return { resultado: "aprovada" }; }
       if (res === "pendente") { pendenteAgora = true; avisarMudanca(); return { resultado: "pendente", mensagem: t("plano.pendente") }; }   // o estado não muda
       if (res === "cancelada" || res === "iniciada") return { resultado: res };
-      if (res === "jatem") return X.restaurar().then(function (rest) { return rest.achou ? { resultado: "aprovada" } : { resultado: "erro", mensagem: t("plano.ja-assina") }; });   // a Play diz que esta conta já assina (código 7): confere em vez de dar erro
-      if (ehObj(r) && r.confirmacao === true) return { resultado: "erro", confirmacao: true, mensagem: t("plano.compra-sem-confirmacao") };   // a compra foi feita; só o acknowledge falhou
+      if (res === "jatem") return X.restaurar().then(function (rest) {
+        if (!rest.achou) return { resultado: "erro", mensagem: t("plano.ja-assina") };
+        var ciclo = X.estado().ciclo;
+        return ciclo && ciclo !== plano ? { resultado: "erro", mensagem: t("plano.ja-assina-outro") } : { resultado: "aprovada" };   // a conta assina o OUTRO ciclo e nada foi trocado: nunca "aprovada"
+      });   // a Play diz que esta conta já assina (código 7): confere em vez de dar erro
+      if (ehObj(r) && r.confirmacao === true) {   // a compra foi feita; só o acknowledge falhou. Se a peça já a tem nos recibos, o plano fica pago (quem pagou não fica como grátis)
+        if (r.comprada === true) { guardarResposta({ estado: "ativo", ate: r.ate, plano: r.plano || plano }); return { resultado: "erro", confirmacao: true, mensagem: t("plano.compra-liberada") }; }
+        return { resultado: "erro", confirmacao: true, mensagem: t("plano.compra-sem-confirmacao") };
+      }
       return { resultado: "erro", mensagem: t("plano.erro-compra") };
     }, function () { comprando = null; return { resultado: "erro", mensagem: t("plano.erro-compra") }; });
     return comprando;
@@ -242,9 +256,9 @@
     var semPlay = function () { return { achou: false, erro: true, mensagem: t("plano.sem-conexao") }; };   // não falou com a Play: nunca "Não achamos assinatura"
     return comTempo(obterLoja(), X.TEMPO_PLAY).then(function (l) {
       if (!l) return semPlay();
-      var desde = geracao;
+      var desde = geracao, seq = ++pedidos;
       return comTempo(Promise.resolve().then(function () { return l.restaurar(); }), X.TEMPO_PLAY).then(function (r) {
-        if (!guardarResposta(r, desde)) return semPlay();   // resposta que a Play não dá (ou nenhuma): não é "sem assinatura", é "não consegui conferir"
+        if (!guardarResposta(r, desde, seq)) return semPlay();   // resposta que a Play não dá (ou nenhuma): não é "sem assinatura", é "não consegui conferir"
         var achou = r.estado === "ativo" || r.estado === "carencia";
         return achou ? { achou: true } : { achou: false, mensagem: r.pendente === true ? t("plano.pendente") : t("plano.sem-assinatura") };
       }, semPlay);
@@ -285,16 +299,23 @@
     function nossa(tr) { return !!tr && Array.isArray(tr.products) && tr.products.some(function (p) { return p.id === ASSINATURA; }); }
     function produto() { return store.get(ASSINATURA, plataforma); }
     function fase(offer) { var f = offer.pricingPhases || []; return f[f.length - 1]; }
+    // Oferta de LANÇAMENTO (preço menor por alguns ciclos e depois o cheio) primeiro: é o preço que a pessoa vai pagar hoje (docs/precos.json). Oferta com fase grátis nunca (pediria cartão: o plano grátis do app já faz esse papel).
+    // Sem lançamento, a oferta sem promoção (menos fases).
+    function semGratis(o) { return (o.pricingPhases || []).every(function (f) { return f.priceMicros > 0; }); }
+    function lancamento(o) { var f = o.pricingPhases || []; return f.length > 1 && f[0].priceMicros > 0 && f[0].priceMicros < f[f.length - 1].priceMicros; }
     function ofertaDo(plano) {
       var p = produto(), lista = p ? p.offers || [] : [];
-      var certas = lista.filter(function (o) { var f = fase(o); return f && f.billingPeriod === PERIODO[plano]; });
-      return certas.sort(function (a, b) { return (a.pricingPhases || []).length - (b.pricingPhases || []).length; })[0] || null;   // a sem promoção primeiro
+      var certas = lista.filter(function (o) { var f = fase(o); return f && f.billingPeriod === PERIODO[plano] && semGratis(o); });
+      return certas.filter(lancamento)[0] || certas.sort(function (a, b) { return (a.pricingPhases || []).length - (b.pricingPhases || []).length; })[0] || null;
     }
     function leituraPrecos() {
       var saida = {};
       ["mensal", "anual"].forEach(function (pl) {
-        var o = ofertaDo(pl), f = o && fase(o);
-        if (f && f.price && f.priceMicros > 0) saida[pl] = { texto: f.price, micros: f.priceMicros, moeda: f.currency || "" };
+        var o = ofertaDo(pl), f = o && (lancamento(o) ? o.pricingPhases[0] : fase(o));
+        if (f && f.price && f.priceMicros > 0) {
+          saida[pl] = { texto: f.price, micros: f.priceMicros, moeda: f.currency || "" };
+          if (lancamento(o)) saida[pl].depois = fase(o).price;   // o preço cheio que vale depois do lançamento
+        }
       });
       return saida;
     }
@@ -304,9 +325,29 @@
     function emAnalise(tr) { return tr.isPending === true || estadoIs(tr, "INITIATED") || estadoIs(tr, "REQUESTED"); }
     // Cancelada ou expirada pela peça, ou com a data de fim já passada, não é assinatura ativa.
     function encerrada(tr) {
+      if (tr.isBillingRetryPeriod === true && !estadoIs(tr, "CANCELLED") && !estadoIs(tr, "EXPIRED")) return false;   // carência: a Play tenta cobrar de novo; a data de fim já passou, mas o plano segue (até o fim + GRACA_ATE, em situacao)
       if (tr.isExpired === true || estadoIs(tr, "CANCELLED") || estadoIs(tr, "EXPIRED")) return true;
       var fim = tr.expirationDate ? new Date(tr.expirationDate).getTime() : NaN;
       return !isNaN(fim) && fim < Date.now();
+    }
+    // O ciclo (mensal ou anual) de uma transação, pela oferta em que foi comprada (vale também para a oferta de lançamento: o que vem antes do "@" é o plano base).
+    function cicloDe(tr) {
+      var oferta = tr.products && tr.products[0] && tr.products[0].offerId, achado;
+      if (oferta) ["mensal", "anual"].forEach(function (pl) { var o = ofertaDo(pl); if (o && (o.id === oferta || String(oferta).split("@")[0] === String(o.id).split("@")[0])) achado = pl; });
+      return achado;
+    }
+    // Quem já assina o OUTRO ciclo: a Play recebe o token da assinatura antiga para SUBSTITUIR (sem ele a conta já "tem" o produto, código 7, e nada troca). Anual vale já; mensal só no fim do período pago.
+    function trocaDe(plano) {
+      var token = null;
+      (store.localReceipts || []).forEach(function (rc) {
+        (rc.transactions || []).forEach(function (tr) {
+          if (!nossa(tr) || emAnalise(tr) || encerrada(tr)) return;
+          var guardado = ler(armazenamento()), viva = guardado && guardado.play && guardado.play.estado !== "nenhuma" ? guardado.play.plano : undefined;
+          var ciclo = cicloDe(tr) || viva, tk = (tr.nativePurchase && tr.nativePurchase.purchaseToken) || rc.purchaseToken;
+          if (ciclo && ciclo !== plano && tk) token = tk;
+        });
+      });
+      return token ? { googlePlay: { oldPurchaseToken: token, replacementMode: plano === "anual" ? "IMMEDIATE_WITH_TIME_PRORATION" : "DEFERRED" } } : undefined;
     }
     function lerAssinatura() {
       var achada = null, pendente = false;
@@ -320,10 +361,10 @@
       });
       var p = produto();
       if (!achada && !(p && p.owned)) return pendente ? { estado: "nenhuma", pendente: true } : { estado: "nenhuma" };
-      var saida = { estado: "ativo" };
+      var saida = { estado: achada && achada.isBillingRetryPeriod === true ? "carencia" : "ativo" };
       if (achada && achada.expirationDate) { var ate = seguro(function () { return D.hojeLocal(new Date(achada.expirationDate)); }, null); if (ate) saida.ate = ate; }
-      var oferta = achada && achada.products && achada.products[0] && achada.products[0].offerId;
-      ["mensal", "anual"].forEach(function (pl) { var o = ofertaDo(pl); if (o && oferta && (o.id === oferta || String(oferta).split("@")[0] === String(o.id).split("@")[0])) saida.plano = pl; });
+      var ciclo = achada && cicloDe(achada);
+      if (ciclo) saida.plano = ciclo;
       return saida;
     }
     function avisarPendente() { aprovados.forEach(function (f) { f({ pendente: true }); }); if (esperaCompra) esperaCompra({ resultado: "pendente" }); }
@@ -360,7 +401,7 @@
           confirmando++;   // a aprovação chegou: o prazo de espera do evento não responde "iniciada" enquanto o acknowledge termina
           Promise.race([Promise.resolve(tr.finish()), new Promise(function (rs) { setTimeout(rs, X.esperas.ack); })]).then(function () { return confirmada(tr); }, function () { return false; }).then(function (confirmou) {
             confirmando--;
-            if (!confirmou) { if (esperaCompra) esperaCompra({ resultado: "erro", confirmacao: true }); return; }   // comprou, mas a confirmação não terminou: a Play a repete na próxima abertura
+            if (!confirmou) { var feita = lerAssinatura(); if (esperaCompra) esperaCompra(feita.estado !== "nenhuma" ? { resultado: "erro", confirmacao: true, comprada: true, ate: feita.ate, plano: feita.plano } : { resultado: "erro", confirmacao: true }); return; }   // comprou, mas a confirmação não terminou: a Play a repete na próxima abertura
             var a = lerAssinatura(); a.estado = "ativo";
             aprovados.forEach(function (f) { f(a); });
             if (esperaCompra) esperaCompra({ resultado: "aprovada", ate: a.ate, plano: a.plano });
@@ -404,7 +445,8 @@
           if (!oferta) return { resultado: "erro" };
           return new Promise(function (ok) {
             var minha = esperaCompra = function (res) { esperaCompra = null; ok(res); };
-            Promise.resolve(store.order(oferta)).then(function (err) {
+            var troca = trocaDe(plano);
+            Promise.resolve(troca ? store.order(oferta, troca) : store.order(oferta)).then(function (err) {
               // A folha da Play fechou sem erro: a aprovação (ou a pendência) chega pela peça logo depois; espera o evento antes de dizer "iniciada".
               if (!err) { setTimeout(function () { if (esperaCompra === minha && !confirmando) minha({ resultado: "iniciada" }); }, X.esperas.evento); return; }
               // Cancelar na folha chega como USER_CANCELED, código "1" (texto, o Java do plugin); a peça usa PAYMENT_CANCELLED. Código 7 = ITEM_ALREADY_OWNED.

@@ -46,6 +46,8 @@
       if (precos.mensal || precos.anual) {
         if (precos.mensal) botao(t("plano.assinar-mensal", { preco: precos.mensal.texto }), "primario", "plano-assinar-mensal", function () { assinar("mensal"); });
         if (precos.anual) botao(t("plano.assinar-anual", { preco: precos.anual.texto }), precos.mensal ? "" : "primario", "plano-assinar-anual", function () { assinar("anual"); });
+        if (precos.mensal && precos.mensal.depois) corpo.appendChild(el("p", { classe: "dica", id: "plano-depois-mensal", texto: t("plano.depois-mensal", { depois: precos.mensal.depois }) }));
+        if (precos.anual && precos.anual.depois) corpo.appendChild(el("p", { classe: "dica", id: "plano-depois-anual", texto: t("plano.depois-anual", { depois: precos.anual.depois }) }));
         var eco = P.economiaAnual(precos);
         if (eco) corpo.appendChild(el("p", { classe: "dica", id: "plano-economia", texto: eco }));
         corpo.appendChild(el("p", { classe: "dica", id: "plano-renova", texto: t("plano.renova") }));
