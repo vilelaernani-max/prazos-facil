@@ -18,10 +18,10 @@
   var t = Idioma.t;
   var CHAVE = "prazos-facil:plano";
   var DIAS_SEM_PLAY = 30;
-  // Defesa do relógio (sem servidor): PISO é a data desta compilação (tests/plano.test.mjs exige que seja a do topo do CHANGELOG; mudar a cada versão).
+  // Defesa do relógio (o app não tem hora de confiança): PISO é a data desta compilação (tests/plano.test.mjs exige que seja a do topo do CHANGELOG; mudar a cada versão).
   var PISO = "2026-12-30";
   var SALTO_MAXIMO = 400;   // um dia visto mais de 400 dias além do último não vira o novo "maior" (2099 não pode ficar guardado)
-  var VIDA_DA_COMPILACAO = 730;   // nenhuma conferência com a Play leva `maior` e `play.em` além de PISO + 730 dias (M1): sem servidor não há relógio de confiança, então o teto é a data desta compilação (a Play só mantém app com atualização em dia); 10 conferências com o relógio em 2099 não prolongam o pago offline
+  var VIDA_DA_COMPILACAO = 730;   // nenhuma conferência com a Play leva `maior` e `play.em` além de PISO + 730 dias (M1): o app não tem hora de confiança, então o teto é a data desta compilação (a Play só mantém app com atualização em dia); 10 conferências com o relógio em 2099 não prolongam o pago offline
   var GRACA_ATE = 3;        // dias de folga depois do fim da assinatura que a Play informou: depois disso, sem conferir, volta a "gratis" (decisão do gerente de 29/12/2026, docs/decisoes.md)
   var DIAS_SEM_FIM = 35;    // sem data de fim da Play: o pago vale até 35 dias depois da última conferência com a Play
   var DIAS_SEM_FIM_ANUAL = 370;   // idem, no plano anual (o ano pago mais a mesma folga de 5 dias)
