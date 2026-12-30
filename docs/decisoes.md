@@ -2,6 +2,13 @@
 
 O que foi decidido e por quê. Só entra o que foi dito ou feito de fato. A mais nova no topo. As decisões do molde até a 0.13.0 estão no histórico do `CHANGELOG.md` e em `docs/REGRAS-NO-MOLDE.md`.
 
+## 2026-12-30: leva B da auditoria da Muse (o Ernani decide o que está marcado)
+- **Feito, reversível:** teto das "já resolvi" em 2000; envio ao Drive com 120 s; escopo exato no login; restaurar no grátis até 5 itens (ou o que a pessoa já tem); garantia legal repetida recusa o backup; teto de comprovantes conta a senha (4/3: cabem cerca de 36 MB de comprovantes, não 48).
+- **DECISÃO (achado 4):** o plano pago só existe no Android e o Drive só carrega fora dele (o login do Google por janela não funciona na casca). Os textos já dizem "ainda não está ligado", então nada engana hoje, mas ninguém consegue usar o Drive do plano pago. Antes de ligar o `CLIENT_ID`: escolher o canal (cliente OAuth do tipo Android com plugin de login, que é dependência nova, ou vender o Drive também na web). Há uma trava em `tests/leva-b.test.mjs` (B4) que falha se o ID for ligado com os dois trincos de hoje.
+- **DECISÃO (achado 13):** o rascunho é por desenho do molde (regra 4): vence quem grava por último e um carimbo no futuro (relógio adiantado mais de 5 min) é jogado fora ao abrir, o que apaga texto digitado. Mudar isso quebra testes que fixam a regra (`tests/rascunho.test.mjs`, "gravado no futuro"). Proposta: guardar até 7 dias além de agora em vez de jogar fora, e um rascunho por aba.
+- **DECISÃO (achado 40):** conferir o conteúdo do comprovante (PNG com IHDR e IEND, PDF com `%%EOF`) recusaria cópias antigas legítimas (a `copia-0.1.0.json` tem PNG só com o começo). Mantida a conferência pela assinatura.
+- **Não feito:** erro "resposta" no envio ao Drive (2xx com corpo estranho) ainda diz "nada foi alterado"; fica para quando o Google real puder ser testado.
+
 ## 2026-12-29: cobrança pela Play e casca Android (T-8)
 - **Dependências novas (aprovadas pelo Ernani para a família, 15/12/2026):** `capacitor-plugin-cdv-purchase` 13.20.0 e o Capacitor. Versões exatas, instaladas só na cópia do workflow (`tools/preparar-android.mjs plugins`), nada no `package.json` do repositório (como no Translado). **Capacitor 8.7.1, não o 6.x pedido:** a Play exige API 36 desde 31/08/2026 e só o 8 gera `compileSdk` e `targetSdk` 36; é o mesmo do Translado e do Prestação.
 - **Preço só na Play:** o app lê mensal e anual da loja e nunca escreve o valor; na web a tela diz "No app do Android". Um produto de assinatura com dois planos base (mensal P1M, anual P1Y), achados pelo período.

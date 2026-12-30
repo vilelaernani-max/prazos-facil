@@ -41,7 +41,8 @@
     "cancelado": function () { return t("drive.erro.cancelado"); },
     "sem-copia": function () { return t("drive.erro.sem-copia"); },
     "grande": function () { return t("drive.erro.grande"); },
-    "geral": function () { return t("drive.erro.geral"); }
+    "geral": function () { return t("drive.erro.geral"); },
+    "incerto": function () { return t("drive.erro.incerto"); }
   };
   function erro(codigo) { var e = new Error(FRASE[codigo]()); e.codigo = codigo; e.drive = true; return e; }
   function configurado(id) { return typeof id === "string" && /^\d{6,}-[0-9a-z]{6,}\.apps\.googleusercontent\.com$/i.test(id); }
@@ -59,14 +60,14 @@
     };
   }
 
-  // O que o Google devolve no endereço de volta (#access_token=...&state=...): só vale com o state desta tentativa, token de forma conhecida e o escopo pedido.
+  // O que o Google devolve no endereço de volta (#access_token=...&state=...): só vale com o state desta tentativa, token de forma conhecida e SÓ o escopo pedido (escopo a mais = recusa: o app não usa poder que não pediu).
   function lerRetorno(hash, estado, agora) {
     var p;
     try { p = new URLSearchParams(String(hash).replace(/^#/, "")); } catch (e) { throw erro("resposta"); }
     if (p.get("state") !== estado) throw erro("resposta");
     if (p.get("error")) throw erro(p.get("error") === "access_denied" ? "negado" : "geral");
-    var tok = p.get("access_token"), seg = Number(p.get("expires_in")), escopos = String(p.get("scope") || "").split(/[ ]+/);
-    if (!TOKEN.test(tok || "") || String(p.get("token_type")).toLowerCase() !== "bearer" || !(seg >= 60 && seg <= 86400) || escopos.indexOf(ESCOPO) === -1) throw erro("resposta");
+    var tok = p.get("access_token"), seg = Number(p.get("expires_in")), escopos = String(p.get("scope") || "").split(/[ ]+/).filter(Boolean);
+    if (!TOKEN.test(tok || "") || String(p.get("token_type")).toLowerCase() !== "bearer" || !(seg >= 60 && seg <= 86400) || escopos.length !== 1 || escopos[0] !== ESCOPO) throw erro("resposta");
     return { valor: tok, expira: agora + seg * 1000 - 30000 };   // 30 s de folga: não usa token que vence no meio do envio
   }
 
@@ -133,12 +134,12 @@
       var h = { Authorization: "Bearer " + token.valor }, o = opcoes || {};   // texto-tecnico: cabeçalho de autorização do Google
       if (o.tipo) h["Content-Type"] = o.tipo;   // texto-tecnico: cabeçalho HTTP do corpo
       var pedido;
-      try { pedido = d.fetch(API + caminho, { method: metodo, headers: h, body: o.corpo, credentials: "omit", cache: "no-store", referrerPolicy: "no-referrer", signal: prazo(20000) }); } catch (e) { return Promise.reject(erro("sem-rede")); }
+      try { pedido = d.fetch(API + caminho, { method: metodo, headers: h, body: o.corpo, credentials: "omit", cache: "no-store", referrerPolicy: "no-referrer", signal: prazo(o.prazo || 20000) }); } catch (e) { return Promise.reject(erro("sem-rede")); }
       return Promise.resolve(pedido).then(function (res) {
         if (!res || typeof res.status !== "number") throw erro("resposta");
         if (res.status < 200 || res.status > 299) return falha(res).then(function (e) { throw e; });
         return res;
-      }, function (e) { throw e && e.drive ? e : erro("sem-rede"); });
+      }, function (e) { if (e && e.drive) throw e; var x = erro("sem-rede"); x.pedidoSaiu = !!e && e.name === "AbortError"; throw x; });   // texto-tecnico: nome do erro do fetch quando o prazo acaba; o pedido já saiu, o resultado é desconhecido
     }
     function json(res) {
       var cab = Number(res.headers && res.headers.get && res.headers.get("content-length"));
@@ -192,7 +193,7 @@
       var corpo = "--" + b + "\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n" + JSON.stringify({ name: nome, parents: ["appDataFolder"], mimeType: "application/json", appProperties: { aparelho: aparelho() } }) +   // texto-tecnico: corpo multipart do envio
         "\r\n--" + b + "\r\nContent-Type: application/json\r\n\r\n" + texto + "\r\n--" + b + "--";   // texto-tecnico: corpo multipart do envio
       return entrar().then(function () {
-        return chamar("POST", "/upload/drive/v3/files?uploadType=multipart&fields=id,name", { tipo: "multipart/related; boundary=" + b, corpo: corpo });
+        return chamar("POST", "/upload/drive/v3/files?uploadType=multipart&fields=id,name", { tipo: "multipart/related; boundary=" + b, corpo: corpo, prazo: 120000 }).catch(function (e) { throw e.pedidoSaiu ? erro("incerto") : e; });   // demorou: a cópia pode ter sido criada; nunca dizer "nada foi alterado"
       }).then(json).then(function (v) {
         if (typeof v.id !== "string" || !ID_ARQUIVO.test(v.id) || v.name !== nome) throw erro("resposta");
         loja.gravar(K_ULTIMO, String(agora));

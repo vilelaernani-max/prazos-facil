@@ -144,6 +144,8 @@
   "armazenamento.erro.lista-de": "",
   "armazenamento.erro.demais-de": "",
   "armazenamento.erro.orfao": "",
+  "rascunho.nao-guardado": "",
+  "armazenamento.erro.legal-repetida": "",
   "armazenamento.erro.fim-ou-meses": "",
   "armazenamento.erro.dono": "",
   "armazenamento.erro.arquivo-tipo": "",

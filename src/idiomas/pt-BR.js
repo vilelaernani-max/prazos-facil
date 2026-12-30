@@ -146,6 +146,8 @@
   "armazenamento.erro.lista-de": "a lista de {lista} do backup deve ser uma lista",
   "armazenamento.erro.demais-de": "{lista} demais no backup (limite {max}); apague os que não precisa mais e tente de novo",
   "armazenamento.erro.orfao": "uma das {lista} aponta para um item ou chamado que não está no backup",
+  "rascunho.nao-guardado": "Não deu para guardar o rascunho do que você está digitando. Salve antes de sair desta tela, senão o texto se perde.",
+  "armazenamento.erro.legal-repetida": "uma garantia legal repetida no mesmo item",
   "armazenamento.erro.fim-ou-meses": "informe o fim da garantia ou a duração em meses, só um dos dois",
   "armazenamento.erro.dono": "o comprovante precisa ser de um item ou de um chamado, só um dos dois",
   "armazenamento.erro.arquivo-tipo": "o comprovante precisa ser uma foto JPEG ou PNG ou um PDF",

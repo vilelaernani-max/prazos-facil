@@ -12,6 +12,16 @@ Correções dos dois leitores de código (por ação, A1 a A25; por regra, R1 a 
 - **Base:** arquivo lento na abertura ganha "Tentar de novo" (A4); conexão do banco fechada pelo navegador reabre sozinha (A5); a primeira gravação pede armazenamento permanente (A10, R10); digitar durante a gravação não duplica o registro (A16); peça sob demanda entra no cache (A18); aviso não fica preso em outra tela (A19); o valor preenchido passa no próprio leitor em cada idioma (E2); `novidades.json` só com versões deste app (A22); ordem alfabética com acento, contagens e aviso de limite sem "o que você digitou" quando nada foi digitado (R24, R29).
 - **Testes antigos ajustados:** número da versão (`leva7`, `sw`, `conferir`, `leva3`, `leva5`); cor do musgo (`leva9`, já vermelho antes); piso de novidades (`termos`, A22); lembrete `-P30D` para `-P1D` com 7 dias de prazo (`contas` M1, A17); Drive recusa cópia vazia (`drive`, R16) e só convida quando está configurado (`visual2` d, R15); espera a trava de 800 ms do Exportar (`conferir` Z1, A24); ajudantes que corriam na frente da tela (`aba-velha`, `ajuda-dados`).
 
+## Leva B da auditoria da Muse (30/12/2026, ainda na 0.1.1: a versão não subiu)
+Dados, backup e rede. Sem dependência nova, sem token novo, formato do backup igual (o da 0.1.0, 0.6.1 e 0.12.0 restauram). Cada item com teste que falhava antes: `tests/leva-b.test.mjs`, `tests/e2e/leva-b.e2e.mjs` e mutantes LB1 a LB12 (`tools/mutar.py lb`).
+- **Desfazer (achado 7):** devolve garantias e comprovantes só se nenhum registro com o mesmo id existe agora; se existe, recusa tudo (nada volta pela metade).
+- **"Já resolvi" (8):** a lista restaurada tem teto de 2000 (as mais novas) e conferência linear; backup hostil de 200 mil chaves levava mais de 2 minutos para restaurar (`Backup.chavesDeVistas`).
+- **Drive (9, 27):** envio que estoura o prazo (agora 120 s no envio) diz que não deu para saber e manda conferir "Ver cópias no Drive"; antes dizia "Nada foi alterado" com a cópia já criada. O retorno do Google só vale com exatamente o escopo da pasta do app; escopo a mais é recusado.
+- **Restaurar (11, 12, 25, 28):** lista de versão futura que o app não conhece é avisada antes de confirmar; garantia legal repetida no mesmo item recusa o arquivo; no plano grátis restaurar não passa de 5 itens, salvo quem já tem mais (mantém o que cadastrou, como no Desfazer); se as decisões "Já resolvi" não couberem no aparelho, a faixa de erro diz.
+- **Rascunho (28):** se o aparelho não deixa guardar o rascunho, a pessoa é avisada uma vez.
+- **Comprovantes (17):** o teto de peso conta o backup com senha (4/3), para o que entra sempre exportar com senha.
+- **Não alterado, por decisão:** 4 (Drive x plano pago, só trava de portão), 13 (rascunho entre abas e relógio) e 40 (assinatura de arquivo): ver `docs/decisoes.md`.
+
 ## 0.1.0 — 2026-12-28
 Nasce do APP-MOLDE 0.13.0. Spec em `docs/spec/0.1.0.md`, plano em `docs/plano.md`.
 - **Nome:** o molde vira "Prazos Fácil" (`prazos-facil`): `package.json`, manifest, título e marca do `index.html` e do `404.html`, `PREFIXO` do `sw.js`, `APP` e `PREFIXO_APP`, banco IndexedDB `prazos-facil`, `aria-label` dos ícones, README, DESIGN e CLAUDE.md. O backup nasce com `"app": "prazos-facil"`.

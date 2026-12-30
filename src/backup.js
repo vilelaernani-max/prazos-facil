@@ -52,6 +52,8 @@
   function pertoDoTeto(bytes) { return bytes >= LIMITE_BYTES * 0.8; }
   // O arquivo com senha pesa 4/3 do claro (base64 do cifrado): o aviso conta assim, para falar antes de o Exportar com senha recusar.
   function comSenha(bytes) { return Math.ceil(bytes * 4 / 3); }
+  // Cabe mais um comprovante? Conta o arquivo COM senha (4/3 do claro) e 1 MB de folga para o resto dos dados: o que cabe aqui sempre exporta, com ou sem senha.
+  function cabeComprovante(pesoBase64, bytesNovos) { return comSenha(pesoBase64 + Math.ceil(bytesNovos / 3) * 4) <= LIMITE_BYTES - 1048576; }
   // Lembrete: instantes em ms (lixo, futuro além de 1 dia ou antes de 2014 = nunca), `agora` de fora; lembra só com dados, após 7 dias ou nunca, sem dispensa nos últimos 7.
   function situacao(ultimo, dispensado, agora, temDados) {
     function ok(v) { return Number.isSafeInteger(v) && v > 1.4e12 && v <= agora + 864e5 ? v : null; }
@@ -77,6 +79,15 @@
     var f = achar(obj.dados, 0);
     if (f) return { ok: false, erro: t(f === 1 ? "backup.erro.chaves" : "backup.erro.nao-valido") };
     return { ok: true, dados: obj.dados, versaoApp: typeof obj.versaoApp === "string" ? obj.versaoApp : "", criadoEm: typeof obj.criadoEm === "string" ? obj.criadoEm : "", envelope: obj };
+  }
+
+  // "Já resolvi" (src/telas.js): só entra o que tem a forma de uma chave de decisão, sem repetição e com teto (as mais novas, no fim da lista); um arquivo hostil não trava a restauração.
+  var MAX_VISTAS = 2000;
+  function chavesDeVistas(l) {
+    if (!Array.isArray(l)) return [];
+    var vistos = new Set(), r = [];
+    for (var i = l.length - 1; i >= 0 && r.length < MAX_VISTAS; i--) { var k = l[i]; if (typeof k === "string" && !vistos.has(k) && /^(prazo|garantia):[A-Za-z0-9_.:-]{1,300}$/.test(k)) { vistos.add(k); r.push(k); } }
+    return r.reverse();
   }
 
   function sub() { var c = globalThis.crypto; return c && c.subtle ? c : null; }
@@ -144,5 +155,5 @@
     });
   }
 
-  return { pertoDoTeto: pertoDoTeto, comSenha: comSenha, exportar: exportar, importar: importar, selo: selo, totais: totais, situacao: situacao, exportarCifrado: exportarCifrado, importarCifrado: importarCifrado, erroDaSenha: erroDaSenha, temSenha: function () { return !!sub(); }, SENHA_MIN: SENHA_MIN, FORMATO_ATUAL: FORMATO_ATUAL, LIMITE_BYTES: LIMITE_BYTES };
+  return { cabeComprovante: cabeComprovante, chavesDeVistas: chavesDeVistas, MAX_VISTAS: MAX_VISTAS, pertoDoTeto: pertoDoTeto, comSenha: comSenha, exportar: exportar, importar: importar, selo: selo, totais: totais, situacao: situacao, exportarCifrado: exportarCifrado, importarCifrado: importarCifrado, erroDaSenha: erroDaSenha, temSenha: function () { return !!sub(); }, SENHA_MIN: SENHA_MIN, FORMATO_ATUAL: FORMATO_ATUAL, LIMITE_BYTES: LIMITE_BYTES };
 });

@@ -49,7 +49,7 @@
   // `chave`: texto, ou função que devolve o texto (ex.: "ficha-" + id da ficha aberta), para o rascunho de um item não voltar em outro.
   // Cada gravação leva um carimbo (aba + contador): salvar ou apagar só mexe no rascunho que esta aba escreveu ou recuperou, nunca no que outra aba escreveu depois.
   function ligar(form, o) {
-    var espera = 0, editados = Object.create(null), recuperando = false, meu = null, aba = Math.random().toString(36).slice(2), n = 0;
+    var espera = 0, editados = Object.create(null), recuperando = false, meu = null, avisou = false, aba = Math.random().toString(36).slice(2), n = 0;
     var ativo = o.ativo || function () { return true; };
     var inicial = o.soMudado ? JSON.stringify(dadosDoRascunho(form)) : null;   // como o formulário abriu: enquanto estiver assim (opção soMudado), não há nada a guardar
     function k() { return (raiz.PREFIXO_APP || "app") + ":rascunho:" + (typeof o.chave === "function" ? o.chave() : o.chave); }   // texto-tecnico: prefixo da chave no armazenamento do aparelho (src/versao.js)
@@ -68,7 +68,7 @@
       var d = dadosDoRascunho(form);
       if (vazio(d) || JSON.stringify(d) === inicial) { soltar(); return; }
       meu = aba + ":" + (++n);
-      try { raiz.localStorage.setItem(k(), JSON.stringify({ dados: d, em: Date.now(), c: meu })); } catch (e) { /* cheio ou bloqueado: o rascunho é um extra, o app segue */ }
+      try { raiz.localStorage.setItem(k(), JSON.stringify({ dados: d, em: Date.now(), c: meu })); } catch (e) { if (!avisou && raiz.document.dispatchEvent) { avisou = true; raiz.document.dispatchEvent(new raiz.Event("rascunho-falhou")); } }   // cheio ou bloqueado: o app segue, mas a pessoa é avisada uma vez (src/app.js); sem rascunho, fechar a aba perde o texto
     }
     function aoDigitar(ev) {
       var c = ev.target;

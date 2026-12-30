@@ -182,6 +182,9 @@
     });
     function aponta(lista, campo, para) { saida[lista].forEach(function (r) { if (r[campo] !== undefined && !ids[para].has(r[campo])) throw erro(t("armazenamento.erro.orfao", { lista: lista })); }); }
     aponta("garantias", "itemId", "itens"); aponta("chamados", "itemId", "itens"); aponta("comprovantes", "itemId", "itens"); aponta("comprovantes", "chamadoId", "chamados");
+    // Coerência entre registros: a garantia legal de um item é uma só (a tela só calcula uma; o app nunca grava duas).
+    var legais = new Set();
+    saida.garantias.forEach(function (g) { if (g.tipo !== "legal") return; if (legais.has(g.itemId)) throw erro(t("armazenamento.erro.legal-repetida")); legais.add(g.itemId); });
     return saida;
   }
 
@@ -426,8 +429,9 @@
       var loja = copia.loja, st = L(loja), agora = Date.now();
       VALIDAR[loja](copia.registro); copia.garantias.forEach(validarGarantia); copia.comprovantes.forEach(validarComprovante);
       var reg = Object.assign({}, copia.registro, { rev: Math.max(copia.registro.rev || 0, 0) + 1 });
-      aoLerTodos([st.get(reg.id), s.count(), s.get(reg.itemId || "-"), L("chamados").get(reg.chamadoId || "-"), L("comprovantes").count(), L("garantias").count(), L("chamados").count()].concat(copia.desligados.map(function (id) { return L("chamados").get(id); })), falhar, function (r) {
-        if (r[0]) throw erro(t("armazenamento.erro.desfazer-existe"));
+      aoLerTodos([st.get(reg.id), s.count(), s.get(reg.itemId || "-"), L("chamados").get(reg.chamadoId || "-"), L("comprovantes").count(), L("garantias").count(), L("chamados").count()].concat(copia.desligados.map(function (id) { return L("chamados").get(id); }), copia.garantias.map(function (g) { return L("garantias").get(g.id); }), copia.comprovantes.map(function (c) { return L("comprovantes").get(c.id); })), falhar, function (r) {
+        // Registro que voltaria por cima de outro com o mesmo id (recriado em outra aba ou por um restaurar): recusa tudo, nada volta pela metade.
+        if (r[0] || r.slice(7 + copia.desligados.length).some(Boolean)) throw erro(t("armazenamento.erro.desfazer-existe"));
         // O que volta também respeita o teto de cada lista (o 201º comprovante não entra por aqui).
         [["comprovantes", r[4], copia.comprovantes.length + (loja === "comprovantes" ? 1 : 0)], ["garantias", r[5], copia.garantias.length + (loja === "garantias" ? 1 : 0)], ["chamados", r[6], loja === "chamados" ? 1 : 0]].forEach(function (x) {
           if (x[1] + x[2] > MAX_REGISTROS[x[0]]) throw erro(t("armazenamento.erro.demais-de", { max: MAX_REGISTROS[x[0]], lista: x[0] }));
@@ -441,7 +445,7 @@
         VALIDAR[loja](reg); st.put(reg);
         copia.garantias.forEach(function (g) { L("garantias").put(Object.assign({}, g, { rev: (g.rev || 0) + 1 })); });
         copia.comprovantes.forEach(function (c) { L("comprovantes").put(Object.assign({}, c, { rev: (c.rev || 0) + 1 })); });
-        r.slice(7).forEach(function (c) { if (c && c.itemId === undefined && loja === "itens") L("chamados").put(validarChamado(Object.assign({}, c, { itemId: reg.id, atualizadoEm: proximoCarimbo(agora, c.atualizadoEm), rev: (c.rev || 0) + 1 }))); });
+        r.slice(7, 7 + copia.desligados.length).forEach(function (c) { if (c && c.itemId === undefined && loja === "itens") L("chamados").put(validarChamado(Object.assign({}, c, { itemId: reg.id, atualizadoEm: proximoCarimbo(agora, c.atualizadoEm), rev: (c.rev || 0) + 1 }))); });
         saida.v = reg;
       });
     });
@@ -470,6 +474,8 @@
           var agora = {}; LOJAS.forEach(function (n, i) { agora[n] = atuais[i]; });
           if (assinaturaTudo(agora) !== opcoes.esperado) throw mudou(t("backup.restaurar-mudou"));
         }
+        // Plano grátis (opcoes.limite): o arquivo não traz mais itens do que o limite, salvo se a pessoa já tem mais (veio do pago: mantém o que cadastrou, como no Desfazer).
+        if (opcoes && opcoes.limite !== undefined && opcoes.limite !== null && pacote.itens.length > Math.max(opcoes.limite, atuais[0].length)) throw semLimite(opcoes.limite);
         var rev = Math.max.apply(null, [Date.now()].concat([].concat.apply([], atuais).map(function (a) { return a.rev || 0; })));
         LOJAS.forEach(function (l) { L(l).clear(); });
         LOJAS.forEach(function (l) { (pacote[l] || []).forEach(function (it) { L(l).put(Object.assign({}, it, { rev: ++rev })); }); });

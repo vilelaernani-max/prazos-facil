@@ -124,6 +124,8 @@
   function desfazer(copia, opcoes) { return A.desfazerApagar(copia, { limite: limiteDe(opcoes && opcoes.plano) }); }
   // O "Apagar tudo" (a tela exige digitar APAGAR): lê a assinatura ao abrir a confirmação e a devolve ao confirmar; se outra aba mexeu no meio, nada é apagado.
   function assinatura() { return A.contarTudo().then(function (c) { return c.assinatura; }); }
+  // Restaurar respeita o limite do plano grátis (o pago não tem); `assinatura` é a lida na confirmação.
+  function restaurar(pacote, assinatura, p) { return A.substituirTudo(pacote, { esperado: assinatura, limite: limiteDe(p) }); }
   function apagarTudo(esperado) { return A.apagarTudo({ esperado: esperado }); }
 
   return {
@@ -132,6 +134,6 @@
     criarGarantia: criarGarantia, editarGarantia: editarGarantia, apagarGarantia: apagarGarantia, listarGarantias: listarGarantias,
     criarChamado: criarChamado, editarChamado: editarChamado, ligarChamado: ligarChamado, desligarChamado: desligarChamado, apagarChamado: apagarChamado, listarChamados: listarChamados,
     criarComprovante: criarComprovante, lerComprovante: lerComprovante, bytesDoComprovante: bytesDoComprovante, apagarComprovante: apagarComprovante, listarComprovantes: listarComprovantes,
-    desfazer: desfazer, assinatura: assinatura, apagarTudo: apagarTudo, paraBase64: paraBase64, deBase64: deBase64
+    desfazer: desfazer, restaurar: restaurar, assinatura: assinatura, apagarTudo: apagarTudo, paraBase64: paraBase64, deBase64: deBase64
   };
 });
