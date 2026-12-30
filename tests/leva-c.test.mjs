@@ -71,6 +71,14 @@ function carregarDom() {
   vm.runInNewContext(ler("src/dom.js"), raiz);
   return raiz.Dom;
 }
+test("M12: srcset, ping, background, cite, longdesc e data também só aceitam endereços do app (javascript:, data:, //, invisíveis não entram)", () => {
+  const Dom = carregarDom();
+  for (const attr of ["srcset", "ping", "background", "cite", "longdesc", "data"]) {
+    for (const ruim of ["javascript:x", "data:text/html,<b>", "//evil.test/x", "https://evil.test/\u200bx"]) assert.equal(attr in Dom.el("img", { [attr]: ruim }).attrs, false, attr + " " + JSON.stringify(ruim));
+    assert.equal(attr in Dom.el("img", { [attr]: "https://exemplo.test/a.png" }).attrs, true, attr + " https segue valendo");
+  }
+});
+
 test("29: href, src, action e formaction só aceitam os endereços do app, mailto:, tel: e blob:; data:, vbscript: e invisíveis não entram", () => {
   const Dom = carregarDom();
   for (const ruim of ["data:text/html,<script>alert(1)</script>", "vbscript:x", "JaVaScRiPt:x", "//evil.test/x", "\\\\evil.test", "https://evil.test/\u202etxt.exe", "https://evil.test/\u200bx", "file:///etc/passwd", "blob:\u200bx"]) {

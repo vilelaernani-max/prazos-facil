@@ -46,7 +46,7 @@
   "drive.erro.sem-copia": "Esta cópia não está mais no Drive.",
   "drive.erro.grande": "Esta cópia é maior do que o app aceita restaurar.",
   "drive.erro.geral": "Não foi possível falar com o Drive. Nada foi alterado.",
-  "drive.erro.incerto": "O envio demorou e não deu para saber se terminou. A cópia pode já estar no Drive: toque em Ver cópias no Drive antes de enviar de novo."
+  "drive.erro.incerto": "A conexão falhou ou a resposta veio incompleta, e não deu para saber se o envio terminou. A cópia pode já estar no Drive: toque em Ver cópias no Drive antes de enviar de novo."
   },
   "en": {
   "drive.titulo": "",

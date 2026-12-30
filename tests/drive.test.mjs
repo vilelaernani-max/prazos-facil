@@ -158,7 +158,7 @@ test("listar e baixar só aceitam o que o app escreveu: resposta maliciosa vira 
   await rejeita(d.baixar("../../etc/passwd"), "sem-copia"); await rejeita(d.baixar(7), "sem-copia"); await rejeita(d.baixar("a b c d e f g h i j"), "sem-copia");
   g.falhas.proxima = { status: 200, corpo: "" }; await rejeita(d.baixar("ok00000000001"), "resposta");
   g.falhas.proxima = { status: 200, corpo: "x".repeat(Backup.LIMITE_BYTES + 1) }; await rejeita(d.baixar("ok00000000001"), "grande");
-  g.falhas.proxima = { status: 200, corpo: JSON.stringify({ id: "ok00000000009", name: "outro.json" }) }; await rejeita(d.enviar(BACKUP), "resposta");
+  g.falhas.proxima = { status: 200, corpo: JSON.stringify({ id: "ok00000000009", name: "outro.json" }) }; await rejeita(d.enviar(BACKUP), "incerto");   // 2xx com outro nome: o Google criou algo; mudou de "resposta" para "incerto" (B7)
 });
 
 test("erros claros: sem rede, token expirado (401), cota cheia, permissão negada, limite, servidor; nenhum despeja JSON do Google", async () => {
@@ -175,8 +175,18 @@ test("erros claros: sem rede, token expirado (401), cota cheia, permissão negad
     const { d, g } = montar(); await d.ligar(); g.falhas.proxima = falha;
     await rejeita(d.enviar(BACKUP), codigo); assert.equal(g.arquivos.size, 0, nome);
   }
-  const m = montar(); await m.d.ligar(); m.g.falhas.rede = true; await rejeita(m.d.enviar(BACKUP), "sem-rede"); await rejeita(m.d.listar(), "sem-rede");
+  const m = montar(); await m.d.ligar(); m.g.falhas.rede = true; await rejeita(m.d.enviar(BACKUP), "incerto"); await rejeita(m.d.listar(), "sem-rede");   // envio: a queda veio depois de o pedido começar, então o resultado é incerto (leitura continua "sem-rede")
   const off = montar({ online: false }); await rejeita(off.d.ligar(), "sem-rede"); assert.equal(off.d.ligado(), false); assert.equal(off.g.chamadas.length, 0, "offline: nem tenta");
+});
+
+test("B7: queda de rede no meio do envio e 2xx ilegível dizem 'incerto' (pode já estar no Drive), nunca 'Nada foi alterado'; 503 e leitura seguem como antes", async () => {
+  const { d, g } = montar(); await d.ligar();
+  g.falhas.rede = true; await rejeita(d.enviar(BACKUP), "incerto"); await rejeita(d.listar(), "sem-rede"); g.falhas.rede = false;
+  for (const corpo of ["{", "<html>", "[1]", "null"]) { g.falhas.proxima = { status: 200, corpo }; await rejeita(d.enviar(BACKUP), "incerto"); }
+  g.falhas.proxima = { status: 503 }; await rejeita(d.enviar(BACKUP), "servidor");
+  g.falhas.proxima = { status: 200, corpo: "{" }; await rejeita(d.listar(), "resposta");   // leitura: nada foi criado, "resposta" continua certo
+  const incerto = await d.enviar(BACKUP, {}).then(() => null, (e) => e); assert.equal(incerto, null, "um envio normal ainda funciona");
+  g.falhas.rede = true; const e = await d.enviar(BACKUP).then(() => null, (x) => x); assert.ok(!/Nada foi alterado/.test(e.message) && /Ver c[óo]pias/.test(e.message), e.message);
 });
 
 test("token vencido ou recusado (401): é esquecido e a pessoa entra de novo; o token nunca vai para o armazenamento", async () => {

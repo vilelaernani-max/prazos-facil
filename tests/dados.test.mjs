@@ -9,6 +9,7 @@ import { pararRelogio } from "./apoio/relogio.mjs";
 
 const require = createRequire(import.meta.url);
 const Backup = require("../src/backup.js");
+const Idioma = require("../src/idioma.js");
 const Armazenamento = require("../src/armazenamento.js");
 const Conferir = require("../src/backup-conferir.js");
 const ler = (p) => readFileSync(new URL("../" + p, import.meta.url), "utf8");
@@ -213,9 +214,10 @@ test("garantia: tipo legal, contratual ou estendida; fim OU meses (nunca os dois
   const { D } = novo();
   const it = await D.criarItem(COMPRA, { plano: "gratis" });
   for (const tipo of ["legal", "contratual", "estendida"]) await D.criarGarantia(it.id, { tipo, inicio: "2027-03-10", meses: 12, quem: "Fabricante" });
-  const g = await D.criarGarantia(it.id, { tipo: "legal", inicio: "2027-03-10", fim: "2027-06-08" });
-  assert.deepEqual([g.itemId, g.fim, g.meses], [it.id, "2027-06-08", undefined]);
-  await D.criarGarantia(it.id, { tipo: "legal", inicio: "2027-03-10", fim: "2027-03-10" });
+  const it2 = await D.criarItem(COMPRA, { plano: "gratis" }), it3 = await D.criarItem(COMPRA, { plano: "gratis" });   // a garantia legal é uma só por item (M10): estas duas vão em itens à parte
+  const g = await D.criarGarantia(it2.id, { tipo: "legal", inicio: "2027-03-10", fim: "2027-06-08" });
+  assert.deepEqual([g.itemId, g.fim, g.meses], [it2.id, "2027-06-08", undefined]);
+  await D.criarGarantia(it3.id, { tipo: "legal", inicio: "2027-03-10", fim: "2027-03-10" });
   await D.criarGarantia(it.id, { tipo: "contratual", inicio: "2026-12-31", fim: "2027-12-31" });
   const ruins = [{ tipo: "vitalicia", inicio: "2027-03-10", meses: 1 }, { tipo: "legal", inicio: "2027-03-10" }, { tipo: "legal", inicio: "2027-03-10", fim: "2027-04-10", meses: 1 }, { tipo: "legal", inicio: "2027-03-10", fim: "2027-03-09" },
     { tipo: "legal", inicio: "2027-02-30", meses: 1 }, { tipo: "legal", meses: 1 }, { tipo: "legal", inicio: "2027-03-10", meses: 0 }, { tipo: "legal", inicio: "2027-03-10", meses: 601 }, { tipo: "legal", inicio: "2027-03-10", meses: 1.5 }, { tipo: "legal", inicio: "2027-03-10", meses: Infinity },
@@ -223,7 +225,7 @@ test("garantia: tipo legal, contratual ou estendida; fim OU meses (nunca os dois
   for (const r of ruins) await rejeita(D.criarGarantia(it.id, r), regra, JSON.stringify(r));
   await D.criarGarantia(it.id, { tipo: "contratual", inicio: "2027-03-10", meses: 600, quem: "q".repeat(120) });
   await rejeita(D.criarGarantia("fantasma", { tipo: "legal", inicio: "2027-03-10", meses: 3 }), regra, "garantia de item que não existe");
-  assert.equal((await D.listarGarantias(it.id)).length, 7);
+  assert.equal((await D.listarGarantias(it.id)).length, 5);   // eram 7 antes de M10: as duas garantias legais a mais foram para outros itens
 });
 
 // ---------- Comprovante ----------
@@ -562,4 +564,16 @@ test("CA-14 base: com tudo guardado, contar() devolve a contagem de cada loja se
   const s = await D.situacao("gratis");
   assert.deepEqual(s, { limite: 5, itens: 0, podeCadastrar: true });
   assert.deepEqual(await D.situacao("pago"), { limite: null, itens: 0, podeCadastrar: true });
+});
+
+test("M10: Dados.criarGarantia recusa a segunda garantia legal do mesmo item, com o mesmo erro do backup; outros tipos e outros itens seguem", async () => {
+  const { D, API } = novo();
+  const a = await D.criarItem(COMPRA, { plano: "pago" }), b = await D.criarItem(COMPRA, { plano: "pago" });
+  await D.criarGarantia(a.id, { tipo: "legal", inicio: "2027-03-10", meses: 3 });
+  await rejeita(D.criarGarantia(a.id, { tipo: "legal", inicio: "2027-04-10", meses: 3 }), (e) => e.regra === true && e.detalhe === Idioma.t("armazenamento.erro.legal-repetida"));
+  await D.criarGarantia(a.id, { tipo: "contratual", inicio: "2027-03-10", meses: 12 });
+  await D.criarGarantia(b.id, { tipo: "legal", inicio: "2027-03-10", meses: 3 });
+  assert.equal((await D.listarGarantias(a.id)).filter((g) => g.tipo === "legal").length, 1);
+  const T = { criadoEm: 1700000000000, atualizadoEm: 1700000000000 }, gl = (id) => ({ id, itemId: "a1", tipo: "legal", inicio: "2027-03-10", meses: 3, ...T });
+  assert.throws(() => API.prepararImportacao({ itens: [{ id: "a1", texto: "x", ...T }], garantias: [gl("g1"), gl("g2")] }), (e) => e.detalhe === Idioma.t("armazenamento.erro.legal-repetida"), "o backup diz o mesmo");
 });

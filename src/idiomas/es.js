@@ -155,6 +155,7 @@
   "armazenamento.erro.copia": "",
   "armazenamento.erro.desfazer-existe": "",
   "dados.limite": "",
+  "dados.limite-restaurar": "",
   "dados.erro.tipo": "",
   "dados.erro.duravel": "",
 

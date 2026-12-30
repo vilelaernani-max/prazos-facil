@@ -34,6 +34,16 @@ Pacote, textos e bordas. Sem dependência nova, sem token novo, formato do backu
 - **Documentos e CI (21, 26):** o CI roda em PR que muda o que os testes leem em `docs/` e nos `.md`; README, spec e ficha da Play sem preço velho, com o limite do grátis e sem dizer que a cobrança "ainda não existe".
 - **Só apontado, sem mudar:** 6, 15, 38 (desenho do aviso), 14 (decisão já escrita), 18 (código morto), 19, 20, 36, 37: ver `docs/decisoes.md`.
 
+## Revisão do atacante nas levas A, B e C (30/12/2026, ainda na 0.1.1: a versão não subiu)
+Sem dependência nova, sem token novo, formato do backup igual. Cada item com teste que falhava antes (`tests/plano.test.mjs`, `cobranca-real`, `drive`, `dados`, `leva-b`, `leva-c`; mutações LR1 a LR13).
+- **Relógio (M1):** `maior` e `play.em` nunca passam de `PISO + 730 dias` por conferência com a Play: dez conferências com o relógio em 2099 não deixam mais o pago offline até 2037.
+- **Celular novo (M2, B3):** trocar de ciclo sem saber qual é o atual manda à Play o token da compra conhecida; se ela ainda disser "já assina", o app não responde "aprovada" (`plano.ja-assina-sem-ciclo`). O ciclo do recibo segue não descobrível na restauração (ver `docs/decisoes.md`).
+- **Drive (B7):** queda de rede no meio do envio e resposta 2xx ilegível dizem "pode já estar no Drive"; a leitura não mudou.
+- **Restaurar no grátis acima de 5 itens (B8):** a frase diz o limite, que nada foi restaurado e que quem já assina toca em Restaurar assinatura antes.
+- **Garantia legal (M10):** `Dados.criarGarantia` recusa a segunda legal do mesmo item. **Endereços (M12):** `srcset`, `cite` e `longdesc` entram na lista.
+- **Texto:** "toque em Gerenciar ou cancelar na Google Play" reescrito. Teste novo da oferta só com teste grátis (MA2).
+- **Testes antigos ajustados por mudança de comportamento:** `cobranca-real` (M2: antes "aprovada" sem ciclo), `drive` (envio: "incerto" no lugar de "sem-rede" e "resposta"), `dados` (a garantia legal repetida foi para outro item; 7 viram 5 garantias), `leva-b` e e2e `leva-b` (frase nova do B8).
+
 ## 0.1.0 — 2026-12-28
 Nasce do APP-MOLDE 0.13.0. Spec em `docs/spec/0.1.0.md`, plano em `docs/plano.md`.
 - **Nome:** o molde vira "Prazos Fácil" (`prazos-facil`): `package.json`, manifest, título e marca do `index.html` e do `404.html`, `PREFIXO` do `sw.js`, `APP` e `PREFIXO_APP`, banco IndexedDB `prazos-facil`, `aria-label` dos ícones, README, DESIGN e CLAUDE.md. O backup nasce com `"app": "prazos-facil"`.

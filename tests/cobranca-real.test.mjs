@@ -240,13 +240,23 @@ t("M2: cancelar na folha da Play (reject USER_CANCELED, code \"1\" em texto) nã
 t("M2: quem já assina e toca Assinar em aparelho novo (ITEM_ALREADY_OWNED, code \"7\") é conferido e fica ativo; se a Play não mostrar a assinatura, a frase não diz 'Nada foi cobrado'", async () => {
   const ap = aparelho({ jaAssina: true, compras: ["x"] }); guardar(ap, SEM_PLANO);
   await ap.P.iniciar();
-  igual(await ap.P.assinar("anual"), { resultado: "aprovada" });
+  igual(await ap.P.assinar("anual"), { resultado: "erro", mensagem: ap.P.texto("plano.ja-assina-sem-ciclo") });   // mudou (Muse M2): antes dizia "aprovada" sem saber o ciclo; a conta fica ativa (restaurada), mas nada é dado por trocado
   assert.equal(ap.P.estado().estado, "ativo");
   const vazio = aparelho({ jaAssina: true, compras: [] }); guardar(vazio, SEM_PLANO);
   await vazio.P.iniciar();
   const r = await vazio.P.assinar("anual");
   assert.deepEqual([r.resultado, r.mensagem], ["erro", vazio.P.texto("plano.ja-assina")]);
   assert.doesNotMatch(r.mensagem, /Nada foi cobrado/);
+});
+
+t("Muse M2: celular novo, a conta assina o mensal e o recibo local não diz o ciclo: assinar o anual manda o token da compra à Play (troca) e, se ela ainda disser código 7, não responde 'aprovada' no escuro", async () => {
+  const ap = aparelho({ jaAssina: true, compras: ["x"] }); guardar(ap, SEM_PLANO);
+  await ap.P.iniciar();
+  assert.equal(ap.P.estado().estado, "ativo");
+  assert.equal(ap.P.estado().ciclo, undefined, "a peça real não traz a oferta: o ciclo é desconhecido");
+  const r = await ap.P.assinar("anual");
+  assert.match(ap.subscribes[0] || "", /oldPurchaseToken\W+tok-1/, "o pedido leva o token da compra conhecida: " + ap.subscribes[0]);
+  assert.deepEqual([r.resultado, r.mensagem], ["erro", ap.P.texto("plano.ja-assina-sem-ciclo")], JSON.stringify(r));
 });
 
 t("M3: o prazo de espera do evento não responde 'iniciada' enquanto o acknowledge ainda termina (aprovada chega depois do prazo)", async () => {

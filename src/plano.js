@@ -21,6 +21,7 @@
   // Defesa do relógio (sem servidor): PISO é a data desta compilação (tests/plano.test.mjs exige que seja a do topo do CHANGELOG; mudar a cada versão).
   var PISO = "2026-12-30";
   var SALTO_MAXIMO = 400;   // um dia visto mais de 400 dias além do último não vira o novo "maior" (2099 não pode ficar guardado)
+  var VIDA_DA_COMPILACAO = 730;   // nenhuma conferência com a Play leva `maior` e `play.em` além de PISO + 730 dias (M1): sem servidor não há relógio de confiança, então o teto é a data desta compilação (a Play só mantém app com atualização em dia); 10 conferências com o relógio em 2099 não prolongam o pago offline
   var GRACA_ATE = 3;        // dias de folga depois do fim da assinatura que a Play informou: depois disso, sem conferir, volta a "gratis" (decisão do gerente de 29/12/2026, docs/decisoes.md)
   var DIAS_SEM_FIM = 35;    // sem data de fim da Play: o pago vale até 35 dias depois da última conferência com a Play
   var DIAS_SEM_FIM_ANUAL = 370;   // idem, no plano anual (o ano pago mais a mesma folga de 5 dias)
@@ -99,9 +100,9 @@
     // A Play disse que a assinatura vale: a data de hoje do aparelho é aceita, e o `maior` passa a ser ela, limitada ao piso da compilação e ao fim informado + a graça.
     // Um relógio adiantado uma vez não prende mais o plano (nem deixa no grátis quem acabou de pagar). Resposta "nenhuma" não mexe no `maior`.
     // Relógio fora do salto (2099): a data do aparelho não vale inteira; avança no máximo SALTO_MAXIMO por conferência (e nada no primeiro uso), para o 2099 não ficar guardado.
-    if (resposta.estado !== "nenhuma") { var dia0 = relogioSuspeito(r, hoje) ? (registroValido(reg) ? menor(hoje, maisDias(r.maior, SALTO_MAXIMO)) : r.maior) : hoje; r = Object.assign({}, r, { maior: maior(PISO, ehData(resposta.ate) ? menor(dia0, maisDias(resposta.ate, GRACA_ATE)) : dia0) }); }
+    if (resposta.estado !== "nenhuma") { var dia0 = relogioSuspeito(r, hoje) ? (registroValido(reg) ? menor(hoje, maisDias(r.maior, SALTO_MAXIMO)) : r.maior) : hoje; r = Object.assign({}, r, { maior: maior(PISO, menor(ehData(resposta.ate) ? menor(dia0, maisDias(resposta.ate, GRACA_ATE)) : dia0, maisDias(PISO, VIDA_DA_COMPILACAO))) }); }
     // Mais de SALTO_MAXIMO dias parado: a Play respondeu, então a data do aparelho passa a valer (senão o aviso de relógio errado nunca mais sairia). Só avança, nunca recua.
-    else if (relogioSuspeito(r, hoje)) r = Object.assign({}, r, { maior: hoje });
+    else if (relogioSuspeito(r, hoje)) r = Object.assign({}, r, { maior: maior(r.maior, menor(hoje, maisDias(PISO, VIDA_DA_COMPILACAO))) });
     play = { estado: resposta.estado, em: r.maior };   // relógio absurdo não vira a data da última conferência
     if (ehData(resposta.ate)) play.ate = resposta.ate;
     if (resposta.plano === "mensal" || resposta.plano === "anual") play.plano = resposta.plano;
@@ -241,7 +242,8 @@
       if (res === "jatem") return X.restaurar().then(function (rest) {
         if (!rest.achou) return { resultado: "erro", mensagem: t("plano.ja-assina") };
         var ciclo = X.estado().ciclo;
-        return ciclo && ciclo !== plano ? { resultado: "erro", mensagem: t("plano.ja-assina-outro") } : { resultado: "aprovada" };   // a conta assina o OUTRO ciclo e nada foi trocado: nunca "aprovada"
+        if (!ciclo) return { resultado: "erro", mensagem: t("plano.ja-assina-sem-ciclo") };   // não sabemos qual ciclo a conta assina: nunca "aprovada" no escuro
+        return ciclo !== plano ? { resultado: "erro", mensagem: t("plano.ja-assina-outro") } : { resultado: "aprovada" };   // a conta assina o OUTRO ciclo e nada foi trocado: nunca "aprovada"
       });   // a Play diz que esta conta já assina (código 7): confere em vez de dar erro
       if (ehObj(r) && r.confirmacao === true) {   // a compra foi feita; só o acknowledge falhou. Se a peça já a tem nos recibos, o plano fica pago (quem pagou não fica como grátis)
         if (r.comprada === true) { guardarResposta({ estado: "ativo", ate: r.ate, plano: r.plano || plano }); return { resultado: "erro", confirmacao: true, mensagem: t("plano.compra-liberada") }; }
@@ -344,7 +346,7 @@
           if (!nossa(tr) || emAnalise(tr) || encerrada(tr)) return;
           var guardado = ler(armazenamento()), viva = guardado && guardado.play && guardado.play.estado !== "nenhuma" ? guardado.play.plano : undefined;
           var ciclo = cicloDe(tr) || viva, tk = (tr.nativePurchase && tr.nativePurchase.purchaseToken) || rc.purchaseToken;
-          if (ciclo && ciclo !== plano && tk) token = tk;
+          if ((!ciclo || ciclo !== plano) && tk) token = tk;   // ciclo desconhecido (a transação local da peça não traz a oferta, celular novo): manda o token mesmo assim; sem ele a Play responde "já assina" (código 7) e nada troca
         });
       });
       return token ? { googlePlay: { oldPurchaseToken: token, replacementMode: plano === "anual" ? "IMMEDIATE_WITH_TIME_PRORATION" : "DEFERRED" } } : undefined;

@@ -139,7 +139,7 @@
         if (!res || typeof res.status !== "number") throw erro("resposta");
         if (res.status < 200 || res.status > 299) return falha(res).then(function (e) { throw e; });
         return res;
-      }, function (e) { if (e && e.drive) throw e; var x = erro("sem-rede"); x.pedidoSaiu = !!e && e.name === "AbortError"; throw x; });   // texto-tecnico: nome do erro do fetch quando o prazo acaba; o pedido já saiu, o resultado é desconhecido
+      }, function (e) { if (e && e.drive) throw e; var x = erro("sem-rede"); x.pedidoSaiu = true; throw x; });   // o fetch falhou depois de começar (queda de rede, prazo que acabou): o pedido pode ter chegado, o resultado é desconhecido
     }
     function json(res) {
       var cab = Number(res.headers && res.headers.get && res.headers.get("content-length"));
@@ -194,8 +194,9 @@
         "\r\n--" + b + "\r\nContent-Type: application/json\r\n\r\n" + texto + "\r\n--" + b + "--";   // texto-tecnico: corpo multipart do envio
       return entrar().then(function () {
         return chamar("POST", "/upload/drive/v3/files?uploadType=multipart&fields=id,name", { tipo: "multipart/related; boundary=" + b, corpo: corpo, prazo: 120000 }).catch(function (e) { throw e.pedidoSaiu ? erro("incerto") : e; });   // demorou: a cópia pode ter sido criada; nunca dizer "nada foi alterado"
-      }).then(json).then(function (v) {
-        if (typeof v.id !== "string" || !ID_ARQUIVO.test(v.id) || v.name !== nome) throw erro("resposta");
+      }).then(function (res) {   // 2xx: o Google criou a cópia; resposta ilegível ou estranha não prova que nada foi criado
+        return json(res).then(function (v) { if (typeof v.id !== "string" || !ID_ARQUIVO.test(v.id) || v.name !== nome) throw erro("resposta"); return v; }).catch(function (e) { throw e && e.codigo === "resposta" ? erro("incerto") : e; });
+      }).then(function (v) {
         loja.gravar(K_ULTIMO, String(agora));
         return limpar(v.id).then(function (apagadas) { return { id: v.id, em: agora, apagadas: apagadas }; });
       });

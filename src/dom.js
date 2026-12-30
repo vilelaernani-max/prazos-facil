@@ -1,7 +1,7 @@
 // Monta elementos só com textContent e atributos, nunca com HTML em texto (texto do usuário e do catálogo entra escapado).
 // Uso: Dom.el("button", { type: "button", classe: "btn", texto: Idioma.t("chave"), onclick: fn }, filho1, filho2)
 (function (raiz) {
-  var URL_ATTR = /^(href|src|action|formaction|poster|data|ping|background|xlink:href)$/i;
+  var URL_ATTR = /^(href|src|srcset|action|formaction|poster|data|ping|background|cite|longdesc|xlink:href)$/i;
   // Nos atributos de endereço entram os do app (#, /, ./, https://), mailto:, tel: e blob: (arquivo que o app mesmo criou).
   function enderecoDeAtributo(v) { return endereco(v) || (/^(?:mailto:|tel:|blob:)/.test(v) && !/[\u0000-\u0020\u007f-\u009f\u2028\u2029\u200b-\u200f\u202a-\u202e\u2060-\u2064\ufeff]/.test(v)); }
   function el(tag, atributos) {

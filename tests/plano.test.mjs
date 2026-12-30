@@ -598,3 +598,44 @@ test("Muse 2 e 34: a peça não traz a oferta no recibo; o ciclo guardado na com
   const volta = Plano.aplicarResposta(anual, { estado: "nenhuma" }, HOJE);
   assert.equal(volta.play.plano, undefined, "sem assinatura: o ciclo não fica");
 });
+
+// ---------- Auditoria da Muse, correções da leva de revisão (30/12/2026) ----------
+test("M1: o teto de avanço vale no TOTAL: 10 conferências com o relógio em 2099 (ou passos de 399 dias em cadeia) nunca levam maior e play.em além de PISO + 730 dias", () => {
+  const teto = dia(730, Plano.PISO);
+  let r = Plano.aplicarResposta(null, { estado: "ativo", plano: "mensal" }, "2027-01-10");
+  for (let i = 0; i < 10; i++) r = Plano.aplicarResposta(r, { estado: "ativo", plano: "mensal" }, "2099-01-01");
+  assert.ok(r.maior <= teto && r.play.em <= teto, "2099 x10: " + JSON.stringify(r));
+  let c = Plano.aplicarResposta(null, { estado: "ativo", plano: "mensal" }, "2027-01-10");
+  for (let i = 0, h = "2027-01-10"; i < 30; i++) { h = dia(399, h); c = Plano.aplicarResposta(c, { estado: "ativo", plano: "mensal" }, h); }
+  assert.ok(c.maior <= teto && c.play.em <= teto, "passos de 399 dias: " + JSON.stringify(c));
+  assert.equal(sit(r, dia(40, teto)).plano, "gratis", "com o relógio certo, quem cancelou e segue offline deixa de ser pago no mais tardar 35 dias depois do teto (antes: 2037)");
+  assert.equal(sit(c, dia(40, teto)).plano, "gratis");
+  const ok = Plano.aplicarResposta(null, { estado: "ativo", plano: "mensal" }, dia(100, Plano.PISO));
+  assert.equal(ok.maior, dia(100, Plano.PISO), "uma data dentro do teto continua valendo inteira");
+  const nenhuma = Plano.aplicarResposta({ v: 1, maior: Plano.PISO }, { estado: "nenhuma" }, "2099-01-01");
+  assert.ok(nenhuma.maior <= teto, "resposta 'nenhuma' com relógio absurdo também respeita o teto: " + nenhuma.maior);
+});
+
+test("M2: com o ciclo da assinatura desconhecido (celular novo), assinar o outro ciclo manda o token da compra conhecida à Play; a troca vale, e o 'já assina' sem ciclo conhecido nunca vira 'aprovada'", async () => {
+  const a = ambiente(); guardar(a, { v: 1, maior: HOJE, play: { estado: "nenhuma", em: HOJE } });
+  const semOferta = { transactions: [{ products: [{ id: Plano.ASSINATURA }], state: "approved", isPending: false, nativePurchase: { purchaseToken: "tok-x" } }] };
+  const f = pecaFalsa({ ofertas: OFERTAS_LANC(), receipts: [semOferta], erroDoPedido: { code: "7", message: "owned" } });
+  Plano.usarLoja(Plano.criarLoja(f.raiz));
+  const r = await Plano.assinar("anual");
+  assert.equal(JSON.stringify(f.chamadas.dados[0]), JSON.stringify({ googlePlay: { oldPurchaseToken: "tok-x", replacementMode: "IMMEDIATE_WITH_TIME_PRORATION" } }), "o token vai mesmo sem saber o ciclo");
+  assert.deepEqual([r.resultado, r.mensagem], ["erro", Plano.texto("plano.ja-assina-sem-ciclo")], JSON.stringify(r));
+  assert.doesNotMatch(Plano.texto("plano.ja-assina-outro") + Plano.texto("plano.ja-assina-sem-ciclo"), /toque em Gerenciar ou cancelar na Google Play/i, "a frase antiga era ambígua");
+});
+
+test("MA2: se só existe a oferta de teste grátis do ciclo, ela nunca é escolhida: sem preço, sem pedido à Play", async () => {
+  const soGratis = [
+    { id: "mensal@gratis", pricingPhases: [faseP("P7D", "R$ 0,00", 0, 1), faseP("P1M", "R$ 49,90", 49900000)] },
+    { id: "anual@gratis", pricingPhases: [faseP("P7D", "R$ 0,00", 0, 1), faseP("P1Y", "R$ 479,04", 479040000)] }
+  ];
+  const f = pecaFalsa({ ofertas: soGratis });
+  const loja = Plano.criarLoja(f.raiz);
+  assert.deepEqual((await loja.consultar()).precos, {}, "nenhum preço sai de uma oferta com fase grátis");
+  assert.equal((await loja.comprar("mensal")).resultado, "erro");
+  assert.equal((await loja.comprar("anual")).resultado, "erro");
+  assert.deepEqual(f.chamadas.pedidos, [], "nenhum pedido foi feito");
+});

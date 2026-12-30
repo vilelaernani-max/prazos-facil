@@ -63,7 +63,7 @@ test("B25: restaurar 6 itens no plano grátis é recusado na tela e nada muda", 
     await restaurar(p, arquivo({ itens }));
     await p.waitForSelector("#btn-substituir");
     await p.click("#btn-substituir");
-    await p.waitForFunction(() => /plano grátis guarda até 5/.test(document.getElementById("status").textContent));
+    await p.waitForFunction(() => /plano grátis guarda \(até 5\)/.test(document.getElementById("status").textContent) && /Restaurar assinatura/.test(document.getElementById("status").textContent));
     assert.equal(await p.getAttribute("#status", "role"), "alert");
     assert.equal(await p.evaluate(async () => (await Armazenamento.contar()).itens), 0);
   } finally { await contexto.close(); }

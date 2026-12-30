@@ -286,7 +286,7 @@
   }
   function porData(a, b) { return b.atualizadoEm - a.atualizadoEm || (a.id < b.id ? -1 : 1); }
   function mudou(msg) { var e = new Error(msg); e.mudouEmOutraAba = true; return e; }
-  function semLimite(max) { var e = erro(t("dados.limite", { max: max })); e.limite = true; return e; }
+  function semLimite(max, chave) { var e = erro(t(chave || "dados.limite", { max: max })); e.limite = true; return e; }
 
   api.lerItem = function (id) {
     return transacao("readonly", function (s, falhar, saida) { aoLer(s.get(id), falhar, function (r) { saida.v = r || null; }); });
@@ -475,7 +475,7 @@
           if (assinaturaTudo(agora) !== opcoes.esperado) throw mudou(t("backup.restaurar-mudou"));
         }
         // Plano grátis (opcoes.limite): o arquivo não traz mais itens do que o limite, salvo se a pessoa já tem mais (veio do pago: mantém o que cadastrou, como no Desfazer).
-        if (opcoes && opcoes.limite !== undefined && opcoes.limite !== null && pacote.itens.length > Math.max(opcoes.limite, atuais[0].length)) throw semLimite(opcoes.limite);
+        if (opcoes && opcoes.limite !== undefined && opcoes.limite !== null && pacote.itens.length > Math.max(opcoes.limite, atuais[0].length)) throw semLimite(opcoes.limite, "dados.limite-restaurar");
         var rev = Math.max.apply(null, [Date.now()].concat([].concat.apply([], atuais).map(function (a) { return a.rev || 0; })));
         LOJAS.forEach(function (l) { L(l).clear(); });
         LOJAS.forEach(function (l) { (pacote[l] || []).forEach(function (it) { L(l).put(Object.assign({}, it, { rev: ++rev })); }); });

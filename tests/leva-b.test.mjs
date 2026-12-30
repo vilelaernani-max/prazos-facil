@@ -59,7 +59,7 @@ test("B25: restaurar no plano grátis não passa de 5 itens (salvo quem já tem 
   const Dados = (await import("./apoio/banco-falso.mjs")).carregarDados(API);
   const cem = API.prepararImportacao({ itens: Array.from({ length: 100 }, (_, i) => it("i" + i)) });
   const ass = (await API.contarTudo()).assinatura;
-  await assert.rejects(Dados.restaurar(cem, ass, "gratis"), (e) => e.limite === true);
+  await assert.rejects(Dados.restaurar(cem, ass, "gratis"), (e) => e.limite === true && /plano gr[áa]tis guarda \(at[ée] 5\)/.test(e.message) && /Restaurar assinatura/.test(e.message) && /nada foi restaurado/.test(e.message), "B8: a frase diz o limite, que nada mudou e o que fazer quem já paga");
   assert.equal((await API.contarTudo()).itens, 0, "nada foi trocado");
   const cinco = API.prepararImportacao({ itens: Array.from({ length: 5 }, (_, i) => it("c" + i)) });
   assert.equal(await Dados.restaurar(cinco, ass, "gratis"), 5);

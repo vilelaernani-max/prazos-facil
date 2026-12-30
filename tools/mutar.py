@@ -988,6 +988,19 @@ M=[
  ("LB10 restaurar sem avisar lista futura","src/app.js","futuras = a && a.extras && a.extras.length ?","futuras = false ?","lb"),
  ("LB11 restaurar engole falha das decisões vistas","src/app.js",'(guardou ? "" : " " + t("restauro.vistas-nao-guardadas")), !guardou)','"", false)',"lb"),
  ("LB12 rascunho não avisa quando falha","src/rascunho.js","if (!avisou && raiz.document.dispatchEvent)","if (false)","lb"),
+ ("LR1 teto total do relógio fora (M1)","src/plano.js","maior(PISO, menor(ehData(resposta.ate) ? menor(dia0, maisDias(resposta.ate, GRACA_ATE)) : dia0, maisDias(PISO, VIDA_DA_COMPILACAO)))","maior(PISO, ehData(resposta.ate) ? menor(dia0, maisDias(resposta.ate, GRACA_ATE)) : dia0)","rv1"),
+ ("LR2 resposta 'nenhuma' sem o teto (M1)","src/plano.js","maior(r.maior, menor(hoje, maisDias(PISO, VIDA_DA_COMPILACAO)))","hoje","rv1"),
+ ("LR3 ciclo desconhecido não manda o token (M2)","src/plano.js","if ((!ciclo || ciclo !== plano) && tk) token = tk;","if (ciclo && ciclo !== plano && tk) token = tk;","rv1"),
+ ("LR4 'já assina' sem ciclo vira aprovada (M2)","src/plano.js","if (!ciclo) return { resultado: \"erro\", mensagem: t(\"plano.ja-assina-sem-ciclo\") };","","rv1"),
+ ("LR5 queda de rede no envio volta a 'sem-rede' (B7)","src/drive.js","x.pedidoSaiu = true; throw x;","x.pedidoSaiu = !!e && e.name === \"AbortError\"; throw x;","rv1"),
+ ("LR6 2xx ilegível no envio volta a 'resposta' (B7)","src/drive.js","throw e && e.codigo === \"resposta\" ? erro(\"incerto\") : e;","throw e;","rv1"),
+ ("LR7 restaurar acima do limite com a frase seca (B8)","src/armazenamento.js","semLimite(opcoes.limite, \"dados.limite-restaurar\")","semLimite(opcoes.limite)","rv1"),
+ ("LR8 oferta com fase grátis escolhida (MA2)","src/plano.js","f.billingPeriod === PERIODO[plano] && semGratis(o); });","f.billingPeriod === PERIODO[plano]; });","rv1"),
+ ("LR9 criarGarantia aceita a segunda legal (M10)","src/dados.js","if (l.some(function (g) { return g.tipo === \"legal\"; })) throw regra(","if (false) throw regra(","rv1"),
+ ("LR10 Dom sem srcset (M12)","src/dom.js","(href|src|srcset|action","(href|src|action","rv1"),
+ ("LR11 Dom sem cite e longdesc (M12)","src/dom.js","|cite|longdesc|","|","rv1"),
+ ("LR12 Dom sem ping, background e data (M12)","src/dom.js","|poster|data|ping|background|","|poster|","rv1"),
+ ("LR13 frase ambígua de volta (Gerenciar ou cancelar)","src/idiomas/sob-demanda/plano.js","Para mudar de ciclo, abra a assinatura na Google Play pelo botão Gerenciar ou cancelar, aqui na tela. Se a Play não oferecer a troca, cancele a atual e assine o outro ciclo quando o período pago terminar.","Para mudar de ciclo, toque em Gerenciar ou cancelar na Google Play.","rv1"),
 ]
 res=[]
 only=sys.argv[1:] 
@@ -1068,6 +1081,9 @@ for nome,arq,a,b,suites in M:
             r=subprocess.run("node --test --test-concurrency=1 tests/e2e/drive.e2e.mjs 2>&1 | grep -E '^not ok' ",shell=True,cwd=d,capture_output=True,text=True)
             nots=r.stdout.strip().split("\n") if r.stdout.strip() else []
             out.append("e2e: "+(str(len(nots))+" falhas, ex.: "+nots[0][:110] if nots else "PASSOU (não pegou)"))
+    if suites=="rv1":   # revisão das levas A, B e C (30/12/2026): precisa de CDV_PURCHASE_DIR com a peça real
+        r=subprocess.run("CDV_PURCHASE_DIR=${CDV_PURCHASE_DIR:-/tmp/cdv/package} node --import ./tests/apoio/preparo.mjs --test tests/plano.test.mjs tests/cobranca-real.test.mjs tests/drive.test.mjs tests/dados.test.mjs tests/leva-b.test.mjs tests/leva-c.test.mjs 2>&1 | grep -E '^not ok' ",shell=True,cwd=d,capture_output=True,text=True)
+        out.append("unit: "+(r.stdout.strip().replace("\n"," | ")[:150] or "PASSOU (não pegou)"))
     if suites=="lb":   # leva B da Muse
         r=subprocess.run("node --import ./tests/apoio/preparo.mjs --test tests/leva-b.test.mjs tests/rascunho.test.mjs 2>&1 | grep -E '^not ok' ",shell=True,cwd=d,capture_output=True,text=True)
         out.append("unit: "+(r.stdout.strip().replace("\n"," | ")[:150] or "PASSOU (não pegou)"))
