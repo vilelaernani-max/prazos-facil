@@ -15,7 +15,8 @@ Prazos Fácil guarda no seu celular a nota de uma compra, a garantia (legal, con
 
 - Registre um chamado em poucos toques. Registrar chamado é sempre grátis.
 - Veja quando a garantia termina e os prazos prometidos, contados em dias úteis.
-- Receba aviso só quando há uma decisão a tomar.
+- Ao abrir, veja só o que pede uma decisão hoje.
+- Grátis: até 5 itens com garantia, e chamados sem limite. A assinatura (pela Google Play) libera itens ilimitados e o dossiê em PDF.
 - Funciona sem internet. Os dados ficam no aparelho; o backup é um arquivo seu.
 
 O app não dá aconselhamento jurídico. Os textos sobre garantia são informativos.

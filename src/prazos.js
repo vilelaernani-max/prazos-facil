@@ -121,8 +121,11 @@
       var inicio = ms(g.inicio) !== null ? g.inicio : ms(item.recebidoEm) !== null ? item.recebidoEm : null;
       if (inicio === null) return;
       // A estendida que começa no dia seguinte ao fim da contratual continua dela: os meses contam do fim da contratual (12 + 12 meses = 24 meses, sem ganhar um dia).
-      var emenda = g.tipo === "estendida" ? digitadas.map(function (c) { return c && c.tipo === "contratual" ? fimDigitado(c, item) : null; }).filter(function (f) { return f !== null && somarDias(f, 1) === inicio; })[0] : null;
-      var fim = fimDe(g, emenda || inicio);
+      // Os dois em meses: a conta é uma só, a partir do início da contratual (31/01 + 1 + 1 meses = 31/03, e não 28/03 pelo fim de fevereiro).
+      var contr = g.tipo === "estendida" ? digitadas.filter(function (c) { var f = c && c.tipo === "contratual" ? fimDigitado(c, item) : null; return f !== null && somarDias(f, 1) === inicio; })[0] : null;
+      var emenda = contr ? fimDigitado(contr, item) : null, iniC = contr ? (ms(contr.inicio) !== null ? contr.inicio : item.recebidoEm) : null;
+      var soMeses = contr && ms(contr.fim) === null && ms(g.fim) === null && inteiro(contr.meses) && contr.meses >= 1 && contr.meses <= MAX_MESES && inteiro(g.meses) && g.meses >= 1 && g.meses <= MAX_MESES;
+      var fim = soMeses ? somarMeses(iniC, contr.meses + g.meses) : fimDe(g, emenda || inicio);
       if (fim === null || fim < inicio) return;
       var r = { tipo: g.tipo, inicio: inicio, fim: fim };
       if (typeof g.id === "string" && g.id) r.id = g.id;   // duas garantias do mesmo tipo e do mesmo dia só se distinguem pelo id do registro

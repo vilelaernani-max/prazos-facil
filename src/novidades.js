@@ -24,7 +24,7 @@ function linhasDasNovidades(novidades, vista, atual) {
     .slice(0, 3);
 }
 // Devolve 'primeiro-uso', 'sem-mudanca', 'mostrou', 'nada-para-mostrar' ou 'falhou'.
-async function mostrarNovidades(versaoApp, { chave = PREFIXO + ':versao-vista', url = 'novidades.json', caixa, guardar, buscar, doc } = {}) {
+async function mostrarNovidades(versaoApp, { chave = PREFIXO + ':versao-vista', url = 'novidades.json', caixa, guardar, buscar, doc, prazo = 10000 } = {}) {
   let vista;
   try {
     guardar = guardar || localStorage; buscar = buscar || fetch; doc = doc || document; caixa = caixa || doc.getElementById('novidades'); // busca-ok: buscar é o fetch do JSON de novidades, sem termo digitado
@@ -33,12 +33,15 @@ async function mostrarNovidades(versaoApp, { chave = PREFIXO + ':versao-vista', 
   const gravar = () => { try { guardar.setItem(chave, versaoApp); } catch { /* sem espaço ou bloqueado: tenta de novo na próxima abertura */ } };
   if (!vista) { gravar(); return 'primeiro-uso'; }
   if (!versaoMaior(versaoApp, vista)) return 'sem-mudanca';
-  let novidades;
+  let novidades, timer;
   try {
-    const resposta = await buscar(url);
-    if (!resposta.ok) return 'falhou';
-    novidades = await resposta.json();
-  } catch { return 'falhou'; }
+    // Sem rede que responda a busca ficaria pendurada para sempre: depois do prazo vale 'falhou' e tenta de novo na próxima abertura.
+    const limite = new Promise((_, nok) => { timer = setTimeout(() => nok(new Error('prazo')), prazo); });   // texto-tecnico: erro interno que a tela nunca mostra
+    const resposta = await Promise.race([buscar(url), limite]);
+    if (!resposta.ok) { clearTimeout(timer); return 'falhou'; }
+    novidades = await Promise.race([resposta.json(), limite]);
+    clearTimeout(timer);
+  } catch { clearTimeout(timer); return 'falhou'; }
   if (!Array.isArray(novidades) || (novidades.length && !novidades.some(formatoCerto))) return 'falhou';
   const linhas = linhasDasNovidades(novidades, vista, versaoApp);
   if (!linhas.length || !caixa) { gravar(); return 'nada-para-mostrar'; }

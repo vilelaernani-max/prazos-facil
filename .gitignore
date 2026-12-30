@@ -8,3 +8,4 @@ dist-app/
 *.jks
 *.keystore
 *.base64.txt
+dist-web/

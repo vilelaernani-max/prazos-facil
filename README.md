@@ -1,12 +1,12 @@
 # Prazos Fácil
 
-Guarda nota, garantia e o diário de cada contato com empresa (protocolo, canal, prazo prometido) e avisa só quando há uma decisão a tomar. Para quem compra produto e contrata serviço, no celular, sem internet obrigatória. Versão 0.1.0, nascida do APP-MOLDE 0.13.0. Spec: `docs/spec/0.1.0.md`; plano: `docs/plano.md`; estado: `docs/estado.md`.
+Guarda nota, garantia e o diário de cada contato com empresa (protocolo, canal, prazo prometido) e avisa só quando há uma decisão a tomar. Para quem compra produto e contrata serviço, no celular, sem internet obrigatória. Versão 0.1.1, nascida do APP-MOLDE 0.13.0. Spec: `docs/spec/0.1.0.md`; plano: `docs/plano.md`; estado: `docs/estado.md`.
 
 ## O que o app faz hoje
 - Chamados (sempre grátis, sem limite), itens com garantias legal, contratual e estendida, comprovantes em foto ou PDF, prazo prometido em data ou em dias úteis, decisões do dia, "Pôr na minha agenda" (.ics), dossiê em PDF (plano pago), backup exportar e restaurar (com senha opcional).
 - Ajuda (`src/ajuda.js`) e Meus dados (baixar, apagar item, apagar tudo digitando APAGAR). Dados só neste aparelho; sem conta e sem login.
 - Política de privacidade e termos de uso em RASCUNHO, sem revisão de advogado: `docs/juridico/` (servidos pelo app e linkados na Ajuda).
-- Ainda não existem: cobrança pela Google Play, casca Android e backup no Drive (T-8 e T-9), a loja (Play e App Store).
+- Já existem, ainda sem publicar: cobrança pela Google Play e casca Android (T-8) e o backup no Drive (T-9, ligado só depois que o Ernani criar o projeto no Google). Plano grátis: 5 itens; chamado sem limite. Ainda não existem: a loja (Play e App Store) e o aviso fora do app (o app mostra as decisões ao abrir).
 
 ## Estrutura
 `src/` código · `tests/` testes (e2e em `tests/e2e/`) · `docs/spec/` critérios de aceite · `docs/juridico/` política e termos · `tools/` ícones e mutações · `fonts/`, `icones/`, `estilo.css` visual da família. Peças de uso raro (agenda, dossiê, Ajuda, páginas legais) ficam na lista `TARDIO` do `sw.js`, fora do `CASCO`.

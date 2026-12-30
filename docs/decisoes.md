@@ -2,6 +2,16 @@
 
 O que foi decidido e por quê. Só entra o que foi dito ou feito de fato. A mais nova no topo. As decisões do molde até a 0.13.0 estão no histórico do `CHANGELOG.md` e em `docs/REGRAS-NO-MOLDE.md`.
 
+## 2026-12-30: leva C da auditoria da Muse (o Ernani decide o que está marcado)
+- **Feito, reversível:** pacote web próprio (`--web`), notas ao advogado fora do pacote, "Apagar tudo" com as quatro contagens, soma de meses na garantia emendada, endereços de atributo só da lista, texto do plano pago sem "renova sozinha", prazo de 10 s nas novidades, filtro de caminhos do CI, README, spec e ficha da Play.
+- **DECISÃO (achado 6):** a garantia que venceu ontem some das "Decisões do dia" (o chamado com prazo vencido não some até ser resolvido). Menor correção proposta: manter a garantia por 1 dia depois do fim, com a frase "venceu ontem" (`falta >= -1` em `decisoesDoDia`). Sem notificação por desenho (só ao abrir).
+- **DECISÃO (achado 15):** o chamado não leva alarme na agenda (decidido na leva de contas: "o chamado segue sem alarme próprio") e dia passado não oferece agenda (R19). Alarme de 1 dia antes para o chamado é possível; é desenho de aviso.
+- **DECISÃO (achado 38):** a virada de dia refaz a tela sem aviso; o aviso "Já é dd/mm" existe em `VigiarDia` e não está ligado. Desenho de aviso.
+- **Já decidido (achado 14):** Carnaval e Corpus Christi não são feriado nacional por lei e ficam fora dos dias úteis (spec CA-3, Ajuda e `tests/prazos.test.mjs`); mudar isso é decisão do Ernani.
+- **Código morto (achado 18):** `src/erro.js` (`ErroResolvivel`) está no `index.html` e no CASCO e ninguém o chama.
+- **Não mudado:** 19 (a peça de compras é arquivo local do pacote; sem prazo no script, só travaria se o WebView nunca terminasse de ler o arquivo), 20 (o navegador também não põe prazo na busca que o service worker repassa), 36 e 37 (cobertura e documento de estado).
+- **Pacote no portão:** `pre-release.json` segue apontando o pacote do Android (`dist-app`); o web (`dist-web`) sai da mesma função e dos mesmos testes. O portão ainda não sabe de dois pacotes.
+
 ## 2026-12-30: leva B da auditoria da Muse (o Ernani decide o que está marcado)
 - **Feito, reversível:** teto das "já resolvi" em 2000; envio ao Drive com 120 s; escopo exato no login; restaurar no grátis até 5 itens (ou o que a pessoa já tem); garantia legal repetida recusa o backup; teto de comprovantes conta a senha (4/3: cabem cerca de 36 MB de comprovantes, não 48).
 - **DECISÃO (achado 4):** o plano pago só existe no Android e o Drive só carrega fora dele (o login do Google por janela não funciona na casca). Os textos já dizem "ainda não está ligado", então nada engana hoje, mas ninguém consegue usar o Drive do plano pago. Antes de ligar o `CLIENT_ID`: escolher o canal (cliente OAuth do tipo Android com plugin de login, que é dependência nova, ou vender o Drive também na web). Há uma trava em `tests/leva-b.test.mjs` (B4) que falha se o ID for ligado com os dois trincos de hoje.

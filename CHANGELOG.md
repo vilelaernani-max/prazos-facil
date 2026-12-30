@@ -22,6 +22,18 @@ Dados, backup e rede. Sem dependência nova, sem token novo, formato do backup i
 - **Comprovantes (17):** o teto de peso conta o backup com senha (4/3), para o que entra sempre exportar com senha.
 - **Não alterado, por decisão:** 4 (Drive x plano pago, só trava de portão), 13 (rascunho entre abas e relógio) e 40 (assinatura de arquivo): ver `docs/decisoes.md`.
 
+## Leva C da auditoria da Muse (30/12/2026, ainda na 0.1.1: a versão não subiu)
+Pacote, textos e bordas. Sem dependência nova, sem token novo, formato do backup igual. Cada item com teste que falhava antes: `tests/leva-c.test.mjs`, `tests/e2e/leva-c.e2e.mjs` (e uma asserção em `tests/e2e/plano.e2e.mjs`); mutantes plantados numa cópia (M1 a M8) são pegos.
+- **Pacote web (5, 30, 31):** `node tools/montar-web.mjs --web` monta `dist-web/` (só o que o app usa, mais `drive-retorno`, `_headers` e `.well-known/security.txt` sem a linha Canonical de exemplo); o que vai ao ar é essa pasta, nunca a raiz. A trava dos ganchos de teste agora barra `||=`, `??=`, método de objeto e nome montado por pedaços.
+- **Textos jurídicos (10):** o pacote (web e Android) leva política e termos como RASCUNHO, sem as notas `[Advogado: ...]` e sem a seção "Perguntas para o advogado"; o fonte as mantém.
+- **Apagar tudo (16):** a confirmação conta itens, garantias, chamados e comprovantes.
+- **Garantia emendada (39):** contratual e estendida em meses, uma depois da outra, somam os meses a partir do início da contratual (31/01 + 1 + 1 meses = 31/03, e não 28/03).
+- **Endereços (29):** `href`, `src`, `action`, `formaction` e afins só aceitam os endereços do app, `mailto:`, `tel:` e `blob:`; `data:` e `vbscript:` não entram, nem invisíveis.
+- **Plano (32):** quem já assina não lê mais "renova sozinha" (pode ter cancelado na Play): "A renovação e o cancelamento ficam na Google Play, em Gerenciar assinatura."
+- **Novidades (35):** a busca tem prazo de 10 s.
+- **Documentos e CI (21, 26):** o CI roda em PR que muda o que os testes leem em `docs/` e nos `.md`; README, spec e ficha da Play sem preço velho, com o limite do grátis e sem dizer que a cobrança "ainda não existe".
+- **Só apontado, sem mudar:** 6, 15, 38 (desenho do aviso), 14 (decisão já escrita), 18 (código morto), 19, 20, 36, 37: ver `docs/decisoes.md`.
+
 ## 0.1.0 — 2026-12-28
 Nasce do APP-MOLDE 0.13.0. Spec em `docs/spec/0.1.0.md`, plano em `docs/plano.md`.
 - **Nome:** o molde vira "Prazos Fácil" (`prazos-facil`): `package.json`, manifest, título e marca do `index.html` e do `404.html`, `PREFIXO` do `sw.js`, `APP` e `PREFIXO_APP`, banco IndexedDB `prazos-facil`, `aria-label` dos ícones, README, DESIGN e CLAUDE.md. O backup nasce com `"app": "prazos-facil"`.

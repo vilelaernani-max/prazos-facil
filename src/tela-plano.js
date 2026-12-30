@@ -37,7 +37,7 @@
         if (s.estado === "carencia") corpo.appendChild(el("p", { classe: "dica", id: "plano-carencia", texto: t("plano.carencia") }));
         if (s.precisaConectar) corpo.appendChild(el("p", { classe: "dica", id: "plano-conectar", texto: acabou ? t("plano.conectar-periodo", { data: dataTela(s.ate) }) : t("plano.conectar") }));
         botao(t("plano.gerenciar"), "primario", "plano-gerenciar", function () { P.gerenciar().then(function (ok) { if (!saiu && !ok) dizer(t("plano.abra-play"), false); }); });
-        corpo.appendChild(el("p", { classe: "dica", texto: t("plano.renova") }));
+        corpo.appendChild(el("p", { classe: "dica", id: "plano-renova-pago", texto: t("plano.renova-pago") }));   // quem já assina pode ter cancelado na Play: o app não sabe, então não afirma que renova
         if (s.precisaConectar) botao(t("plano.conferir"), "", "plano-conferir", conferir);
         return;
       }

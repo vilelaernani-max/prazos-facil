@@ -320,7 +320,7 @@
           assinatura = a;
           return raiz.Armazenamento.contarTudo().then(function (c) {
             if (c.total === 0) throw new Error(t("itens.nada-apagar"));
-            return t("dados.descricao-apagar", { itens: t("itens.contagem", { n: c.itens }), chamados: t("chamados.contagem", { n: c.chamados }) });
+            return t("dados.descricao-apagar", { itens: t("itens.contagem", { n: c.itens }), garantias: t("garantias.contagem", { n: c.garantias }), chamados: t("chamados.contagem", { n: c.chamados }), comprovantes: t("comprovantes.contagem", { n: c.comprovantes }) });
           });
         });
       },

@@ -17,6 +17,14 @@ on:
       - '!marca-*/**'
       - 'CHANGELOG.md'
       - 'DESIGN.md'
+      # o que os testes LEEM dentro de docs/ e dos .md (textos jurídicos, preços, lista do que fica no aparelho, README, CLAUDE.md, estado, android e a spec): mudar um deles precisa rodar a suíte
+      - 'docs/juridico/**'
+      - 'docs/*.json'
+      - 'docs/android.md'
+      - 'docs/estado.md'
+      - 'docs/spec/0.1.0.md'
+      - 'README.md'
+      - 'CLAUDE.md'
   workflow_dispatch:
   workflow_call:   # o android.yml chama estes mesmos testes antes de gerar qualquer pacote (needs: testes)
 permissions:

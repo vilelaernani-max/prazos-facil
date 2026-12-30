@@ -93,6 +93,9 @@ for (const tela of TELAS.filter((t) => ["celular-320", "celular-390", "desktop-1
         assert.match(await pagina.textContent("#plano-status"), /Assinatura ativa/);
         assert.equal(await pagina.locator("#plano-assinar-mensal").count(), 0, "pago não vê o botão de assinar");
         assert.ok(await pagina.locator("#plano-gerenciar").isVisible());
+        const cartao = await pagina.textContent("#cartao-plano");   // leva C, achado 32: quem já assina pode ter cancelado na Play; o app não sabe, então não promete renovação
+        assert.doesNotMatch(cartao, /renova sozinha/);
+        assert.match(cartao, /ficam na Google Play, em Gerenciar assinatura/);
         assert.deepEqual((await medirLayout(pagina)).fora, []);
         await pagina.screenshot({ path: path.join(SAIDA, `plano-android-pago-${tela.nome}-${tema}.png`), animations: "disabled", fullPage: true });
         assert.deepEqual(problemas, []);
