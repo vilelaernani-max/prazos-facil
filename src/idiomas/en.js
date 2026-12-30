@@ -15,6 +15,7 @@
   "aviso-falado.nasce-com-texto": "",
 
   "pular.texto": "",
+  "abertura.frase": "",
 
   "tema.titulo": "",
   "tema.claro": "",

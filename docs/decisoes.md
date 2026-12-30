@@ -16,7 +16,7 @@ O que foi decidido e por quê. Só entra o que foi dito ou feito de fato. A mais
 - **Garantia (25/12):** três tipos, legal, contratual e estendida. Texto de lei só com advogado, em RASCUNHO.
 - **Aviso (27/12):** "Pôr na minha agenda" (arquivo de agenda) mais a lista "Decisões do dia" ao abrir o app.
 - **Prazo prometido (27/12):** a pessoa digita a data ou "em N dias úteis"; o app calcula e mostra a data para conferir.
-- **Nome (27/12):** "Prazos Fácil", provisório, escolhido por cartão. Sem INPI, domínio nem alias.
+- **Nome (27/12; fechado em 29/12):** "Prazos Fácil", escolhido por cartão. Alias de e-mail `prazosfacil@gruposolufacil.com.br` criado. Sem INPI nem domínio.
 - **Nomes técnicos (28/12, T-1):** banco, chaves, `app` do backup e prefixo do cache passam a `prazos-facil`; as cópias de backup de teste foram refeitas com esse nome (a cifrada com a mesma senha e os mesmos itens).
 - **Leva de correções (29/12, reversíveis):** plano vencido: pago vale até o fim informado pela Play + 3 dias; sem fim, 35 dias desde a última conferência; depois volta a `gratis` mantendo os itens (reverter = tirar `GRACA_ATE`/`DIAS_SEM_FIM` em `src/plano.js`). No Android, Drive e downloads ficam escondidos até haver plugin de arquivos (decisão do Ernani). A garantia que acompanha o recebimento só se move para garantias com `meses` que começavam no recebimento antigo; estendida sugere o dia seguinte ao fim da contratual. Aviso de peso com senha usa 4/3 e anexo é recusado com folga de 1 MiB do teto. UID do .ics sem data; chave de decisão da garantia leva o id dela. Contato do chamado em `datetime-local`.
 
@@ -25,3 +25,7 @@ O que foi decidido e por quê. Só entra o que foi dito ou feito de fato. A mais
 - **O login do Google NÃO entra:** o Drive segue escondido no Android com texto honesto. O backup chega ao Drive, se a pessoa quiser, pela folha de compartilhar.
 - **Como:** ponte `src/arquivo-nativo.js` sob demanda (lista `TARDIO`, fora do CASCO; teto de peso não subiu). Escreve em cache e abre a folha de compartilhar; no web o download de sempre. Um botão só ("Salvar ou compartilhar") no PDF do Android: a folha já faz as duas coisas.
 
+
+- **Marca e cor (30/12/2026):** ícone, logo e abertura de 3,0 s do pacote oficial (selo de garantia com visto, musgo `#47650B`, claro; `#CCE699`, escuro; texto `#1B2608`), aprovados pelo Ernani em 29/12. Só a abertura e os ícones usam o musgo; os tokens do app (`--accent` `#1D6B58` e `#98D1AD`, `theme-color`, `manifest`) NÃO mudaram, porque mudar token pede proposta do Ernani. Resultado: ícone musgo com telas verde-azuladas. Proposta pendente: trocar `--accent` e `theme-color` para o musgo (a cor musgo já está no registro de cores do JERVIS). Os testes de CSS liberam só as duas linhas de cor da abertura em `estilo.css`.
+- **Ícones em PNG pequenos:** os PNG gerados pelo Chromium pesavam 57 KB e estouravam o teto do CASCO; foram reduzidos a 32 cores com Pillow (11,5 KB, sem diferença visível). `node tools/gerar-icones.mjs` volta a gerar PNG grandes: repetir a redução depois.
+- **Metadados C2PA dos SVG:** o pacote traz um bloco `<metadata>` de 8 KB em cada SVG; foi retirado de `icones/*.svg` (só peso; o desenho é o mesmo).

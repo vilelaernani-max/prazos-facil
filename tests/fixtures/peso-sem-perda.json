@@ -54,22 +54,22 @@
   "apple-touch-icon.png": [
    180,
    180,
-   "2483ec669a5d344b"
+   "15931b5c6348e0d6"
   ],
   "icone-192.png": [
    192,
    192,
-   "55824c32cc41c037"
+   "7550fc0e2d739989"
   ],
   "icone-512.png": [
    512,
    512,
-   "637f978c43d3b80f"
+   "28f59d0c165711c5"
   ],
   "icone-maskable-512.png": [
    512,
    512,
-   "b1f4468f3542f491"
+   "6f84499ed14ca04e"
   ]
  },
  "_leiame": "Impressões do que NÃO pode mudar na 0.8.0 (recompressão sem perda): hash das tabelas descomprimidas de cada .woff e hash dos pixels RGBA (canvas do Chromium) de cada PNG, tirados dos arquivos da 0.7.2."

@@ -1,4 +1,4 @@
-# Plano 0.1.0: Prazos Fácil (nome provisório)
+# Plano 0.1.0: Prazos Fácil
 
 Spec aprovado por ele em 28/12/2026 (SPEC.md v0.2, com jsPDF, plugin de compra 13.20.0 e login do Google só para o Drive). Cada tarefa cabe numa sessão do construtor e passa pelo ciclo indicado. Ciclo completo inclui atacante, revisor-de-contas e revisor visual quando há tela; auditoria fria antes de publicar.
 
@@ -22,7 +22,7 @@ Spec aprovado por ele em 28/12/2026 (SPEC.md v0.2, com jsPDF, plugin de compra 1
   - Aceite: CA-16, CA-17 e exemplo 5 · Ciclo: completo · depende de T-5 · Feito sem compilar o APK (sem Android SDK no ambiente); compra real, acknowledge, restaurar e pendente só no aparelho (`docs/android.md`)
 - [x] T-9: Backup no Drive (login do Google opcional, pasta privada do app)
   - Aceite: CA-18 · Ciclo: completo (dado pessoal, login) · depende de T-3 · Feito contra um Google falso; o login e a pasta de verdade só se provam com o ID do cliente que o Ernani cria (`docs/drive-configuracao.md`); sem ele a seção diz que o Drive ainda não está disponível. Peças em `TARDIO`, nada no CASCO além do glue em `app.js` e da CSP
-- [x] T-10: Ajuda, Meus dados, política e termos em RASCUNHO (`docs/juridico/`); abertura de 3,0 s NÃO feita: o molde 0.13.0 não traz a abertura (marca só com o sim dele)
+- [x] T-10: Ajuda, Meus dados, política e termos em RASCUNHO (`docs/juridico/`); abertura de 3,0 s feita em 30/12/2026 (`src/abertura.js`, marca aprovada em 29/12)
   - Ciclo: leve + revisor visual
 
 Paralelo possível: T-2 e T-3 (arquivos distintos); depois T-4, T-5 e T-6; T-8 e T-9 por último.

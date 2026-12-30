@@ -37,7 +37,7 @@ test("CA-100-10: app com 1 termo, com o exemplo copiado para o nome real e com 1
 
 test("CA-100-10: sem o arquivo do app a suíte também passa (o molde puro), e o termo do app que aparece num texto é acusado na varredura", () => {
   assert.equal(rodar(null).codigo, 0);
-  const r = rodar({ termos: [termo("fábrica")] });   // "Molde da fábrica de apps" está no catálogo do molde: a varredura tem de acusar
+  const r = rodar({ termos: [termo("Aparência")] });   // "Aparência" está no catálogo do molde (o manifest já não diz "Molde da fábrica de apps"): a varredura tem de acusar
   assert.notEqual(r.codigo, 0);
   assert.deepEqual(r.falhas.map((f) => f.replace(/^not ok \d+ - /, "").slice(0, 40)), ["CA-100-11: nenhum catálogo de src/idioma"], "só a varredura cai, e nenhuma asserção do molde");
 });

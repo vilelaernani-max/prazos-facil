@@ -33,7 +33,7 @@ for (const tela of TELAS3) for (const tema of ["claro", "escuro"]) {
     try {
       await ir(pagina, "#/ajuda");
       const ajuda = await pagina.innerText("#tela");
-      for (const t of ["O que é o Prazos Fácil", "Prazo prometido e dias úteis", "feriado da sua cidade", "Garantia legal, contratual e estendida", "confirme com um advogado", "Pôr na minha agenda", "Plano grátis e plano pago", "5 itens", "Backup e por que fazer", "contato@gruposolufacil.com.br", "Política de privacidade (rascunho)", "Termos de uso (rascunho)"]) assert.ok(ajuda.includes(t), "Ajuda sem: " + t);
+      for (const t of ["O que é o Prazos Fácil", "Prazo prometido e dias úteis", "feriado da sua cidade", "Garantia legal, contratual e estendida", "confirme com um advogado", "Pôr na minha agenda", "Plano grátis e plano pago", "5 itens", "Backup e por que fazer", "prazosfacil@gruposolufacil.com.br", "Política de privacidade (rascunho)", "Termos de uso (rascunho)"]) assert.ok(ajuda.includes(t), "Ajuda sem: " + t);
       assert.ok(!/R\$|\d+,\d{2}/.test(ajuda), "Ajuda com valor em dinheiro");
       for (const h of ["#/ajuda", "#/meus-dados"]) {
         await ir(pagina, h);
@@ -85,7 +85,7 @@ test("a Ajuda sem a peça sob demanda (rede ruim): o aviso aparece e o contato c
     await pagina.evaluate(() => { location.hash = "#/ajuda"; });
     await pagina.waitForFunction(() => document.querySelector("#t-aj-contato"));
     const texto = await pagina.innerText("#tela");
-    assert.ok(texto.includes("contato@gruposolufacil.com.br"));
+    assert.ok(texto.includes("prazosfacil@gruposolufacil.com.br"));
     assert.ok(!texto.includes("O que é o Prazos Fácil"));
     assert.deepEqual(problemas, []);
   } finally { await contexto.close(); }

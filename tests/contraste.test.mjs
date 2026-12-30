@@ -55,8 +55,8 @@ test("a cor de marca é a da família nos dois temas (e no theme-color)", () => 
   assert.equal(m.theme_color, "#1D6B58");
 });
 
-test("o ícone usa a cor de marca da família", () => {
+test("o ícone usa o musgo do Prazos Fácil (marca aprovada em 29/12/2026; os tokens do app seguem os da família, ver docs/decisoes.md)", () => {
   for (const f of ["icones/icone.svg", "icones/icone-maskable.svg"]) {
-    assert.match(readFileSync(new URL("../" + f, import.meta.url), "utf8"), /fill="#1D6B58"/, f);
+    assert.match(readFileSync(new URL("../" + f, import.meta.url), "utf8"), /fill="#47650B"/, f);
   }
 });
