@@ -1,7 +1,7 @@
 // Monta a pasta dist-app/ com só o que o app usa, para a casca do Android (Capacitor). A lista vem do sw.js: o CASCO (o que a instalação baixa)
 // mais as peças TARDIO (plano, agenda, dossiê, ajuda...), que a página pede depois e no Android precisam estar dentro do pacote (não há rede para buscá-las).
 // Uso: node tools/montar-web.mjs [destino]
-import { readFileSync, mkdirSync, copyFileSync, rmSync, readdirSync } from "node:fs";
+import { readFileSync, writeFileSync, mkdirSync, copyFileSync, rmSync, readdirSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -18,13 +18,24 @@ export function listaDo(nome, raiz = RAIZ) {
   return lista;
 }
 
+// Os ganchos de teste do plano (Plano.usarLoja e Plano.usarAmbiente, que trocam a loja da Play por uma falsa) existem só no código-fonte,
+// para os testes. O pacote nunca os leva (auditoria 30/12/2026, B01 do portão). Sem as marcas, a montagem falha em vez de empacotar o gancho.
+export function semGanchosDeTeste(texto) {
+  const re = /[ \t]*\/\* @so-teste-inicio[^\n]*\*\/[\s\S]*?\/\* @so-teste-fim \*\/\n?/;
+  if (!re.test(texto)) throw new Error("src/plano.js: marcas @so-teste-inicio/@so-teste-fim não encontradas");
+  const saida = texto.replace(re, "");
+  if (/usar(Loja|Ambiente)\s*=/.test(saida)) throw new Error("src/plano.js: sobrou gancho de teste no pacote");
+  return saida;
+}
+
 export function montar(destino = join(RAIZ, "dist-app"), raiz = RAIZ) {
   const licencas = readdirSync(join(raiz, "licencas")).map((f) => "licencas/" + f);
   const arquivos = [...new Set([...listaDo("CASCO", raiz), ...listaDo("TARDIO", raiz), "sw.js", ...licencas])];
   rmSync(destino, { recursive: true, force: true });
   for (const f of arquivos) {
     mkdirSync(dirname(join(destino, f)), { recursive: true });
-    copyFileSync(join(raiz, f), join(destino, f));
+    if (f === "src/plano.js") writeFileSync(join(destino, f), semGanchosDeTeste(readFileSync(join(raiz, f), "utf8")));
+    else copyFileSync(join(raiz, f), join(destino, f));
   }
   return arquivos;
 }

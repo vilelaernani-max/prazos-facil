@@ -160,8 +160,10 @@
   var loja = null, lojaFalsa = false, precos = {}, comprando = null, conferindo = null, pendenteAgora = false;
   X.TEMPO_PLAY = TEMPO_PLAY;
   X.esperas = { evento: 4000, ack: 8000, consulta: 10000 };   // ms: depois do pedido, esperar o evento da peça; esperar o acknowledge terminar; esperar a resposta da consulta das compras (os testes encurtam)
+  /* @so-teste-inicio: ganchos de teste (loja e ambiente falsos); tools/montar-web.mjs tira este trecho do pacote */
   X.usarAmbiente = function (a) { ambiente = a || null; };
   X.usarLoja = function (l) { X.TEMPO_PLAY = TEMPO_PLAY; X.esperas.evento = 4000; X.esperas.ack = 8000; X.esperas.consulta = 10000; loja = l || null; lojaFalsa = !!l; geracao = 0; precos = {}; comprando = null; conferindo = null; pendenteAgora = false; };
+  /* @so-teste-fim */
   X.precos = function () { return precos; };
   X.pendente = function () { return pendenteAgora; };
   // A peça é um script comum (www/store.js do pacote), copiado para peca/ só no pacote do Android por tools/preparar-android.mjs; na web ele não existe e não é pedido.
