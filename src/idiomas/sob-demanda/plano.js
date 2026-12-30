@@ -1,7 +1,7 @@
 // Textos do plano e da assinatura pela Google Play (src/plano.js, src/tela-plano.js), peça sob demanda: en e es nascem vazios, como em src/idiomas/pt-BR.js.
 (function (raiz, catalogos) {
   if (typeof module === "object" && module.exports) module.exports = catalogos;
-  else { Object.keys(catalogos).forEach(function (l) { var c = raiz.Idiomas && raiz.Idiomas[l]; if (c) Object.assign(c, catalogos[l]); }); (raiz.PECAS = raiz.PECAS || {})["src/idiomas/sob-demanda/plano.js"] = "0.1.0"; }
+  else { Object.keys(catalogos).forEach(function (l) { var c = raiz.Idiomas && raiz.Idiomas[l]; if (c) Object.assign(c, catalogos[l]); }); (raiz.PECAS = raiz.PECAS || {})["src/idiomas/sob-demanda/plano.js"] = "0.1.1"; }
 })(this, {
   "pt-BR": {
   "plano.frase-ambos": "Para liberar, assine pela Google Play: {mensal} por mês ou {anual} por ano.",
@@ -21,6 +21,7 @@
   "plano.ativo-ate": "Plano pago ativo até {data}.",
   "plano.carencia": "O pagamento não passou. A Google Play vai tentar de novo e, por enquanto, tudo continua liberado.",
   "plano.conectar": "Faz mais de 30 dias que o app não confere sua assinatura com a Google Play. Conecte-se à internet uma vez e toque em Conferir agora.",
+  "plano.conectar-periodo": "O período pago terminou em {data} e o app ainda não conferiu a renovação. Conecte-se à internet e toque em Conferir agora.",
   "plano.pendente": "Pagamento em análise.",
   "plano.sem-assinatura": "Não achamos assinatura nesta conta Google.",
   "plano.sem-conexao": "Não conseguimos falar com a Google Play agora, então não dá para dizer se há assinatura. Conecte-se à internet e tente de novo.",
@@ -56,6 +57,7 @@
   "plano.ativo-ate": "",
   "plano.carencia": "",
   "plano.conectar": "",
+  "plano.conectar-periodo": "",
   "plano.pendente": "",
   "plano.sem-assinatura": "",
   "plano.sem-conexao": "",
@@ -91,6 +93,7 @@
   "plano.ativo-ate": "",
   "plano.carencia": "",
   "plano.conectar": "",
+  "plano.conectar-periodo": "",
   "plano.pendente": "",
   "plano.sem-assinatura": "",
   "plano.sem-conexao": "",

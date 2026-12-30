@@ -29,7 +29,7 @@ function carregarSW(cachesExistentes) {
 }
 
 test("ao ativar, apaga caches antigos do app e preserva o atual e os de outros apps", async () => {
-  const sw = carregarSW(["prazos-facil-0.0.9", "prazos-facil-0.1.0", "prazos-facil-0.0.1", "outro-app-1.0.0"]);
+  const sw = carregarSW(["prazos-facil-0.0.9", "prazos-facil-0.1.1", "prazos-facil-0.0.1", "outro-app-1.0.0"]);
   const e = sw.evento();
   sw.ouvintes.activate(e);
   await e.esperar;
@@ -41,7 +41,7 @@ test("ao instalar, abre o cache da versão atual", async () => {
   const e = sw.evento();
   sw.ouvintes.install(e);
   await e.esperar;
-  assert.deepEqual(sw.abertos, ["prazos-facil-0.1.0"]);
+  assert.deepEqual(sw.abertos, ["prazos-facil-0.1.1"]);
 });
 
 test("regra 13: a versão nova espera (não assume ao instalar) e só assume com a mensagem SKIP_WAITING", async () => {

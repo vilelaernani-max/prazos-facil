@@ -703,6 +703,24 @@ test("rascunho: salvar logo depois de digitar (com a gravação do rascunho aind
   } finally { await contexto.close(); }
 });
 
+test("rascunho: salvar logo não é o único caso: salvar com o rascunho já escrito também o apaga, no item e no chamado", async () => {
+  const { contexto, pagina, problemas } = await abrir();
+  try {
+    const rascunhos = () => pagina.evaluate(() => Object.keys(localStorage).filter((k) => k.includes(":rascunho:")).length);
+    for (const [hash, campo, salvar, destino] of [["#/item/novo", "#f-texto", "#salvar-item", /^#\/item\/(?!novo)/], ["#/chamado/novo", "#f-disse", "#salvar-chamado", /^#\/chamados$/]]) {
+      await ir(pagina, hash);
+      if (await pagina.locator("#f-duravel").count()) await pagina.selectOption("#f-duravel", "sim");
+      await pagina.fill(campo, "Cadeira"); await pagina.waitForTimeout(800);
+      assert.equal(await rascunhos(), 1, hash + ": o rascunho foi escrito");
+      await pagina.click(salvar);
+      await pagina.waitForFunction((r) => new RegExp(r).test(location.hash), destino.source);
+      await pagina.waitForTimeout(700);
+      assert.equal(await rascunhos(), 0, hash + ": o rascunho sobrou depois de salvar");
+    }
+    assert.deepEqual(problemas, []);
+  } finally { await contexto.close(); }
+});
+
 test("atalhos do ícone (manifest): 'Novo item' abre o formulário do item e 'Backup' abre o backup; as rotas do manifest existem", async () => {
   const { contexto, pagina, problemas } = await abrir();
   try {

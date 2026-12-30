@@ -2,7 +2,7 @@
 // Mesmas regras de src/idiomas/pt-BR.js (en e es nascem vazios). Fica numa subpasta de src/idiomas/ para o catálogo da abertura não pesar com texto que quase ninguém abre.
 (function (raiz, catalogos) {
   if (typeof module === "object" && module.exports) module.exports = catalogos;
-  else { Object.keys(catalogos).forEach(function (l) { var c = raiz.Idiomas && raiz.Idiomas[l]; if (c) Object.assign(c, catalogos[l]); }); (raiz.PECAS = raiz.PECAS || {})["src/idiomas/sob-demanda/conferir.js"] = "0.1.0"; }
+  else { Object.keys(catalogos).forEach(function (l) { var c = raiz.Idiomas && raiz.Idiomas[l]; if (c) Object.assign(c, catalogos[l]); }); (raiz.PECAS = raiz.PECAS || {})["src/idiomas/sob-demanda/conferir.js"] = "0.1.1"; }
 })(this, {
   "pt-BR": {
     "conferir.titulo-ok": "Backup conferido: o formato, o selo de integridade e cada item estão certos. O selo só detecta dano por acidente; não prova quem fez o arquivo.",

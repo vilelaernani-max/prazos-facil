@@ -1,7 +1,7 @@
 // Textos do dossiê em PDF (src/dossie.js), peça sob demanda: en e es nascem vazios, como em src/idiomas/pt-BR.js.
 (function (raiz, catalogos) {
   if (typeof module === "object" && module.exports) module.exports = catalogos;
-  else { Object.keys(catalogos).forEach(function (l) { var c = raiz.Idiomas && raiz.Idiomas[l]; if (c) Object.assign(c, catalogos[l]); }); (raiz.PECAS = raiz.PECAS || {})["src/idiomas/sob-demanda/dossie.js"] = "0.1.0"; }
+  else { Object.keys(catalogos).forEach(function (l) { var c = raiz.Idiomas && raiz.Idiomas[l]; if (c) Object.assign(c, catalogos[l]); }); (raiz.PECAS = raiz.PECAS || {})["src/idiomas/sob-demanda/dossie.js"] = "0.1.1"; }
 })(this, {
   "pt-BR": {
   "dossie.titulo-item": "Dossiê do item: {nome}",

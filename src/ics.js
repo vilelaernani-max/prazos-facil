@@ -3,7 +3,7 @@
 (function (raiz, fabrica) {
   var X = fabrica();
   if (typeof module === "object" && module.exports) module.exports = X;
-  else { raiz.Ics = X; (raiz.PECAS = raiz.PECAS || {})["src/ics.js"] = "0.1.0"; }   // peça sob demanda: versão e registro no fim (src/app.js confere)
+  else { raiz.Ics = X; (raiz.PECAS = raiz.PECAS || {})["src/ics.js"] = "0.1.1"; }   // peça sob demanda: versão e registro no fim (src/app.js confere)
 })(this, function () {
   var MAX_LINHA = 75, MAX_TEXTO = 3000;
   function dois(n) { return (n < 10 ? "0" : "") + n; }

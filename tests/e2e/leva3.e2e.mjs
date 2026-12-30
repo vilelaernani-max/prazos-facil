@@ -530,13 +530,13 @@ test("regra 13: versão nova no ar: o aviso aparece, nada recarrega sozinho, e o
     await pagina.fill("#item-texto", "digitado antes da versão nova");
     // publica a versão nova: o sw.js muda
     const arq = path.join(copia, "tests/apoio/hospedeira/sw.js");   // a página de demonstração tem o sw.js dela
-    writeFileSync(arq, readFileSync(arq, "utf8").replace('const VERSAO = "0.1.0";', 'const VERSAO = "9.9.9";'));
+    writeFileSync(arq, readFileSync(arq, "utf8").replace('const VERSAO = "0.1.1";', 'const VERSAO = "9.9.9";'));
     await pagina.evaluate(() => { window.__marca = "mesma-pagina"; return navigator.serviceWorker.getRegistration().then((r) => r.update()); });
     await pagina.waitForSelector("#aviso-versao");
     assert.equal(await pagina.evaluate(() => window.__marca), "mesma-pagina", "a página não recarregou sozinha");
     assert.equal(await pagina.inputValue("#item-texto"), "digitado antes da versão nova", "e o que está digitado continua aí");
     assert.deepEqual(await pagina.evaluate(() => navigator.serviceWorker.getRegistration().then((r) => [!!r.waiting, new URL(r.active.scriptURL).pathname])), [true, "/sw.js"], "a versão nova espera, a antiga segue servindo");
-    assert.ok((await pagina.evaluate(() => caches.keys())).includes("prazos-facil-0.1.0"), "o cache da versão em uso continua");
+    assert.ok((await pagina.evaluate(() => caches.keys())).includes("prazos-facil-0.1.1"), "o cache da versão em uso continua");
     const navegou = pagina.waitForNavigation({ waitUntil: "load" });
     await pagina.click("#aviso-versao button");
     await pagina.click("#aviso-sair-sair");   // há texto digitado e não salvo: o Atualizar pergunta antes (M2)

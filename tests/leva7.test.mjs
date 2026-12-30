@@ -11,13 +11,13 @@ const ler = (p) => readFileSync(new URL("../" + p, import.meta.url), "utf8");
 const CSS = ler("estilo.css");
 const nota = (n) => new Function(codigoDaNota(n) + "\nreturn { " + nomesDeTopo(codigoDaNota(n)).join(", ") + " };")();
 
-test("CA-20: versão 0.1.0 nos cinco lugares e a 0.1.0 na frente do CHANGELOG", () => {
-  assert.equal(require("../src/versao.js").VERSAO, "0.1.0");
-  assert.equal(JSON.parse(ler("package.json")).version, "0.1.0");
-  assert.match(ler("sw.js"), /const VERSAO = "0\.1\.0"/);
-  assert.match(ler("index.html"), /id="versao">v0\.1\.0</);
-  assert.match(ler("CHANGELOG.md"), /^# Changelog\s+## 0\.1\.0 /);
-  assert.equal(JSON.parse(ler("novidades.json"))[0].versao, "0.1.0");
+test("CA-20: versão 0.1.1 nos cinco lugares e a 0.1.1 na frente do CHANGELOG", () => {
+  assert.equal(require("../src/versao.js").VERSAO, "0.1.1");
+  assert.equal(JSON.parse(ler("package.json")).version, "0.1.1");
+  assert.match(ler("sw.js"), /const VERSAO = "0\.1\.1"/);
+  assert.match(ler("index.html"), /id="versao">v0\.1\.1</);
+  assert.match(ler("CHANGELOG.md"), /^# Changelog\s+## 0\.1\.1 /);
+  assert.equal(JSON.parse(ler("novidades.json"))[0].versao, "0.1.1");
 });
 
 test("CA-15 e CA-18: 404.html e os arquivos novos de src/ estão no CASCO e existem", () => {

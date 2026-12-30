@@ -1,18 +1,4 @@
 [
-  { "versao": "0.1.0", "linhas": ["Primeira versão do Prazos Fácil: nasce do molde da família."] },
-  { "versao": "0.13.0", "linhas": ["Os números de dinheiro batem na tela, na planilha, no WhatsApp e no PDF.", "Com duas abas abertas, a atrasada avisa e não apaga o que a outra gravou."] },
-  { "versao": "0.12.0", "linhas": ["Mostra há quantos dias foi o último backup e avisa, sem insistir, depois de 7 dias.", "Novo botão \"Conferir um backup\": mostra o que tem no arquivo, sem mudar nada."] },
-  { "versao": "0.11.0", "linhas": ["Todo botão de PDF mostra uma prévia antes de salvar.", "Na prévia: Salvar no aparelho, Compartilhar e Fechar."] },
-  { "versao": "0.10.0", "linhas": ["A versão nova chega mesmo com o app aberto há dias: o aviso aparece ao voltar para ele.", "Atualizar não recarrega mais a versão velha."] },
-  { "versao": "0.9.1", "linhas": ["Faixa de avisos mais firme: o foco e o botão de marcar como visto não se perdem.", "Telas muito estreitas: botões e valores sem palavra partida."] },
-  { "versao": "0.9.0", "linhas": ["Peças novas: Comece por aqui, faixa de avisos, menu com dica, prévia e cartões."] },
-  { "versao": "0.8.2", "linhas": ["O valor do resumo não fica mais pequeno demais em tela estreita."] },
-  { "versao": "0.8.1", "linhas": ["O valor do resumo não quebra mais no meio dos números em tela estreita."] },
-  { "versao": "0.8.0", "linhas": ["Resumo no topo da tela: o número que importa, em destaque.", "Ícones e fontes mais leves, sem mudar nada no desenho."] },
-  { "versao": "0.7.2", "linhas": ["Esc cancela a abertura de um backup com senha em qualquer momento.", "Avisos de abrir e de salvar não se apagam mais."] },
-  { "versao": "0.7.1", "linhas": ["Cancelar ao abrir um backup com senha agora cancela de verdade.", "Enter nos campos de senha salva o backup."] },
-  { "versao": "0.7.0", "linhas": ["Backup com senha, se você quiser: sem a senha ele não abre."] },
-  { "versao": "0.6.1", "linhas": ["Cartão de horário que cabe com letra grande.", "Aviso de salvo mais firme: não some com a hora do aparelho nem com a aba escondida."] },
-  { "versao": "0.6.0", "linhas": ["Blocos que abrem e fecham, com a contagem no título.", "Cartão de horário com situação e pagamento.", "Aviso de salvo ao lado do botão e barras que soltam com zoom."] },
-  { "versao": "0.5.0", "linhas": ["Telas conferidas em 320, 390 e 1280 px, nos dois temas.", "Aviso do que mudou, mostrado uma vez só.", "Ícone da aba com o arquivo de 32 px."] }
+  { "versao": "0.1.1", "linhas": ["Apagar com toque duplo não perde mais o Desfazer.", "O que você marcou como \"Já resolvi\" vai junto no backup."] },
+  { "versao": "0.1.0", "linhas": ["Primeira versão do Prazos Fácil: chamados, itens e garantias num lugar só."] }
 ]

@@ -6,7 +6,7 @@
   var node = typeof module === "object" && module.exports;
   var D = fabrica(raiz, raiz.Idioma || require("./idioma.js"), raiz.Backup || require("./backup.js"), raiz.PREFIXO_APP || require("./versao.js").PREFIXO_APP);
   if (node) module.exports = D;
-  else { raiz.Drive = D; (raiz.PECAS = raiz.PECAS || {})["src/drive.js"] = "0.1.0"; }   // peça sob demanda: versão e registro no fim (src/app.js confere)
+  else { raiz.Drive = D; (raiz.PECAS = raiz.PECAS || {})["src/drive.js"] = "0.1.1"; }   // peça sob demanda: versão e registro no fim (src/app.js confere)
 })(this, function (raiz, Idioma, Backup, PREFIXO_APP) {
   var t = Idioma.t;
   if (typeof module === "object" && module.exports) {   // Node (testes): os textos entram nos catálogos como entram no navegador
@@ -86,9 +86,10 @@
     return p;
   }
 
-  // `d`: fetch, agora, loja, clientId, aleatorio, plano, online, entrar(url, estado), retorno (endereço da janela de volta). Tudo de fora, para o teste trocar o Google por um falso.
+  // `d`: fetch, agora, loja, clientId, aleatorio, plano, online, aparelho? (sorteio), entrar(url, estado), retorno (endereço da janela de volta). Tudo de fora, para o teste trocar o Google por um falso.
   function criar(d) {
     var token = null, entrando = null, loja = d.loja;
+    function aparelho() { return d.aparelho ? d.aparelho() : ""; }   // separa as cópias deste aparelho das de outro na mesma conta
     var K_LIGADO = PREFIXO_APP + ":drive:ligado", K_ULTIMO = PREFIXO_APP + ":drive:ultimo";   // texto-tecnico: chaves do aparelho (docs/guardado-no-aparelho.json)
 
     function ligado() { return loja.ler(K_LIGADO) === "1"; }
@@ -150,7 +151,7 @@
     function seguro(f) { return function () { var a = arguments; try { return Promise.resolve(f.apply(null, a)); } catch (e) { return Promise.reject(e); } }; }
 
     function lerLista() {
-      var q = new URLSearchParams({ spaces: "appDataFolder", pageSize: "100", fields: "files(id,name,createdTime)", q: "trashed = false and name contains '" + PREFIXO_APP + "-backup-'" });   // texto-tecnico: consulta da Drive API
+      var q = new URLSearchParams({ spaces: "appDataFolder", pageSize: "100", fields: "files(id,name,createdTime,appProperties)", q: "trashed = false and name contains '" + PREFIXO_APP + "-backup-'" });   // texto-tecnico: consulta da Drive API
       return chamar("GET", "/drive/v3/files?" + q.toString()).then(json).then(function (v) {   // texto-tecnico: caminho da Drive API
         if (!Array.isArray(v.files)) throw erro("resposta");
         var vistos = {}, lista = [];
@@ -159,7 +160,9 @@
           // A ordem é a do `createdTime` que o Google devolve (o relógio do aparelho já errou uma vez e não manda nas vagas); sem ele, vale o instante do nome.
           var criado = m && typeof f.createdTime === "string" ? Date.parse(f.createdTime) : NaN, em = m && (criado > 1.4e12 && criado < 4.1e12 ? criado : Number(m[1]));
           if (!m || vistos[f.id] || !(em > 1.4e12 && em < 4.1e12)) return;
-          vistos[f.id] = true; lista.push({ id: f.id, em: em, cifrado: !!m[2] });
+          vistos[f.id] = true; var copia = { id: f.id, em: em, cifrado: !!m[2] };
+          if (f.appProperties && typeof f.appProperties.aparelho === "string") copia.aparelho = f.appProperties.aparelho;
+          lista.push(copia);
         });
         lista.sort(function (a, b) { return b.em - a.em || (a.id < b.id ? -1 : 1); });
         return lista;
@@ -184,7 +187,7 @@
       if (typeof texto !== "string" || !texto || texto.length > Backup.LIMITE_BYTES) return Promise.reject(erro("grande"));
       var agora = d.agora(), nome = PREFIXO_APP + "-backup-" + agora + (opcoes && opcoes.cifrado ? "-senha" : "") + ".json";
       var b; do { b = "pf" + d.aleatorio(12); } while (texto.indexOf(b) !== -1);
-      var corpo = "--" + b + "\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n" + JSON.stringify({ name: nome, parents: ["appDataFolder"], mimeType: "application/json" }) +   // texto-tecnico: corpo multipart do envio
+      var corpo = "--" + b + "\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n" + JSON.stringify({ name: nome, parents: ["appDataFolder"], mimeType: "application/json", appProperties: { aparelho: aparelho() } }) +   // texto-tecnico: corpo multipart do envio
         "\r\n--" + b + "\r\nContent-Type: application/json\r\n\r\n" + texto + "\r\n--" + b + "--";   // texto-tecnico: corpo multipart do envio
       return entrar().then(function () {
         return chamar("POST", "/upload/drive/v3/files?uploadType=multipart&fields=id,name", { tipo: "multipart/related; boundary=" + b, corpo: corpo });
@@ -194,10 +197,10 @@
         return limpar(v.id).then(function (apagadas) { return { id: v.id, em: agora, apagadas: apagadas }; });
       });
     }
-    // Depois de enviar: as mais velhas além do limite saem. Falha aqui não desfaz o envio (a cópia nova já está lá); só deixa mais cópias por enquanto.
+    // Depois de enviar: as mais velhas DESTE aparelho além do limite saem (a que diz ser de outro aparelho da mesma conta nunca é apagada daqui). Falha aqui não desfaz o envio (a cópia nova já está lá); só deixa mais cópias por enquanto.
     function limpar(novo) {
       return lerLista().then(function (l) {
-        var velhas = l.filter(function (c) { return c.id !== novo; }).slice(MAX_VERSOES - 1);
+        var velhas = l.filter(function (c) { return c.id !== novo && (!c.aparelho || c.aparelho === aparelho()); }).slice(MAX_VERSOES - 1);
         return Promise.all(velhas.map(function (c) { return chamar("DELETE", "/drive/v3/files/" + encodeURIComponent(c.id)).then(function () { return 1; }, function () { return 0; }); }));
       }).then(function (r) { return r.reduce(function (a, b) { return a + b; }, 0); }, function () { return 0; });
     }
@@ -227,10 +230,16 @@
     return { configurado: function () { return configurado(d.clientId); }, ligado: ligado, temToken: temToken, ligar: seguro(ligar), listar: seguro(listar), enviar: seguro(enviar), baixar: seguro(baixar), desconectar: desconectar, cancelarEntrada: cancelarEntrada, ultimo: ultimo, entrar: seguro(function () { exigirLigado(); return entrar(); }) };
   }
 
+  // Sorteio guardado no aparelho: não diz quem é a pessoa nem qual é o celular, só separa as cópias. Fica depois de Desconectar, para religar não abandonar as cópias dele.
+  function sorteioDoAparelho(loja) {
+    var K = PREFIXO_APP + ":aparelho", id = loja.ler(K);
+    if (!/^[0-9a-f]{16}$/.test(id || "")) { id = aleatorioPadrao(8); loja.gravar(K, id); }
+    return id;
+  }
   var D = { criar: criar, lerRetorno: lerRetorno, configurado: configurado, NOME: NOME, MAX_VERSOES: MAX_VERSOES, ESCOPO: ESCOPO, CANAL: CANAL, CLIENT_ID: CLIENT_ID, erro: erro };
   if (raiz.document && raiz.fetch) {   // navegador: o Drive de verdade, com o relógio, o armazenamento e a janela de login do aparelho
     var padrao = criar({
-      fetch: raiz.fetch.bind(raiz), agora: function () { return Date.now(); }, loja: lojaPadrao(), clientId: CLIENT_ID, aleatorio: aleatorioPadrao,
+      fetch: raiz.fetch.bind(raiz), agora: function () { return Date.now(); }, loja: lojaPadrao(), clientId: CLIENT_ID, aleatorio: aleatorioPadrao, aparelho: function () { return sorteioDoAparelho(lojaPadrao()); },
       plano: function () { return raiz.AppMolde && raiz.AppMolde.plano; }, online: function () { return !raiz.navigator || raiz.navigator.onLine !== false; },
       entrar: entrarPorJanela, retorno: new URL("drive-retorno.html", raiz.location.href).href
     });

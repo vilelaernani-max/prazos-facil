@@ -1,9 +1,9 @@
 # Estado do Prazos Fácil
 
-Atualizado em: 2026-12-28 (versão 0.1.0, branch `main`, um commit, sem remoto ainda). Atualizar a cada entrega.
+Atualizado em: 2026-12-30 (versão 0.1.1, em PR de rascunho). Atualizar a cada entrega.
 
 ## No ar
-- Nada publicado. O repositório remoto ainda não existe.
+- Nada publicado. O repositório remoto existe, com a entrega em PR de rascunho.
 
 ## Em andamento
 - T-1 do plano (`docs/plano.md`) feita: base do APP-MOLDE 0.13.0 com o nome "Prazos Fácil", versão 0.1.0 nos cinco lugares, spec em `docs/spec/0.1.0.md`. T-2 e T-3 feitas (prazos, dados e backup). T-4, T-5, T-6 e T-7 feitas (a T-7 com a leva de correções do ataque e da revisão visual): as telas reais (Início com Decisões do dia, Chamados, Itens, item com garantias e comprovantes, Mais, Backup, Plano, Ajuda, Meus dados) e o .ics substituíram a demonstração do molde. T-10 feita (Ajuda completa em peça sob demanda `src/ajuda.js`, Meus dados completo, política e termos em RASCUNHO em `docs/juridico/`); a abertura de 3,0 s e a marca entraram na 0.1.0 (30/12/2026, em PR de rascunho): frase "Prazos e protocolos no bolso" (a que estava sugerida aqui; o Ernani ainda confirma). A caixa de aceite dos termos (grava versão e data) é pendência documentada, não implementada. Faltam T-8 (cobrança) e T-9; quando a T-9 entrar, trocar o texto "Drive ainda não existe" na Ajuda, em Meus dados e na política (`tests/ajuda-dados.test.mjs` falha de propósito se o Drive aparecer como disponível). Peso: CASCO 220868 B de 221184 B (margem de 316 B); o dossiê usa o gerador de PDF do molde (sem jsPDF) e `ics.js`, `dossie.js` e o catálogo dele ficam na lista `TARDIO` do `sw.js`: offline só depois da primeira visita online. Limites do dossiê (só jsPDF faria): sem imagens, sem tabelas desenhadas, sem negrito, sem número de página; emoji vira "[emoji]" e o que não é WinAnsi vira "[?]". Os testes e2e antigos do molde rodam contra `tests/apoio/hospedeira/` (cópia do app demonstração de f8b0911). O teste de saídas iguais do dossiê está em `tests/dossie.test.mjs` e `tests/e2e/dossie.e2e.mjs` (prévia = PDF lido de volta).
@@ -48,3 +48,5 @@ Aprovada pelo Ernani por cartão ("Só salvar e compartilhar"): `@capacitor/file
 ## Revisão visual 2 tratada (29/12/2026)
 Itens (a) a (h) do relatório 2 (`/mnt/project-files/prazos-facil/revisao-visual/relatorio-2.md`) com teste de navegador cada (`tests/e2e/visual2.e2e.mjs`). Peso: CASCO 215,6 KB de 216 KB (margem de uns 400 B; o teto não subiu): a próxima mudança no CASCO precisa tirar bytes de outro lugar. Fica para aparelho real: datas dd/mm/aaaa e seletor de arquivo em português no Android (V1), teclado virtual (V3) e a parada do Tab no fim da página (V2, comportamento do navegador).
 
+## 0.1.1: correções dos leitores de código e da auditoria externa (30/12/2026)
+Achados A1 a A25, R1 a R29 e E1 a E6 tratados (ver `CHANGELOG.md`), com teste que falhava na 0.1.0 (`tests/leitores-011.test.mjs`, `tests/e2e/leitores-011.e2e.mjs`). Decisões tomadas para tornar o texto verdadeiro em `docs/decisoes.md`. Só no aparelho: lembrete da agenda, seletor de data do Android e as duas regras do Drive (o `CLIENT_ID` ainda é de exemplo).

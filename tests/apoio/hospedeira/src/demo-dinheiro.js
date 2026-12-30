@@ -3,7 +3,7 @@
 (function (raiz, fabrica) {
   var D = fabrica(raiz, raiz.Idioma || require("./idioma.js"), raiz.RotulosDeDinheiro || require("./rotulos-de-dinheiro.js"), raiz.Limite || require("./limite.js"));
   if (typeof module === "object" && module.exports) module.exports = D;
-  else { raiz.DemoDinheiro = D; (raiz.PECAS = raiz.PECAS || {})["src/demo-dinheiro.js"] = "0.1.0"; }   // peça sob demanda: versão e registro no fim (src/app.js confere)
+  else { raiz.DemoDinheiro = D; (raiz.PECAS = raiz.PECAS || {})["src/demo-dinheiro.js"] = "0.1.1"; }   // peça sob demanda: versão e registro no fim (src/app.js confere)
 })(this, function (raiz, Idioma, Rot, Limite) {
   var t = Idioma.t;
   var P = { w: 595, h: 842, m: 40, lh: 14, nomeX: 80, nomeL: 370 };   // página do PDF em pontos: A4, margem de 40, nome de 80 a 450, valor alinhado à direita da margem

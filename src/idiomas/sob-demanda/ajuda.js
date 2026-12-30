@@ -1,7 +1,7 @@
 // Textos da Ajuda (src/ajuda.js), peça sob demanda: en e es nascem vazios, como em src/idiomas/pt-BR.js. O título, o contato e o texto do contato ficam em telas.js (a falha de carga ainda mostra o e-mail).
 (function (raiz, catalogos) {
   if (typeof module === "object" && module.exports) module.exports = catalogos;
-  else { Object.keys(catalogos).forEach(function (l) { var c = raiz.Idiomas && raiz.Idiomas[l]; if (c) Object.assign(c, catalogos[l]); }); (raiz.PECAS = raiz.PECAS || {})["src/idiomas/sob-demanda/ajuda.js"] = "0.1.0"; }
+  else { Object.keys(catalogos).forEach(function (l) { var c = raiz.Idiomas && raiz.Idiomas[l]; if (c) Object.assign(c, catalogos[l]); }); (raiz.PECAS = raiz.PECAS || {})["src/idiomas/sob-demanda/ajuda.js"] = "0.1.1"; }
 })(this, {
   "pt-BR": {
   "ajuda.oque": "O que é o Prazos Fácil",

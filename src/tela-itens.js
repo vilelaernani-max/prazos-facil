@@ -7,11 +7,17 @@
 
   function todasGarantias(item, garantias) { return raiz.Prazos.garantiasDoItem(raiz.Prazos.paraCalculo(item, garantias)); }
   function tipoNome(g) { return T.tipoGarantia(g.tipo); }
+  // Um selo por garantia em vigor (a que acaba primeiro na frente); sem nenhuma, a que ainda vai começar; senão, se faltam dados para calcular a legal, diz isso em vez de "sem garantia".
   function selosDeGarantia(item, garantias, hoje) {
-    var gs = todasGarantias(item, garantias).filter(function (g) { return g.fim >= hoje; }).sort(function (a, b) { return a.fim < b.fim ? -1 : 1; });
-    if (!gs.length) return null;
-    var g = gs[0], s = raiz.Prazos.situacao(g.fim, hoje);
-    return { g: g, texto: t("item.garantia-ate", { tipo: tipoNome(g), data: U.dataTela(g.fim) }), cor: s.estado === "perto" || s.estado === "hoje" ? "warn" : "ok" };
+    var todas = todasGarantias(item, garantias), gs = todas.filter(function (g) { return g.fim >= hoje; }).sort(function (a, b) { return a.fim < b.fim ? -1 : a.fim > b.fim ? 1 : 0; });
+    var valem = gs.filter(function (g) { return g.inicio <= hoje; }), selos = valem.map(function (g) {
+      var s = raiz.Prazos.situacao(g.fim, hoje);
+      return T.selo(t("item.garantia-ate", { tipo: tipoNome(g), data: U.dataTela(g.fim) }), s.estado === "perto" || s.estado === "hoje" ? "warn" : "ok");
+    });
+    if (selos.length) return selos;
+    selos = gs.map(function (g) { return T.selo(t("item.garantia-comeca", { tipo: tipoNome(g), data: U.dataTela(g.inicio) }), "accent"); });
+    if (!todas.some(function (g) { return g.tipo === "legal"; })) selos.push(T.selo(t("item.garantia-faltam-dados"), "warn"));
+    return selos.length ? selos : [T.selo(t("item.sem-garantia"), "accent")];
   }
 
   // ---------- lista ----------
@@ -24,9 +30,11 @@
         cont.appendChild(el("div", { classe: "acoes" }, el("a", { classe: "btn primario grande", id: "novo-item", href: "#/item/novo", texto: t("itens.cadastrar") })));
         cont.appendChild(raiz.Resumo.montar({ id: "itens-resumo", titulo: t("plano.itens-titulo"), valor: { numero: s.itens }, detalhe: s.limite === null ? t("plano.itens-pago") : t("plano.itens-gratis", { max: s.limite }) }).elemento);
         if (!s.podeCadastrar) cont.appendChild(avisoLimite(s.limite));
+        var ordem = new Intl.Collator(raiz.Idioma.localidade());
         if (!dados.itens.length) { cont.appendChild(el("p", { classe: "vazio", id: "itens-vazio", texto: t("itens.vazio") })); return; }
-        [["compra", "itens.compras"], ["servico", "itens.servicos"]].forEach(function (par) {
-          var lista = dados.itens.filter(function (i) { return i.tipo === par[0]; }).sort(function (a, b) { return a.texto < b.texto ? -1 : a.texto > b.texto ? 1 : 0; });
+        [["compra", "itens.compras"], ["servico", "itens.servicos"], ["sem-tipo", "itens.sem-tipo"]].forEach(function (par) {
+          var lista = dados.itens.filter(function (i) { return (i.tipo || "sem-tipo") === par[0]; }).sort(function (a, b) { return ordem.compare(a.texto, b.texto); });
+          if (par[0] === "sem-tipo" && !lista.length) return;   // só existe em item que veio de backup antigo
           var ul = el("ul", { classe: "lista" }, lista.map(function (i) { return cartaoItem(i, dados, hoje); }));
           var b = raiz.Blocos.montar({ id: "itens-" + par[0], titulo: t(par[1]), contagem: lista.length, conteudo: ul });
           cont.appendChild(b.elemento);
@@ -34,10 +42,10 @@
       });
     }
     function cartaoItem(i, dados, hoje) {
-      var g = selosDeGarantia(i, dados.garantias, hoje), n = dados.chamados.filter(function (c) { return c.itemId === i.id; }).length;
+      var n = dados.chamados.filter(function (c) { return c.itemId === i.id; }).length;
       return el("li", { classe: "item v-cartao", "data-item": i.id },
         el("div", { classe: "cartao-topo" }, el("p", { classe: "cartao-titulo", texto: i.texto }), i.valor !== undefined ? el("p", { classe: "cartao-num", texto: raiz.Formatos.moeda(i.valor / 100) }) : null),
-        el("div", { classe: "horario-selos" }, g ? T.selo(g.texto, g.cor) : T.selo(t("item.sem-garantia"), "accent"), n ? T.selo(t("chamados.contagem", { n: n }), "accent") : null),
+        el("div", { classe: "horario-selos" }, selosDeGarantia(i, dados.garantias, hoje), n ? T.selo(t("chamados.contagem", { n: n }), "accent") : null),
         i.loja ? el("p", { classe: "dica", texto: i.loja }) : null,
         el("div", { classe: "acoes" }, el("a", { classe: "btn sm", href: "#/item/" + encodeURIComponent(i.id), texto: t("item.abrir"), "aria-label": t("item.abrir") + ": " + i.texto })));   // link-ok: rota do app com id do banco codificado
     }
@@ -45,8 +53,8 @@
     var solta = T.aoMudar(pintar);
     return pintar().then(function () { return { titulo: "itens.titulo", nav: "itens", no: no, refazer: pintar, destruir: solta }; });
   }
-  function avisoLimite(max) {
-    return el("div", { classe: "banner warn", id: "aviso-limite-plano", role: "alert" }, el("p", { texto: t("plano.limite-aviso", { max: max }) }), el("div", { classe: "acoes" }, el("a", { classe: "btn sm", href: "#/plano", texto: t("plano.ver") })));
+  function avisoLimite(max, digitou) {   // digitou: apareceu ao salvar, com o formulário preenchido
+    return el("div", { classe: "banner warn", id: "aviso-limite-plano", role: "alert" }, el("p", { texto: t(digitou ? "plano.limite-aviso" : "plano.limite-lista", { max: max }) }), el("div", { classe: "acoes" }, el("a", { classe: "btn sm", href: "#/plano", texto: t("plano.ver") })));
   }
 
   // ---------- comprovantes (item e chamado) ----------
@@ -151,7 +159,7 @@
       dataCompra: T.campo({ nome: "dataCompra", rotulo: t("item.data-compra"), tipo: "date", auto: "codigo", valor: reg && reg.dataCompra, atributos: { min: A.MIN_DATA, max: A.MAX_DATA } }),
       dataRecebimento: T.campo({ nome: "dataRecebimento", rotulo: t("item.data-recebimento"), tipo: "date", auto: "codigo", valor: reg && reg.dataRecebimento, dica: t("item.data-recebimento-dica"), atributos: { min: A.MIN_DATA, max: A.MAX_DATA } }),
       duravel: T.campo({ nome: "duravel", rotulo: t("item.duravel"), tag: "select", valor: reg && typeof reg.duravel === "boolean" ? (reg.duravel ? "sim" : "nao") : "", dica: t("item.duravel-dica"), opcoes: [["", t("item.duravel-escolha")], ["sim", t("item.duravel-sim")], ["nao", t("item.duravel-nao")]] }),
-      valor: T.campo({ nome: "valor", rotulo: t("item.valor"), auto: "codigo", valor: reg && reg.valor !== undefined ? V.textoDoValor(reg.valor) : "", dica: t("item.valor-dica"), atributos: { inputmode: "decimal" } }),
+      valor: T.campo({ nome: "valor", rotulo: t("item.valor"), auto: "codigo", valor: reg && reg.valor !== undefined ? V.textoDoValor(reg.valor) : "", dica: t("item.valor-dica", { exemplo: V.textoDoValor(125050) }), atributos: { inputmode: "decimal" } }),
       nota: T.campo({ nome: "nota", rotulo: t("item.nota"), tag: "textarea", linhas: 3, valor: reg && reg.nota })
     };
     function ajustarTipo() { var compra = f.tipo.ctl.value === "compra"; var rotulo = compra ? t("item.duravel") : t("item.duravel-servico"); f.duravel.no.querySelector("label").textContent = rotulo + (compra ? " " + t("form.obrigatorio") : ""); }
@@ -164,7 +172,8 @@
     var titulo = el("h2", { id: "t-form-item", texto: novo ? t("item.novo") : t("item.editar") });
     no.appendChild(el("section", { classe: "card", "aria-labelledby": "t-form-item" }, titulo, form));
     if (novo && !situacao.podeCadastrar) no.insertBefore(avisoLimite(situacao.limite), no.firstChild);
-    var guarda = raiz.Guarda.observar(form), rascunho = raiz.Rascunho.ligar(form, { chave: "item-novo", ativo: function () { return novo; }, aoRecuperar: function () { U.falar(t("rascunho.recuperado")); } });
+    var rascunho = raiz.Rascunho.ligar(form, { chave: "item-novo", ativo: function () { return novo; }, soMudado: true, aoRecuperar: function () { T.avisarRascunho(form); } });
+    var guarda = raiz.Guarda.observar(form, { aoSair: function () { if (novo) rascunho.apagar(); } });
     var barra = raiz.Barra.montar({ rotulo: t("item.salvar"), form: "form-item", id: "salvar-item", nome: t("form.barra-nome") });
     var contador = el("p", { classe: "contador-limite", "aria-hidden": "true", hidden: true }), aviso = el("p", { classe: "so-leitor", role: "status" });
     f.texto.no.insertBefore(contador, f.texto.no.querySelector(".dica")); f.texto.no.appendChild(aviso);
@@ -177,47 +186,61 @@
       v.texto = limpo(f.texto, true);
       if (!v.texto || !A.temGlifo(v.texto)) { f.texto.erro(t("item.erro.nome")); return null; }
       if (!tam(f.texto, A.MAX_TEXTO) || !tam(f.loja, A.MAX.loja) || !tam(f.nota, A.MAX.nota, true)) return null;
+      if (T.recusarMetade(f.dataCompra) || T.recusarMetade(f.dataRecebimento)) return null;
       var dc = f.dataCompra.ctl.value, dr = f.dataRecebimento.ctl.value;
       if (dc && !A.dataOk(dc)) { f.dataCompra.erro(t("item.erro.data")); return null; }
       if (dr && !A.dataOk(dr)) { f.dataRecebimento.erro(t("item.erro.data")); return null; }
       if (dc && dr && dr < dc) { f.dataRecebimento.erro(t("item.erro.recebeu-antes")); return null; }
       if (v.tipo === "compra" && !f.duravel.ctl.value) { f.duravel.erro(t("item.erro.duravel")); return null; }
       var txt = f.valor.ctl.value.trim(), centavos = null;
-      if (txt) { centavos = V.lerValor(txt); if (centavos === null) { f.valor.erro(t("item.erro.valor")); return null; } if (centavos > raiz.Limite.VALOR_MAXIMO) { f.valor.erro(t("item.erro.valor-alto", { max: raiz.Formatos.moeda(raiz.Limite.VALOR_MAXIMO / 100) })); return null; } }
+      if (txt) { centavos = V.lerValor(txt); if (centavos === null) { f.valor.erro(t(V.comPonto() ? "item.erro.valor-ponto" : "item.erro.valor", { exemplo: V.textoDoValor(125050) })); return null; } if (centavos > raiz.Limite.VALOR_MAXIMO) { f.valor.erro(t("item.erro.valor-alto", { max: raiz.Formatos.moeda(raiz.Limite.VALOR_MAXIMO / 100) })); return null; } }
       v.loja = limpo(f.loja, true) || null; v.dataCompra = dc || null; v.dataRecebimento = dr || null; v.valor = centavos; v.nota = limpo(f.nota, false) || null;
       v.duravel = f.duravel.ctl.value ? f.duravel.ctl.value === "sim" : null;
       return v;
     }
     function semNulos(v) { var o = {}; Object.keys(v).forEach(function (k) { if (v[k] !== null) o[k] = v[k]; }); return o; }
+    // O recebimento mudou (ou foi informado agora, e a garantia contava da compra): a legal acompanha sozinha; a contratual ou estendida que contava da data antiga só muda se a pessoa disser que sim.
+    // A estendida que começava no dia seguinte ao fim de uma que se move vai junto, para as duas não se sobreporem. Devolve [{ g, inicio }].
+    function seguem(gs, antiga, nova) {
+      var fins = {}, mover = [];
+      todasGarantias(reg, gs).forEach(function (g) { if (g.id) fins[g.id] = g.fim; });
+      gs.forEach(function (g) { if (g.tipo !== "legal" && g.meses !== undefined && g.inicio === antiga) mover.push({ g: g, inicio: nova, fim: raiz.Prazos.somarMeses(nova, g.meses) }); });
+      for (var i = 0; i < mover.length; i++) gs.forEach(function (g) {   // `mover` cresce: a que segue a que segue também vai
+        if (g.tipo !== "estendida" || g.meses === undefined || !mover[i].fim || g.inicio !== raiz.Prazos.somarDias(fins[mover[i].g.id], 1) || mover.some(function (m) { return m.g.id === g.id; })) return;
+        mover.push({ g: g, inicio: raiz.Prazos.somarDias(mover[i].fim, 1), fim: raiz.Prazos.somarMeses(mover[i].g.tipo === "contratual" ? mover[i].fim : raiz.Prazos.somarDias(mover[i].fim, 1), g.meses) });
+      });
+      return mover;
+    }
+    var respondida = "", acompanha = false;
     var gravar = raiz.Envio.travar(function () {
       erroForm.textContent = ""; recarregar.hidden = true;
       var v = ler();
       if (!v) return;
-      if (novo || !reg.dataRecebimento || !v.dataRecebimento || v.dataRecebimento === reg.dataRecebimento) return salvar(v, []);
-      // Corrigir o recebimento: a garantia legal acompanha sozinha; a contratual ou estendida que contava do recebimento antigo só muda se a pessoa disser que sim.
+      var antiga = novo ? null : reg.dataRecebimento || reg.dataCompra, nova = v.dataRecebimento;
+      if (!antiga || !nova || nova === antiga) return salvar(v, []);
       return raiz.Dados.listarGarantias(reg.id).then(function (gs) {
-        var seguem = gs.filter(function (g) { return g.tipo !== "legal" && g.meses !== undefined && g.inicio === reg.dataRecebimento; });
-        if (!seguem.length) return salvar(v, []);
-        var sim = el("button", { type: "button", classe: "btn primario sm", id: "garantia-acompanha", texto: t("item.pergunta-sim") }), nao = el("button", { type: "button", classe: "btn sm", id: "garantia-mantem", texto: t("item.pergunta-nao") });
-        var q = el("div", { classe: "banner warn", id: "pergunta-garantia", role: "alert" }, el("p", { texto: t("item.pergunta-garantia", { antiga: U.dataTela(reg.dataRecebimento), nova: U.dataTela(v.dataRecebimento) }) }), el("div", { classe: "acoes" }, sim, nao));
-        erroForm.appendChild(q); q.scrollIntoView({ block: "center" }); sim.focus({ preventScroll: true });
-        sim.addEventListener("click", function () { q.remove(); salvar(v, seguem); }); nao.addEventListener("click", function () { q.remove(); salvar(v, []); });
+        var mover = seguem(gs, antiga, nova), texto = t(reg.dataRecebimento ? "item.pergunta-garantia" : "item.pergunta-garantia-compra", { antiga: U.dataTela(antiga), nova: U.dataTela(nova) });
+        if (!mover.length) return salvar(v, []);
+        if (respondida === texto) { respondida = ""; return salvar(v, acompanha ? mover : []); }
+        // A resposta grava de novo pelo começo: o que foi digitado com a pergunta aberta entra, e data trocada pergunta outra vez.
+        T.perguntar({ onde: erroForm, id: "pergunta-garantia", texto: texto, sim: ["garantia-acompanha", t("item.pergunta-sim")], nao: ["garantia-mantem", t("item.pergunta-nao")], aoResponder: function (sim) { respondida = texto; acompanha = sim; gravar(); } });
       });
     });
     function salvar(v, mover) {
       barra.desabilitar(true); barra.botao.setAttribute("aria-busy", "true");
       var ficha = guarda.iniciarGravacao();
-      var p = novo ? raiz.Dados.criarItem(semNulos(v), { plano: U.plano() }) : raiz.Dados.editarItem(reg.id, v, { esperado: esperado }).then(function (salvo) {
-        return mover.reduce(function (c, g) { return c.then(function () { return raiz.Dados.editarGarantia(g.id, { inicio: v.dataRecebimento }, { esperado: g }); }); }, Promise.resolve()).then(function () { return salvo; });
-      });
+      var p = novo ? raiz.Dados.criarItem(semNulos(v), { plano: U.plano() }) : raiz.Dados.editarItem(reg.id, v, { esperado: esperado, mover: mover });   // o item e as garantias que acompanham numa gravação só: ou vai tudo, ou nada
       return p.then(function (salvo) {
         document.dispatchEvent(new CustomEvent("dados-gravados"));
-        if (guarda.concluirGravacao(ficha)) { guarda.limpar(); rascunho.apagar(); }
-        T.avisar(t(novo ? "item.salvo" : "item.salvo-edicao"));
+        var msg = t(novo ? "item.salvo" : "item.salvo-edicao");
+        if (guarda.concluirGravacao(ficha)) guarda.limpar();
+        rascunho.apagar();
+        novo = false; reg = esperado = salvo; titulo.textContent = t("item.editar");   // digitou durante a gravação e ficou na tela: salvar de novo edita este, não cria outro
+        T.avisar(msg);
         T.ir("#/item/" + encodeURIComponent(salvo.id));
       }).catch(function (e) {
         erroForm.textContent = "";
-        if (e && e.limite) { erroForm.appendChild(no.querySelector("#aviso-limite-plano") || avisoLimite(raiz.Dados.LIMITE_GRATIS)); erroForm.scrollIntoView({ block: "center" }); }   // o aviso do topo vem para junto do botão: nunca dois
+        if (e && e.limite) { var topo = no.querySelector("#aviso-limite-plano"); if (topo) topo.remove(); erroForm.appendChild(avisoLimite(raiz.Dados.LIMITE_GRATIS, true)); erroForm.scrollIntoView({ block: "center" }); }   // o aviso do topo dá lugar ao de junto do botão: nunca dois
         else T.campoDoErro(f, e, f.texto).erro((e && e.message) || t("item.erro.salvar"));
         if (e && e.mudouEmOutraAba) recarregar.hidden = false;
       }).then(function () { barra.desabilitar(false); barra.botao.removeAttribute("aria-busy"); });
@@ -238,26 +261,27 @@
 
   // ---------- tela do item ----------
   function montarItem(params) {
-    var id = params[0], no = el("div"), destruidos = [], cont = el("div");
+    var id = params[0], no = el("div"), destruidos = [], cont = el("div"), nova = null;   // nova: o formulário "Adicionar garantia", que sobrevive a esta tela se refazer
     function pintar() {
       return Promise.all([raiz.Dados.lerItem(id), raiz.Dados.listarGarantias(id), raiz.Dados.listarChamados({ itemId: id }), raiz.Dados.listarChamados({ avulsos: true }), raiz.Dados.listarItens()]).then(function (r) {
         var item = r[0], gars = r[1], chams = r[2], avulsos = r[3];
         if (!item) throw new Error(t("item.nao-achei"));
         var hoje = U.hoje();
+        var foco = nova && nova.no.contains(doc.activeElement) ? doc.activeElement : null;
         cont.textContent = "";
         // dados do item
-        var dl = el("dl", { classe: "cartao-campos" }, T.par(t("item.tipo"), t(item.tipo === "compra" ? "item.tipo-compra" : "item.tipo-servico")), T.par(t("item.loja"), item.loja), T.par(t("item.data-compra"), item.dataCompra && U.dataTela(item.dataCompra)),
-          T.par(t("item.data-recebimento"), item.dataRecebimento && U.dataTela(item.dataRecebimento)), T.par(t("item.valor"), item.valor !== undefined ? raiz.Formatos.moeda(item.valor / 100) : ""), T.par(t("item.nota"), item.nota));
+        var dl = el("dl", { classe: "cartao-campos" }, T.par(t("item.tipo"), item.tipo && t(item.tipo === "compra" ? "item.tipo-compra" : "item.tipo-servico")), T.par(t("item.loja"), item.loja), T.par(t("item.data-compra"), item.dataCompra && U.dataTela(item.dataCompra)),
+          T.par(t("item.data-recebimento"), item.dataRecebimento && U.dataTela(item.dataRecebimento)), T.par(t("item.duravel-rotulo"), typeof item.duravel === "boolean" ? t(item.duravel ? "comum.sim" : "comum.nao") : ""), T.par(t("item.valor"), item.valor !== undefined ? raiz.Formatos.moeda(item.valor / 100) : ""), T.par(t("item.nota"), item.nota));
         var apagar = el("button", { type: "button", classe: "btn perigo", id: "apagar-item", texto: t("item.apagar") });
         apagar.addEventListener("click", function () {
-          T.apagarComDesfazer({ texto: t("item.apagado", { nome: item.texto }), textoDesfeito: t("item.desfeito"), apagar: function () { return raiz.Dados.apagarItem(item.id, { esperado: item }); } }).then(function (ok) { if (ok) T.ir("#/itens"); });
+          T.apagarComDesfazer({ texto: t("item.apagado", { nome: item.texto }), textoDesfeito: t("item.desfeito"), apagar: function () { return raiz.Dados.apagarItem(item.id, { esperado: item }); } }).then(function (ok) { if (ok) { if (nova) nova.limpar(); T.ir("#/itens"); } });
         });
         cont.appendChild(el("section", { classe: "card", "aria-labelledby": "t-item-dados" }, el("h2", { id: "t-item-dados", texto: item.texto }), dl,
           el("div", { classe: "acoes" }, el("a", { classe: "btn sm", id: "editar-item", href: "#/item/" + encodeURIComponent(item.id) + "/editar", texto: t("item.editar") }), apagar)));   // link-ok: rota do app com id do banco codificado
         // garantias
-        var legal = raiz.Prazos.garantiaLegal(item.dataRecebimento, item.duravel), ulg = el("ul", { classe: "lista", id: "lista-garantias" });
+        var todas = todasGarantias(item, gars), legal = todas.filter(function (g) { return g.tipo === "legal"; })[0], ulg = el("ul", { classe: "lista", id: "lista-garantias" });
         function linhaGarantia(g, reg) {
-          var s = raiz.Prazos.situacao(g.fim, hoje), ag = el("div", { classe: "acoes" });
+          var s = g.inicio > hoje ? { estado: "futura" } : raiz.Prazos.situacao(g.fim, hoje), ag = el("div", { classe: "acoes" });
           var bAg = T.botaoAgenda(T.agendaDaGarantia(item, g), tipoNome(g)); if (bAg) ag.appendChild(bAg);
           if (reg) {
             var ap = el("button", { type: "button", classe: "btn sm perigo", "data-acao": "apagar-garantia", texto: t("garantia.apagar"), "aria-label": t("garantia.apagar") + ": " + tipoNome(g) });
@@ -265,12 +289,13 @@
             ag.appendChild(ap);
           }
           return el("li", { classe: "item v-cartao", "data-garantia": g.tipo },
-            el("div", { classe: "cartao-topo" }, el("p", { classe: "cartao-titulo", texto: t("garantia.titulo", { tipo: tipoNome(g) }) }), T.selo(s.estado === "vencido" ? t("garantia.acabou") : t("garantia.faltam", { n: s.dias }), s.estado === "vencido" ? "bad" : s.estado === "longe" ? "ok" : "warn")),
+            el("div", { classe: "cartao-topo" }, el("p", { classe: "cartao-titulo", texto: t("garantia.titulo", { tipo: tipoNome(g) }) }), T.selo(s.estado === "futura" ? t("garantia.nao-comecou") : s.estado === "vencido" ? t("garantia.acabou") : t("garantia.faltam", { n: s.dias }), s.estado === "vencido" ? "bad" : s.estado === "longe" ? "ok" : s.estado === "futura" ? "accent" : "warn")),
             el("dl", { classe: "cartao-campos" }, T.par(t("garantia.de"), U.dataTela(g.inicio)), T.par(t("garantia.ate"), U.dataTela(g.fim)), T.par(t("garantia.quem"), g.quem)), ag);
         }
-        if (legal) ulg.appendChild(linhaGarantia({ tipo: "legal", inicio: legal.inicio, fim: legal.fim }, null)); else ulg.appendChild(el("li", { classe: "dica", id: "legal-sem-dados", texto: t(item.tipo === "compra" ? "garantia.legal-sem-recebimento" : "garantia.legal-sem-dados") }));
-        gars.forEach(function (reg) { var g = raiz.Prazos.garantiasDoItem({ garantias: [reg] })[0]; if (g) ulg.appendChild(linhaGarantia(g, reg)); });
-        var secG = el("section", { classe: "card", "aria-labelledby": "t-garantias" }, el("h2", { id: "t-garantias", texto: t("garantia.titulo-secao") }), el("p", { classe: "dica", texto: t("garantia.rascunho") }), ulg, formGarantia(item, pintar, gars));
+        if (legal && !legal.id) ulg.appendChild(linhaGarantia(legal, null)); else if (!legal) ulg.appendChild(el("li", { classe: "dica", id: "legal-sem-dados", texto: t(item.tipo === "compra" ? "garantia.legal-sem-recebimento" : "garantia.legal-sem-dados") }));
+        gars.forEach(function (reg) { var g = todas.filter(function (x) { return x.id === reg.id; })[0]; if (g) ulg.appendChild(linhaGarantia(g, reg)); });
+        if (nova && nova.sujo()) nova.atualizar(item, gars); else { if (nova) nova.destruir(); nova = formGarantia(item, pintar, gars); }   // com algo digitado, o formulário continua o mesmo
+        var secG = el("section", { classe: "card", "aria-labelledby": "t-garantias" }, el("h2", { id: "t-garantias", texto: t("garantia.titulo-secao") }), el("p", { classe: "dica", texto: t("garantia.rascunho") }), ulg, nova.no);
         cont.appendChild(secG);
         // comprovantes
         destruidos.splice(0).forEach(function (d) { d(); });
@@ -292,11 +317,12 @@
           tl.appendChild(raiz.Blocos.montar({ id: "avulsos", titulo: t("item.avulsos"), contagem: avulsos.length, conteudo: lig }).elemento);
         }
         cont.appendChild(tl);
+        if (foco && nova.no.contains(foco)) foco.focus({ preventScroll: true });
       });
     }
     no.appendChild(cont);
     var solta = T.aoMudar(pintar);
-    return pintar().then(function () { return { titulo: "item.titulo-tela", nav: "itens", no: no, refazer: pintar, destruir: function () { solta(); destruidos.forEach(function (d) { d(); }); } }; });
+    return pintar().then(function () { return { titulo: "item.titulo-tela", nav: "itens", no: no, refazer: pintar, destruir: function () { solta(); if (nova) nova.destruir(); destruidos.forEach(function (d) { d(); }); } }; });
   }
 
   function formGarantia(item, depois, gars) {
@@ -321,8 +347,10 @@
     form.appendChild(msg); form.appendChild(el("div", { classe: "acoes" }, botao));
     var bloco = raiz.Blocos.montar({ id: "garantia-nova", titulo: t("garantia.nova"), contagem: 0, conteudo: form });
     bloco.elemento.querySelector("summary").textContent = t("garantia.nova");
+    var caixa = el("div", null, bloco.elemento), guarda = raiz.Guarda.observar(form, { onde: bloco.elemento });   // o aviso fica fora do bloco: aparece mesmo com ele fechado
     var gravar = raiz.Envio.travar(function () {
       msg.textContent = "";
+      if (T.recusarMetade(f.inicio) || T.recusarMetade(f.fim)) return;
       var ini = f.inicio.ctl.value, ms = f.meses.ctl.value.trim(), fim = f.fim.ctl.value, c = { tipo: f.tipo.ctl.value, inicio: ini };
       if (!ini || !A.dataOk(ini)) { f.inicio.erro(t("item.erro.data")); return; }
       if (ms && fim) { f.meses.erro(t("garantia.erro.so-um")); return; }
@@ -332,10 +360,10 @@
       var quem = raiz.LimparTexto.limparTexto(f.quem.ctl.value, { umaLinha: true });
       if (raiz.LimparTexto.contar(quem) > A.MAX.quem) { f.quem.erro(t("item.erro.longo", { max: A.MAX.quem })); return; }
       if (quem) c.quem = quem;
-      return raiz.Dados.criarGarantia(item.id, c).then(function () { document.dispatchEvent(new CustomEvent("dados-gravados")); T.avisar(t("garantia.salva")); return depois(); }, function (e) { msg.textContent = (e && e.message) || t("garantia.erro.salvar"); });
+      return raiz.Dados.criarGarantia(item.id, c).then(function () { guarda.limpar(); document.dispatchEvent(new CustomEvent("dados-gravados")); T.avisar(t("garantia.salva")); return depois(); }, function (e) { msg.textContent = (e && e.message) || t("garantia.erro.salvar"); });
     });
     form.addEventListener("submit", function (ev) { ev.preventDefault(); gravar(); });
-    return bloco.elemento;
+    return { no: caixa, sujo: guarda.sujo, limpar: guarda.limpar, destruir: guarda.destruir, atualizar: function (i, g) { item = i; gars = g; } };
   }
 
   T.aoIniciar(function (T) {
@@ -344,5 +372,5 @@
     T.registrar(/^#\/item\/([^/]+)\/editar$/, "item-editar", function (p) { return montarForm(p, "editar"); });
     T.registrar(/^#\/item\/([^/]+)$/, "item", montarItem);
   });
-  (raiz.PECAS = raiz.PECAS || {})["src/tela-itens.js"] = "0.1.0";
+  (raiz.PECAS = raiz.PECAS || {})["src/tela-itens.js"] = "0.1.1";
 })(this);

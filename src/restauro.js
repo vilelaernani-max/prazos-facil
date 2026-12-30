@@ -4,7 +4,7 @@
 (function (raiz, fabrica) {
   var R = fabrica(raiz, raiz.Idioma || require("./idioma.js"), raiz.Formatos || require("./formatos.js"));
   if (typeof module === "object" && module.exports) module.exports = R;
-  else { raiz.Restauro = R; (raiz.PECAS = raiz.PECAS || {})["src/restauro.js"] = "0.1.0"; }   // peça sob demanda: versão e registro no fim (src/app.js confere)
+  else { raiz.Restauro = R; (raiz.PECAS = raiz.PECAS || {})["src/restauro.js"] = "0.1.1"; }   // peça sob demanda: versão e registro no fim (src/app.js confere)
 })(this, function (raiz, Idioma, Formatos) {
   var t = Idioma.t;
 
@@ -39,7 +39,7 @@
   var doc = raiz.document;
   if (!doc) return R;
 
-  // opcoes: { onde (elemento depois do qual o aviso entra), arquivo, atual, criadoEm, aoConfirmar(), aoCancelar() }
+  // opcoes: { onde (elemento depois do qual o aviso entra), arquivo, atual, criadoEm, motivo?, aoConfirmar(), aoCancelar() }
   R.pedir = function (opcoes) {
     R.fechar();
     var aviso = doc.createElement("div");
@@ -67,6 +67,7 @@
     });
     aviso.addEventListener("keydown", function (ev) { if (ev.key === "Escape") cancelar.click(); });
     acoes.appendChild(cancelar); acoes.appendChild(substituir);
+    if (opcoes.motivo) { var m = doc.createElement("p"); m.textContent = opcoes.motivo; aviso.appendChild(m); }   // por que a confirmação apareceu de novo
     aviso.appendChild(p); aviso.appendChild(acoes);
     opcoes.onde.parentNode.insertBefore(aviso, opcoes.onde.nextSibling);
     aviso.scrollIntoView({ block: "center" });

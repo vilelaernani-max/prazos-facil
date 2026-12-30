@@ -218,7 +218,7 @@ test("CA-6, CA-7, CA-8 e CA-9: arquivo válido mostra data, versão, contagem e 
     assert.match(r.classe, /\bok\b/); assert.equal(r.papel, "status");
     assert.match(r.texto, /Backup conferido: o formato, o selo de integridade e cada item estão certos\./);
     assert.match(r.texto, /Feito em: 26\/12\/2026 às 09:30\./);
-    assert.match(r.texto, /Versão do app que fez o backup: 0\.1\.0\./);
+    assert.match(r.texto, /Versão do app que fez o backup: 0\.1\.1\./);
     assert.match(r.texto, /Itens: 3\b/); assert.match(r.texto, /Total no backup: 3 itens\./);
     assert.match(r.texto, /Neste aparelho agora há 12 itens; o backup tem 3 itens\. É só informação\./, "o aparelho tem 12");
     assert.match(r.texto, /Nada foi gravado nem restaurado\./);
@@ -464,7 +464,7 @@ test("M4: aba antiga com peça de versão nova: 'Atualize o app para usar isto.'
     let errada = true;
     await pagina.route("**/src/backup-conferir.js", async (rota) => {
       const r = await rota.fetch(); const corpo = await r.text();
-      await rota.fulfill({ response: r, body: errada ? corpo.replace('["src/backup-conferir.js"] = "0.1.0"', '["src/backup-conferir.js"] = "9.9.9"') : corpo });
+      await rota.fulfill({ response: r, body: errada ? corpo.replace('["src/backup-conferir.js"] = "0.1.1"', '["src/backup-conferir.js"] = "9.9.9"') : corpo });
     });
     await escolher(pagina, "valido.json", VALIDO);
     await esperarStatus(pagina, /Atualize o app/);
@@ -604,6 +604,7 @@ test("Z1 e Z2: 'Último backup' só é gravado depois que os dados foram lidos e
     const ev = (await pagina.evaluate(() => window.__ev)).slice(0, 2);   // o resto é a contagem do lembrete, depois de gravar
     assert.deepEqual(ev.map((x) => x[0]), ["ler", "clicar"]);
     assert.deepEqual(ev.map((x) => x[1]), [null, null], "ainda sem gravar quando lê os dados e quando dispara o download");
+    await pagina.waitForTimeout(900);   // passa a trava do toque duplo em Exportar (0.1.1)
     // leitura que falha: não grava, avisa
     await pagina.evaluate((k) => { localStorage.removeItem(k); Armazenamento.listarTudo = function () { return Promise.reject(new Error("banco indisponível")); }; }, UB);
     await pagina.click("#btn-exportar");

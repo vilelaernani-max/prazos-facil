@@ -6,7 +6,7 @@
   var node = typeof module === "object" && module.exports;
   var D = fabrica(raiz, raiz.Idioma || require("./idioma.js"), raiz.Formatos || require("./formatos.js"), raiz.Prazos || require("./prazos.js"));
   if (node) module.exports = D;
-  else { raiz.Dossie = D; (raiz.PECAS = raiz.PECAS || {})["src/dossie.js"] = "0.1.0"; }   // peça sob demanda: versão e registro no fim (src/app.js confere)
+  else { raiz.Dossie = D; (raiz.PECAS = raiz.PECAS || {})["src/dossie.js"] = "0.1.1"; }   // peça sob demanda: versão e registro no fim (src/app.js confere)
 })(this, function (raiz, Idioma, Formatos, Prazos) {
   var t = Idioma.t;
   if (typeof module === "object" && module.exports) {   // Node (testes): os textos entram nos catálogos como entram no navegador
@@ -68,8 +68,9 @@
     esp(8);
     if (item) {
       lin(t("dossie.dados"), 12, 1);
-      par(t("item.tipo"), t(item.tipo === "compra" ? "item.tipo-compra" : "item.tipo-servico")); par(t("item.loja"), item.loja);
+      par(t("item.tipo"), item.tipo && t(item.tipo === "compra" ? "item.tipo-compra" : "item.tipo-servico")); par(t("item.loja"), item.loja);
       par(t("item.data-compra"), item.dataCompra && dia(item.dataCompra)); par(t("item.data-recebimento"), item.dataRecebimento && dia(item.dataRecebimento));
+      par(t("item.duravel-rotulo"), typeof item.duravel === "boolean" && t(item.duravel ? "comum.sim" : "comum.nao"));
       par(t("item.valor"), item.valor !== undefined && Formatos.moeda(item.valor / 100)); par(t("item.nota"), item.nota);
       esp(8); lin(t("dossie.garantias"), 12, 1);
       var gs = Prazos.garantiasDoItem(Prazos.paraCalculo(item, e.garantias)).sort(function (a, b) { return a.fim < b.fim ? -1 : a.fim > b.fim ? 1 : 0; });

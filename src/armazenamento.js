@@ -242,6 +242,7 @@
       rq.onsuccess = function () {
         var db = rq.result;
         db.onversionchange = function () { db.close(); abrindo = null; };
+        db.onclose = function () { abrindo = null; };   // o navegador fechou a conexão por conta própria: a próxima leitura abre outra
         ok(db);
       };
       rq.onerror = function () { abrindo = null; nok(traduzir(rq.error)); };
@@ -252,9 +253,15 @@
 
   // Executa fn(itens, falhar, saida, loja) numa transação sobre as quatro lojas (`loja(nome)` devolve a de cada uma); o resultado é o que fn colocar em `saida.v` (resolve só no commit).
   function transacao(modo, fn) {
-    return abrir().then(function (db) {
+    function rodar(db, segunda) {
+      var tx;
+      try { tx = db.transaction(LOJAS, modo); }
+      catch (e) {   // conexão que já fechou (o aviso `close` pode não ter chegado): abre outra e tenta uma vez
+        if (segunda === true) throw traduzir(e);
+        abrindo = null;
+        return abrir().then(function (novo) { return rodar(novo, true); });
+      }
       return new Promise(function (ok, nok) {
-        var tx = db.transaction(LOJAS, modo);
         var saida = {}, falha = null;
         function falhar(e) { falha = e; try { tx.abort(); } catch (x) { /* já encerrada */ } }
         function loja(nome) { return tx.objectStore(nome); }
@@ -262,7 +269,8 @@
         tx.onabort = function () { nok(traduzir(falha || tx.error)); };
         try { fn(loja(STORE), falhar, saida, loja); } catch (e) { falhar(e); }
       });
-    }, function (e) { throw traduzir(e); });
+    }
+    return abrir().then(function (db) { return rodar(db); }, function (e) { throw traduzir(e); });
   }
 
   function aoLer(rq, falhar, fn) {
@@ -320,8 +328,9 @@
 
   // entrada: { id?, texto }; opcoes.esperado obrigatório (ver topo). Devolve o item gravado.
   // opcoes.limite (número): item NOVO só entra se já houver menos que `limite` itens, conferido na mesma transação (duas abas não passam do limite juntas).
+  // opcoes.mover ([{ g: garantia lida, inicio }]): garantias que mudam de início junto com o item, na mesma transação; se uma mudou em outra aba, nada é gravado.
   api.salvarItem = function (entrada, opcoes) {
-    return transacao("readwrite", function (s, falhar, saida) {
+    return transacao("readwrite", function (s, falhar, saida, L) {
       if (!ehObj(entrada)) throw erro(t("armazenamento.erro.objeto"));
       var esperado = opcoes ? opcoes.esperado : undefined;
       var id = entrada.id || novoId();
@@ -333,6 +342,13 @@
         validarItem(item);
         function gravar() { s.put(item); saida.v = item; }
         if (!atual && opcoes && opcoes.limite !== undefined && opcoes.limite !== null) aoLer(s.count(), falhar, function (n) { if (n >= opcoes.limite) throw semLimite(opcoes.limite); gravar(); });
+        else if (opcoes && opcoes.mover && opcoes.mover.length) aoLerTodos(opcoes.mover.map(function (m) { return L("garantias").get(m.g.id); }), falhar, function (gs) {
+          gs.forEach(function (g, i) {
+            if (!conferirEsperado(g, opcoes.mover[i].g)) { var e = new Error(t("armazenamento.garantia-mudou")); e.regra = true; throw e; }
+            L("garantias").put(validarGarantia(Object.assign({}, g, { inicio: opcoes.mover[i].inicio, atualizadoEm: proximoCarimbo(agora, g.atualizadoEm), rev: (g.rev || 0) + 1 })));
+          });
+          gravar();
+        });
         else gravar();
       });
     });
@@ -445,11 +461,15 @@
   };
 
   // Restauração: troca TUDO numa só transação (falhou, nada muda). `pacote` vem de prepararImportacao. Cada registro volta com `rev` nova, acima de qualquer uma que outra aba possa ter lido: a tela velha é recusada.
-  // Devolve quantos ITENS voltaram (o que a mensagem de restaurado conta).
-  api.substituirTudo = function (pacote) {
+  // Devolve quantos ITENS voltaram (o que a mensagem de restaurado conta). opcoes.esperado: assinatura lida na confirmação; se os dados mudaram depois dela, nada é trocado.
+  api.substituirTudo = function (pacote, opcoes) {
     return transacao("readwrite", function (s, falhar, saida, L) {
       LOJAS.forEach(function (l) { (pacote[l] || []).forEach(VALIDAR[l]); });
       aoLerTodos(LOJAS.map(function (l) { return L(l).getAll(); }), falhar, function (atuais) {
+        if (opcoes && opcoes.esperado !== undefined) {
+          var agora = {}; LOJAS.forEach(function (n, i) { agora[n] = atuais[i]; });
+          if (assinaturaTudo(agora) !== opcoes.esperado) throw mudou(t("backup.restaurar-mudou"));
+        }
         var rev = Math.max.apply(null, [Date.now()].concat([].concat.apply([], atuais).map(function (a) { return a.rev || 0; })));
         LOJAS.forEach(function (l) { L(l).clear(); });
         LOJAS.forEach(function (l) { (pacote[l] || []).forEach(function (it) { L(l).put(Object.assign({}, it, { rev: ++rev })); }); });

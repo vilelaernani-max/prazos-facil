@@ -187,7 +187,7 @@ test("CA-6, CA-7, CA-10: a faixa mostra o título no singular e no plural, 'Marc
       itens: [...e.querySelectorAll("li")].map((li) => ({ nome: li.querySelector(".faixa-nome").textContent, texto: li.querySelector(".faixa-texto")?.textContent ?? null, botoes: [...li.querySelectorAll("button, a")].map((b) => [b.tagName, b.textContent, b.getAttribute("aria-label"), b.getAttribute("href"), b.className, getComputedStyle(b).backgroundColor]) })) }; });
     const r = await ler();
     assert.deepEqual([r.oculta, r.titulo, r.tabindex, r.rotulo], [false, "2 avisos novos", "-1", true]);
-    assert.deepEqual(r.itens[0], { nome: "Rex", texto: "Chega às 14h", botoes: [["BUTTON", "Marcar como visto", "Marcar como visto: Rex", null, "btn primario sm", "rgb(29, 107, 88)"], ["A", "Ler e responder", "Ler e responder: Rex", "#t-backup", "btn sm", "rgba(0, 0, 0, 0)"]] });
+    assert.deepEqual(r.itens[0], { nome: "Rex", texto: "Chega às 14h", botoes: [["BUTTON", "Marcar como visto", "Marcar como visto: Rex", null, "btn primario sm", "rgb(71, 101, 11)"], ["A", "Ler e responder", "Ler e responder: Rex", "#t-backup", "btn sm", "rgba(0, 0, 0, 0)"]] });
     assert.deepEqual(r.itens[1].botoes.map((b) => b[1]), ["Marcar como visto"], "sem href não há Ler e responder");
     await pagina.evaluate(() => { window.__avisos = [{ id: "a", nome: "Rex" }, { id: "", nome: "sem id" }, { nome: "sem id 2" }, { id: "c" }, { id: "d", nome: "" }, null, "x", { id: 0, nome: "zero" }]; return window.__faixa.atualizar(true); });
     const s = await ler();

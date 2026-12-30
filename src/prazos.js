@@ -13,12 +13,12 @@
 // Regras: o dia de início é o dia 0 (legal: recebimento + 90 dias, ou + 30 se não durável; [CONFERIR com advogado]).
 // Meses: soma o mês e mantém o dia, mas nunca passa do fim do mês (31/01 + 1 mês = 28/02, ou 29/02 em ano bissexto; 29/02 + 12 meses = 28/02).
 // Dias úteis: contam a partir do dia seguinte à data-base; sábado, domingo e feriado nacional não contam; n = 0 devolve a própria data.
-// Decisão de chamado: prazo prometido <= hoje e chamado não resolvido (atrasado continua aparecendo). Decisão de garantia: faltam de 0 a 30 dias para o fim.
+// Decisão de chamado: prazo prometido <= hoje e chamado não resolvido (atrasado continua aparecendo). Decisão de garantia: faltam de 0 a 30 dias para o fim (na garantia de menos de 45 dias, dois terços da duração).
 (function (raiz, fabrica) {
   var node = typeof module === "object" && module.exports;
   var P = fabrica(raiz.Idioma || require("./idioma.js"), raiz.Pais || require("./pais.js"), raiz.Formatos || require("./formatos.js"));
   if (node) module.exports = P;
-  else { raiz.Prazos = P; (raiz.PECAS = raiz.PECAS || {})["src/prazos.js"] = "0.1.0"; }   // peça sob demanda: versão e registro no fim (src/app.js confere)
+  else { raiz.Prazos = P; (raiz.PECAS = raiz.PECAS || {})["src/prazos.js"] = "0.1.1"; }   // peça sob demanda: versão e registro no fim (src/app.js confere)
 })(this, function (Idioma, Pais, Formatos) {
   // Node (testes): os textos entram nos catálogos como entram no navegador.
   if (typeof module === "object" && module.exports) {
@@ -87,6 +87,14 @@
     return d;
   }
 
+  // Quantos dias úteis há depois de `de` até `ate`, quando `ate` é o dia que diasUteisA(de, n) daria; senão null.
+  function uteisEntre(de, ate) {
+    var dias = diasEntreDatas(de, ate), n = 0, d = de;
+    if (dias === null || dias < 1 || dias > MAX_UTEIS * 2 || !ehDiaUtil(ate)) return null;
+    while (d < ate) { d = somarDias(d, 1); if (ehDiaUtil(d)) n++; }
+    return n <= MAX_UTEIS ? n : null;
+  }
+
   // Prazo que a empresa prometeu: { diasUteis: N } a partir da data do chamado, ou { data } digitada (não pode ser antes do chamado).
   function prazoPrometido(dataDoChamado, entrada) {
     if (ms(dataDoChamado) === null || !entrada || typeof entrada !== "object") return null;
@@ -101,15 +109,20 @@
     return fim === null ? null : { tipo: "legal", inicio: recebidoEm, fim: fim, dias: dias };
   }
 
+  function fimDe(g, inicio) { return ms(g.fim) !== null ? g.fim : inteiro(g.meses) && g.meses >= 1 && g.meses <= MAX_MESES ? somarMeses(inicio, g.meses) : null; }
+  function fimDigitado(g, item) { var i = ms(g.inicio) !== null ? g.inicio : ms(item.recebidoEm) !== null ? item.recebidoEm : null; return i === null ? null : fimDe(g, i); }
   function garantiasDoItem(item) {
     if (!item || typeof item !== "object") return [];
     var lista = [], legal = garantiaLegal(item.recebidoEm, item.duravel);
     if (legal) lista.push({ tipo: legal.tipo, inicio: legal.inicio, fim: legal.fim });
-    (Array.isArray(item.garantias) ? item.garantias : []).forEach(function (g) {
-      if (!g || TIPOS.indexOf(g.tipo) === -1) return;
+    var digitadas = Array.isArray(item.garantias) ? item.garantias : [];
+    digitadas.forEach(function (g) {
+      if (!g || (TIPOS.indexOf(g.tipo) === -1 && (g.tipo !== "legal" || legal))) return;   // a legal registrada (só vem de backup) vale quando faltam dados para calcular a do item
       var inicio = ms(g.inicio) !== null ? g.inicio : ms(item.recebidoEm) !== null ? item.recebidoEm : null;
       if (inicio === null) return;
-      var fim = ms(g.fim) !== null ? g.fim : inteiro(g.meses) && g.meses >= 1 && g.meses <= MAX_MESES ? somarMeses(inicio, g.meses) : null;
+      // A estendida que começa no dia seguinte ao fim da contratual continua dela: os meses contam do fim da contratual (12 + 12 meses = 24 meses, sem ganhar um dia).
+      var emenda = g.tipo === "estendida" ? digitadas.map(function (c) { return c && c.tipo === "contratual" ? fimDigitado(c, item) : null; }).filter(function (f) { return f !== null && somarDias(f, 1) === inicio; })[0] : null;
+      var fim = fimDe(g, emenda || inicio);
       if (fim === null || fim < inicio) return;
       var r = { tipo: g.tipo, inicio: inicio, fim: fim };
       if (typeof g.id === "string" && g.id) r.id = g.id;   // duas garantias do mesmo tipo e do mesmo dia só se distinguem pelo id do registro
@@ -134,9 +147,9 @@
     (Array.isArray(itens) ? itens : []).forEach(function (item) {
       garantiasDoItem(item).forEach(function (g) {
         var falta = diasEntreDatas(hoje, g.fim);
-        if (falta < 0 || falta > ANTECEDENCIA) return;
+        if (falta < 0 || falta > Math.min(ANTECEDENCIA, Math.floor(diasEntreDatas(g.inicio, g.fim) * 2 / 3))) return;   // garantia curta (30 dias) só vira decisão depois do primeiro terço, não no dia em que começa
         var nome = typeof item.nome === "string" && item.nome ? item.nome : t("garantia.item-sem-nome");
-        r.push({ tipo: "garantia", garantia: g.tipo, garantiaId: g.id, data: g.fim, itemId: item.id, texto: t("decisao.garantia", { tipo: (g.tipo === "legal" ? t("garantia.tipo.legal") : g.tipo === "contratual" ? t("garantia.tipo.contratual") : t("garantia.tipo.estendida")), item: nome, data: dataTela(g.fim) }) });
+        r.push({ tipo: "garantia", garantia: g.tipo, garantiaId: g.id, data: g.fim, itemId: item.id, texto: t(item.tipo === "servico" ? "decisao.garantia-servico" : "decisao.garantia", { tipo: (g.tipo === "legal" ? t("garantia.tipo.legal") : g.tipo === "contratual" ? t("garantia.tipo.contratual") : t("garantia.tipo.estendida")), item: nome, data: dataTela(g.fim) }) });
       });
     });
     return r.map(function (d, i) { return { d: d, i: i }; }).sort(function (a, b) {
@@ -162,6 +175,6 @@
     return { dias: dias, estado: dias < 0 ? "vencido" : dias === 0 ? "hoje" : dias <= ANTECEDENCIA ? "perto" : "longe" };
   }
 
-  return { paraCalculo: paraCalculo, decisoesDosRegistros: decisoesDosRegistros, situacao: situacao, somarDias: somarDias, somarMeses: somarMeses, diasEntreDatas: diasEntreDatas, ehDiaUtil: ehDiaUtil, diasUteisA: diasUteisA,
+  return { paraCalculo: paraCalculo, decisoesDosRegistros: decisoesDosRegistros, situacao: situacao, somarDias: somarDias, somarMeses: somarMeses, diasEntreDatas: diasEntreDatas, ehDiaUtil: ehDiaUtil, diasUteisA: diasUteisA, uteisEntre: uteisEntre,
     prazoPrometido: prazoPrometido, garantiaLegal: garantiaLegal, garantiasDoItem: garantiasDoItem, decisoesDoDia: decisoesDoDia };
 });

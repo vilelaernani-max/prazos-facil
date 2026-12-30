@@ -136,7 +136,7 @@ test("backup com senha vai cifrado ao Drive e a senha errada não restaura nada"
 });
 
 test("erros ficam junto dos botões, visíveis e sem JSON do Google: cota cheia, permissão, 401 (entra de novo), sem rede", async () => {
-  const g = google(); const A = await abrir(g, { largura: 320, altura: 568 }); await ligar(A.pagina);
+  const g = google(); const A = await abrir(g, { largura: 320, altura: 568 }); await criarItem(A.pagina, "Geladeira"); await ligar(A.pagina);   // desde a 0.1.1 cópia vazia não é enviada
   const casos = [
     [{ status: 403, corpo: { error: { errors: [{ reason: "storageQuotaExceeded" }], message: "Quota {x}" } } }, /sem espaço/],
     [{ status: 403, corpo: { error: { errors: [{ reason: "insufficientPermissions" }] } } }, /não deu permissão/],
@@ -160,7 +160,7 @@ for (const [largura, altura] of [[320, 568], [390, 844], [1280, 800]]) for (cons
   test(`layout em ${largura}x${altura}, tema ${tema}: sem rolagem lateral, botões de 44 px, lista com 3 cópias e erro tudo aberto`, async () => {
     const g = google(); const A = await abrir(g, { largura, altura, tema });
     for (let i = 0; i < 3; i++) g.arquivos.set("copia0000" + i + "000", { name: `prazos-facil-backup-${1798000000000 + i * 864e5 * 40}${i === 1 ? "-senha" : ""}.json`, texto: "x" });
-    await ligar(A.pagina); await A.pagina.click("#btn-drive-listar"); await A.pagina.waitForSelector("#drive-lista li");
+    await criarItem(A.pagina, "Geladeira"); await ligar(A.pagina); await A.pagina.click("#btn-drive-listar"); await A.pagina.waitForSelector("#drive-lista li");
     g.falha = { status: 403, corpo: { error: { errors: [{ reason: "storageQuotaExceeded" }] } } }; await A.pagina.click("#btn-drive-enviar"); await A.pagina.waitForSelector("#drive-aviso.bad");
     for (const largo of [false, true]) {
       if (largo) await A.pagina.evaluate((e) => { document.querySelector("#drive-secao").insertAdjacentElement("afterbegin", Object.assign(document.createElement("p"), { className: "dica", textContent: e })); }, EMAIL120);

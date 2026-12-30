@@ -23,7 +23,7 @@ async function abrir({ largura = 390, altura = 844, tema = "claro", bloquear = n
 }
 async function ir(pagina, hash) {
   await pagina.evaluate((h) => { location.hash = h; }, hash);
-  await pagina.waitForFunction((h) => location.hash === h && document.documentElement.getAttribute("data-pronto") === "1" && document.querySelector("#tela").children.length > 0, hash);
+  await pagina.waitForFunction((h) => location.hash === h && document.documentElement.getAttribute("data-pronto") === "1" && document.querySelector("#tela").children.length > 0 && [undefined, document.documentElement.getAttribute("data-tela-atual")].includes({ "#/ajuda": "ajuda", "#/meus-dados": "dados" }[h]), hash);   // espera a tela pedida, não a anterior
 }
 const pequenos = (pagina) => pagina.evaluate(() => [...document.querySelectorAll("a, button, input, select")].filter((e) => e.checkVisibility() && !e.closest(".nav")).map((e) => { const r = e.getBoundingClientRect(); return { n: (e.textContent || e.id).trim().slice(0, 40), h: Math.round(r.height) }; }).filter((x) => x.h < 44));
 

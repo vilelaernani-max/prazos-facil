@@ -179,7 +179,7 @@ test("M1: duas garantias do mesmo item que acabam no mesmo dia: cada decisão le
     const ics = readFileSync(await dl.path(), "utf8").replace(/\r\n /g, "");   // desdobra as linhas longas
     assert.match(ics, /SUMMARY:Garantia estendida/);
     assert.doesNotMatch(ics, /SUMMARY:Garantia contratual/);
-    assert.match(ics, /TRIGGER:-P30D/);
+    assert.match(ics, /TRIGGER:-P1D/);   // faltam 7 dias: o lembrete de 30 e o de 7 já passaram (0.1.1); o de 30 dias com folga está em leitores-011.e2e.mjs
     const gs = await garantias(pagina, id);
     assert.ok(ics.includes("UID:" + id + "-" + gs.find((g) => g.tipo === "estendida").id + "@prazos-facil"), "UID com o id da garantia");
     await estendida.locator('[data-acao="resolvi"]').click();

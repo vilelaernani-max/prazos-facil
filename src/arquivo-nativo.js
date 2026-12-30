@@ -4,7 +4,7 @@
 (function (raiz, fabrica) {
   var X = fabrica(raiz);
   if (typeof module === "object" && module.exports) module.exports = X;
-  else { raiz.ArquivoNativo = X; (raiz.PECAS = raiz.PECAS || {})["src/arquivo-nativo.js"] = "0.1.0"; }   // peça sob demanda: versão e registro no fim (src/app.js confere)
+  else { raiz.ArquivoNativo = X; (raiz.PECAS = raiz.PECAS || {})["src/arquivo-nativo.js"] = "0.1.1"; }   // peça sob demanda: versão e registro no fim (src/app.js confere)
 })(this, function (raizPadrao) {
   var PASTA = "compartilhar", PEDACO = 0x8000;
 
