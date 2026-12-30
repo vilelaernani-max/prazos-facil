@@ -21,10 +21,15 @@ export function listaDo(nome, raiz = RAIZ) {
 // Os ganchos de teste do plano (Plano.usarLoja e Plano.usarAmbiente, que trocam a loja da Play por uma falsa) existem só no código-fonte,
 // para os testes. O pacote nunca os leva (auditoria 30/12/2026, B01 do portão). Sem as marcas, a montagem falha em vez de empacotar o gancho.
 export function semGanchosDeTeste(texto) {
-  const re = /[ \t]*\/\* @so-teste-inicio[^\n]*\*\/[\s\S]*?\/\* @so-teste-fim \*\/\n?/;
-  if (!re.test(texto)) throw new Error("src/plano.js: marcas @so-teste-inicio/@so-teste-fim não encontradas");
-  const saida = texto.replace(re, "");
-  if (/usar(Loja|Ambiente)\s*=/.test(saida)) throw new Error("src/plano.js: sobrou gancho de teste no pacote");
+  const inicios = (texto.match(/@so-teste-inicio/g) || []).length, fins = (texto.match(/@so-teste-fim/g) || []).length;
+  if (inicios !== 1 || fins !== 1) throw new Error("src/plano.js: esperava 1 par(es) de marcas @so-teste-inicio/@so-teste-fim, achei " + inicios + " e " + fins);
+  const re = /[ \t]*\/\* @so-teste-inicio[^\n]*\*\/\r?\n([\s\S]*?)[ \t]*\/\* @so-teste-fim \*\/\r?\n?/g;
+  const saida = texto.replace(re, (todo, miolo) => {
+    // dentro das marcas só pode haver os ganchos (X.usarLoja / X.usarAmbiente); o resto é código de produção e nunca sai do pacote
+    if (!/^(\s*X\.usar(Loja|Ambiente) = function[^\n]*\n)+\s*$/.test(miolo)) throw new Error("src/plano.js: há código de produção entre as marcas @so-teste");
+    return "";
+  });
+  if (/usar(Loja|Ambiente)\s*[=:]|["'`]usar(Loja|Ambiente)/.test(saida)) throw new Error("src/plano.js: sobrou gancho de teste no pacote");
   return saida;
 }
 
