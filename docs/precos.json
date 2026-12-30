@@ -1,0 +1,10 @@
+{
+  "decidido_em": "2026-12-30",
+  "por": "Ernani",
+  "moeda": "BRL",
+  "centavos": {
+    "solo": { "lancamento_mensal": 3990, "mensal": 4990, "lancamento_anual": 38304, "anual": 47904 },
+    "plus": { "lancamento_mensal": 5990, "mensal": 6990, "lancamento_anual": 57504, "anual": 67104 }
+  },
+  "regra_anual": "mensal x 12 menos 20%"
+}
