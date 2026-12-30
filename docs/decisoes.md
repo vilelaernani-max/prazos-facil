@@ -11,7 +11,7 @@ O que foi decidido e por quê. Só entra o que foi dito ou feito de fato. A mais
 
 ## 2026-12-28: decisões da spec 0.1.0 (seção "Já decidido")
 - **Escopo da 0.1.0 (27/12):** chamados mais garantias; assinaturas ficam para a 0.2.0. Registrar chamado é sempre grátis, sem limite, mesmo depois de qualquer teste (25/12).
-- **Plano pago (25/12 e 27/12):** itens ilimitados, dossiê em PDF e backup no Drive. O grátis guarda 5 itens. Preço: R$ 9,90 por mês e R$ 79,90 por ano, o fixo da linha Fácil; é hipótese a medir (a validação apontou que pode ser baixo).
+- **Plano pago (25/12 e 27/12):** itens ilimitados, dossiê em PDF e backup no Drive. O grátis guarda 5 itens. Preço: R$ 39,90 por mês no lançamento e depois R$ 49,90; anual pago de uma vez com 20% de desconto (R$ 383,04 e depois R$ 479,04). Decisão do Ernani de 29/12 para toda a linha Fácil, depois de 12 meses de cada assinante; substitui R$ 9,90 e R$ 79,90.
 - **Cobrança e Drive na 0.1.0 (28/12):** entram já na 0.1.0, contra a recomendação do gerente (a versão fica maior e sai depois). Plugin de compra `capacitor-plugin-cdv-purchase` 13.20.0 e login do Google só para o Drive, escopo da pasta privada do app. Dossiê em PDF com jsPDF.
 - **Garantia (25/12):** três tipos, legal, contratual e estendida. Texto de lei só com advogado, em RASCUNHO.
 - **Aviso (27/12):** "Pôr na minha agenda" (arquivo de agenda) mais a lista "Decisões do dia" ao abrir o app.

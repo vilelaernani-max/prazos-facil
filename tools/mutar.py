@@ -930,7 +930,7 @@ M=[
  ("PL7 na web o plano vem pago","src/plano.js",'return { estado: "semplay", plano: "gratis"','return { estado: "semplay", plano: "pago"',"pl"),
  ("PL8 falha de rede no restaurar diz 'Não achamos assinatura'",'src/plano.js','return { achou: false, erro: true, mensagem: t("plano.sem-conexao") };','return { achou: false, erro: true, mensagem: t("plano.sem-assinatura") };',"pl"),
  ("PL9 ciclo inválido vira pedido","src/plano.js",'if (plano !== "mensal" && plano !== "anual") return Promise.resolve','if (false) return Promise.resolve',"pl"),
- ("PL10 preço escrito no catálogo","src/idiomas/sob-demanda/plano.js","O preço aparece lá, antes de você confirmar.","O preço é R$ 9,90 por mês.","pl"),
+ ("PL10 preço escrito no catálogo","src/idiomas/sob-demanda/plano.js","O preço aparece lá, antes de você confirmar.","O preço é R$ 39,90 por mês.","pl"),
  ("PL11 compra pendente conta como assinatura","src/plano.js","if (emAnalise(tr)) { pendente = true; return; }","if (emAnalise(tr)) { pendente = true; }","pl"),
  ("PL12 ciclo lido pelo nome e não pelo período","src/plano.js",'var PERIODO = { mensal: "P1M", anual: "P1Y" };','var PERIODO = { mensal: "P3M", anual: "P1Y" };',"pl"),
  ("PL13 a web baixa a cobrança","src/app.js","if (window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform()) AppMolde.carregar","if (true) AppMolde.carregar","pl"),
