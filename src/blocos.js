@@ -23,7 +23,7 @@
     contar(opcoes.contagem || 0);
     try { d.open = raiz.localStorage.getItem(chave(id)) === "1"; } catch (e) { d.open = false; }
     d.addEventListener("toggle", function () {
-      try { raiz.localStorage.setItem(chave(id), d.open ? "1" : "0"); } catch (e) {}
+      try { raiz.localStorage.setItem(chave(id), d.open ? "1" : "0"); } catch (e) { /* ignorável: guardar se o bloco ficou aberto é só conforto de tela; sem armazenamento o bloco volta ao padrão */ }
     });
     return { elemento: d, contar: contar };
   }
