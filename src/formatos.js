@@ -26,6 +26,7 @@
         var f = new Intl.NumberFormat(idioma.localidade(), { style: "currency", currency: pais.atual().moeda });
         return f.format(Math.abs(valor)) === f.format(0) ? f.format(0) : f.format(valor);
       },
+      moedaDeCentavos: function (c) { return this.moeda(c / 100); },
       numero: function (valor, opcoes) {
         var f = new Intl.NumberFormat(idioma.localidade(), opcoes);
         return typeof valor === "number" && f.format(Math.abs(valor)) === f.format(0) ? f.format(0) : f.format(valor);   // zero sem sinal, como a moeda

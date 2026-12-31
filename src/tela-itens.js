@@ -44,7 +44,7 @@
     function cartaoItem(i, dados, hoje) {
       var n = dados.chamados.filter(function (c) { return c.itemId === i.id; }).length;
       return el("li", { classe: "item v-cartao", "data-item": i.id },
-        el("div", { classe: "cartao-topo" }, el("p", { classe: "cartao-titulo", texto: i.texto }), i.valor !== undefined ? el("p", { classe: "cartao-num", texto: raiz.Formatos.moeda(i.valor / 100) }) : null),
+        el("div", { classe: "cartao-topo" }, el("p", { classe: "cartao-titulo", texto: i.texto }), i.valor !== undefined ? el("p", { classe: "cartao-num", texto: raiz.Formatos.moedaDeCentavos(i.valor) }) : null),
         el("div", { classe: "horario-selos" }, selosDeGarantia(i, dados.garantias, hoje), n ? T.selo(t("chamados.contagem", { n: n }), "accent") : null),
         i.loja ? el("p", { classe: "dica", texto: i.loja }) : null,
         el("div", { classe: "acoes" }, el("a", { classe: "btn sm", href: "#/item/" + encodeURIComponent(i.id), texto: t("item.abrir"), "aria-label": t("item.abrir") + ": " + i.texto })));   // link-ok: rota do app com id do banco codificado
@@ -193,7 +193,7 @@
       if (dc && dr && dr < dc) { f.dataRecebimento.erro(t("item.erro.recebeu-antes")); return null; }
       if (v.tipo === "compra" && !f.duravel.ctl.value) { f.duravel.erro(t("item.erro.duravel")); return null; }
       var txt = f.valor.ctl.value.trim(), centavos = null;
-      if (txt) { centavos = V.lerValor(txt); if (centavos === null) { f.valor.erro(t(V.comPonto() ? "item.erro.valor-ponto" : "item.erro.valor", { exemplo: V.textoDoValor(125050) })); return null; } if (centavos > raiz.Limite.VALOR_MAXIMO) { f.valor.erro(t("item.erro.valor-alto", { max: raiz.Formatos.moeda(raiz.Limite.VALOR_MAXIMO / 100) })); return null; } }
+      if (txt) { centavos = V.lerValor(txt); if (centavos === null) { f.valor.erro(t(V.comPonto() ? "item.erro.valor-ponto" : "item.erro.valor", { exemplo: V.textoDoValor(125050) })); return null; } if (centavos > raiz.Limite.VALOR_MAXIMO) { f.valor.erro(t("item.erro.valor-alto", { max: raiz.Formatos.moedaDeCentavos(raiz.Limite.VALOR_MAXIMO) })); return null; } }
       v.loja = limpo(f.loja, true) || null; v.dataCompra = dc || null; v.dataRecebimento = dr || null; v.valor = centavos; v.nota = limpo(f.nota, false) || null;
       v.duravel = f.duravel.ctl.value ? f.duravel.ctl.value === "sim" : null;
       return v;
@@ -271,7 +271,7 @@
         cont.textContent = "";
         // dados do item
         var dl = el("dl", { classe: "cartao-campos" }, T.par(t("item.tipo"), item.tipo && t(item.tipo === "compra" ? "item.tipo-compra" : "item.tipo-servico")), T.par(t("item.loja"), item.loja), T.par(t("item.data-compra"), item.dataCompra && U.dataTela(item.dataCompra)),
-          T.par(t("item.data-recebimento"), item.dataRecebimento && U.dataTela(item.dataRecebimento)), T.par(t("item.duravel-rotulo"), typeof item.duravel === "boolean" ? t(item.duravel ? "comum.sim" : "comum.nao") : ""), T.par(t("item.valor"), item.valor !== undefined ? raiz.Formatos.moeda(item.valor / 100) : ""), T.par(t("item.nota"), item.nota));
+          T.par(t("item.data-recebimento"), item.dataRecebimento && U.dataTela(item.dataRecebimento)), T.par(t("item.duravel-rotulo"), typeof item.duravel === "boolean" ? t(item.duravel ? "comum.sim" : "comum.nao") : ""), T.par(t("item.valor"), item.valor !== undefined ? raiz.Formatos.moedaDeCentavos(item.valor) : ""), T.par(t("item.nota"), item.nota));
         var apagar = el("button", { type: "button", classe: "btn perigo", id: "apagar-item", texto: t("item.apagar") });
         apagar.addEventListener("click", function () {
           T.apagarComDesfazer({ texto: t("item.apagado", { nome: item.texto }), textoDesfeito: t("item.desfeito"), apagar: function () { return raiz.Dados.apagarItem(item.id, { esperado: item }); } }).then(function (ok) { if (ok) { if (nova) nova.limpar(); T.ir("#/itens"); } });

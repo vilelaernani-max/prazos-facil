@@ -1,4 +1,8 @@
 {
+ "valorUnico": {
+  "campos": [],
+  "dentro": ["src/formatos.js", "src/valor.js"]
+ },
  "excecoes": [
   {
    "arquivo": "src/idiomas/sob-demanda/",
