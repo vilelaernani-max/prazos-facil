@@ -350,7 +350,7 @@ test("CA-14: sem a peça (falha ao baixar) a mensagem é clara e tocar de novo t
   try {
     await c2.pagina.waitForFunction(() => !!navigator.serviceWorker.controller, null, { polling: 100, timeout: 20000 });
     // waitForFunction com função async não espera (a Promise já é verdadeira): repetir a consulta até dar verdadeiro.
-    const noCache = () => c2.pagina.evaluate(async () => (await caches.keys()).length > 0 && !!(await (await caches.open((await caches.keys())[0])).match("src/backup-conferir.js")));
+    const noCache = () => c2.pagina.evaluate(async () => !!(await caches.match("src/backup-conferir.js")));
     for (let i = 0, ate = Date.now() + 20000; !(await noCache()); i++) { assert.ok(Date.now() < ate, "o script entrou no cache do service worker"); await c2.pagina.waitForTimeout(200); }
     await c2.contexto.setOffline(true);
     await escolher(c2.pagina, "valido.json", VALIDO);
