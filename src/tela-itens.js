@@ -262,8 +262,11 @@
   // ---------- tela do item ----------
   function montarItem(params) {
     var id = params[0], no = el("div"), destruidos = [], cont = el("div"), nova = null;   // nova: o formulário "Adicionar garantia", que sobrevive a esta tela se refazer
+    var vez = 0;
     function pintar() {
+      var minha = ++vez;
       return Promise.all([raiz.Dados.lerItem(id), raiz.Dados.listarGarantias(id), raiz.Dados.listarChamados({ itemId: id }), raiz.Dados.listarChamados({ avulsos: true }), raiz.Dados.listarItens()]).then(function (r) {
+        if (minha !== vez) return;   // outra leitura, mais nova, já foi pedida
         var item = r[0], gars = r[1], chams = r[2], avulsos = r[3];
         if (!item) throw new Error(t("item.nao-achei"));
         var hoje = U.hoje();

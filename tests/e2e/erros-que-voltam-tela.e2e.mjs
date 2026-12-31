@@ -62,6 +62,7 @@ async function adaptador() {
     }, ids.A))); },
     virarODia: () => { soltando.push(ancora.then(() => pagina.evaluate(() => { window.__seg.ligado = false; document.dispatchEvent(new CustomEvent("dia-virou")); }))); },
     exibido: () => retrato,
+    pagina, ids,
     fechar: () => contexto.close(),
   };
 }
@@ -71,4 +72,27 @@ test("tela do item com a leitura atrasada: a resposta velha não mexe na tela (c
   for (let i = 0; i < 5; i++) pool.push(await adaptador());
   exigir(await respostaAtrasada(() => pool.shift()), "tela do item");
   for (const a of pool) await a.fechar();
+});
+
+// Achado do ataque ao 332d3f1: duas repinturas do MESMO item; a primeira, mais velha, termina por último e põe o dado velho por cima.
+test("tela do item: leitura velha da mesma tela não cobre a repintura mais nova", async () => {
+  const a = await adaptador();
+  const { pagina } = a, item = a.ids.A;
+  const canal = () => pagina.evaluate(() => { const c = new BroadcastChannel("prazos-facil:dados"); c.postMessage(1); c.close(); });
+  await pagina.evaluate((i) => { window.__seg.ligado = false; location.hash = "#/item/" + encodeURIComponent(i); }, item);
+  await pagina.waitForSelector("#t-item-dados");   // a tela já pintou uma vez: só agora ela repinta ao ouvir o canal
+  const velho = await pagina.evaluate((i) => window.__original(i), item);
+  await pagina.evaluate(() => { window.__seg.ligado = true; window.__seg.fila = {}; window.__seg.pedidos = {}; });
+  await canal();   // repintura 1 (a velha): a leitura fica presa
+  await pagina.waitForFunction((i) => (window.__seg.pedidos[i] || []).length >= 1, item);
+  await pagina.evaluate(async ([i, v]) => { await Dados.editarItem(i, { texto: "valor-novo" }, { esperado: v }); }, [item, velho]);
+  await canal();   // repintura 2 (a nova): também presa
+  await pagina.waitForFunction((i) => (window.__seg.pedidos[i] || []).length >= 2, item);
+  await pagina.evaluate(async (i) => { window.__seg.fila[i][1](await window.__original(i)); }, item);   // a nova chega primeiro
+  await pagina.waitForTimeout(200);
+  await pagina.evaluate(([i, v]) => { window.__seg.fila[i][0](v); }, [item, velho]);   // a velha chega por último
+  await pagina.waitForTimeout(300);
+  const texto = await pagina.evaluate(() => document.querySelector("#t-item-dados")?.textContent);
+  await a.fechar();
+  if (texto !== "valor-novo") throw new Error("a leitura velha cobriu a nova: a tela mostra " + JSON.stringify(texto));
 });
