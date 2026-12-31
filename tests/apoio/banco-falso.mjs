@@ -54,7 +54,7 @@ function bancoFalso() {
 // `compartilhar`: o `banco` devolvido por outro carregarComBanco (a "outra aba": mesmo banco, outra cópia do código).
 export function carregarComBanco(arquivo = new URL("../../src/armazenamento.js", import.meta.url), compartilhar = null) {
   const fake = compartilhar || bancoFalso();
-  const raiz = { indexedDB: fake.indexedDB, crypto: globalThis.crypto, Idioma: require("../../src/idioma.js"), LimparTexto: require("../../src/limpar-texto.js"), Limite: require("../../src/limite.js") };
+  const raiz = { indexedDB: fake.indexedDB, crypto: globalThis.crypto, Idioma: require("../../src/idioma.js"), LimparTexto: require("../../src/limpar-texto.js"), Limite: require("../../src/limite.js"), ArmazenamentoValidar: require("../../src/armazenamento-validar.js"), ArmazenamentoRegras: require("../../src/armazenamento-regras.js"), ArmazenamentoGravar: require("../../src/armazenamento-gravar.js") };
   const modulo = { exports: {} };
   new Function("module", readFileSync(typeof arquivo === "string" ? arquivo : fileURLToPath(arquivo), "utf8")).call(raiz, modulo);
   return { API: modulo.exports, dados: fake.dados, lojas: fake.lojas, loja: fake.loja, banco: fake };
