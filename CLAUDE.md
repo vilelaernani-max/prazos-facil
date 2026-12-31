@@ -16,7 +16,7 @@ Para a pessoa física que compra produto e contrata serviço, no celular Android
 - Regras comuns da fábrica: antes de construir tela, formulário ou teste, usar a skill `regras-universais-dos-apps` (texto completo no Repositório SoluFácil).
 - Linha de montagem: `docs/ROTEIRO-DE-SOFTWARE.md` no JERVIS-CRADIO. Ciclo completo onde há dinheiro, dado pessoal, backup, integridade ou permissão; ciclo leve no resto. Quem constrói não aprova; commit e publicação só pelo gerente.
 - Critério de aceite testável escrito antes de construir (`docs/spec/<versão>.md`).
-- Mudança de comportamento ganha teste que falha antes e passa depois; `npm test` e `npm run test:e2e` verdes 3 vezes seguidas.
+- Mudança de comportamento ganha teste que falha antes e passa depois; `npm test` e `npm run test:e2e` verdes em uma rodada (se falhar, rodar só o que falhou e, com tudo verde, mais 2 rodadas da suíte inteira; as 3 rodadas seguidas só na versão final antes de publicar).
 - Toda tela nova passa em 320, 390×844 e 1280: sem rolagem horizontal, controles de 44 px, sem erro de console.
 - Versão igual em `src/versao.js`, `package.json`, `sw.js`, `index.html`, `CHANGELOG.md` e na tag.
 - Idiomas e países (0.3.0): todo texto de tela vem do catálogo (`Idioma.t("chave")` no código, `data-t` no HTML; `src/idiomas/`), formato de moeda, número e data por `Formatos`, e o que é só do Brasil (CPF, CNPJ, CEP, Pix, R$, +55, feriados) só em `src/paises/BR.js`; o `npm test` acusa texto solto. Guia: `docs/IDIOMAS.md`.
