@@ -349,7 +349,7 @@ test("CA-14: sem a peça (falha ao baixar) a mensagem é clara e tocar de novo t
   const c2 = await abrir(TELAS[1], "claro", MUITOS);   // com o service worker
   try {
     await c2.pagina.waitForFunction(() => !!navigator.serviceWorker.controller, null, { polling: 100, timeout: 20000 });
-    await c2.pagina.waitForFunction(async () => (await caches.keys()).length > 0 && !!(await (await caches.open((await caches.keys())[0])).match("src/backup-conferir.js")), null, { polling: 200, timeout: 20000 });
+    await ateQue(c2.pagina, async () => (await caches.keys()).length > 0 && !!(await (await caches.open((await caches.keys())[0])).match("src/backup-conferir.js")), null, { polling: 200, timeout: 20000 });
     await c2.contexto.setOffline(true);
     await escolher(c2.pagina, "valido.json", VALIDO);
     assert.match((await resultado(c2.pagina)).texto, /Total no backup: 3 itens\./, "offline");
@@ -718,3 +718,13 @@ test("M3: o dia que vira é o do fuso do aparelho, não o UTC (22h em São Paulo
     await pagina.waitForFunction(() => document.getElementById("ultimo-backup").textContent === "Último backup: ontem.");
   } finally { await contexto.close(); }
 });
+
+// waitForFunction com função async não espera (a Promise conta como verdadeira): repete a consulta até valer.
+async function ateQue(pagina, funcao, arg, { timeout = 8000 } = {}) {
+  const limite = Date.now() + timeout;
+  for (;;) {
+    try { if (await pagina.evaluate(funcao, arg)) return; } catch (e) { if (!/Execution context was destroyed|navigation/.test(String(e.message))) throw e; }
+    if (Date.now() > limite) throw new Error("ateQue: a condição não ficou verdadeira em " + timeout + " ms");
+    await pagina.waitForTimeout(50);
+  }
+}
