@@ -1,6 +1,6 @@
 # Teste de mutação: planta cada defeito numa CÓPIA do molde (nunca no original) e confere que a suíte falha.
 # Uso: python3 tools/mutar.py [M1 M5 ...]   (sem argumentos roda todas; precisa de node_modules com Playwright)
-import subprocess,shutil,os,sys,json
+import glob,subprocess,shutil,os,sys,json
 import tempfile
 SRC=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # raiz do molde
 M=[
@@ -1010,8 +1010,11 @@ for nome,arq,a,b,suites in M:
     shutil.rmtree(d)
     shutil.copytree(SRC,d,ignore=shutil.ignore_patterns('node_modules','.git','test-results'))
     os.symlink(os.path.join(SRC,'node_modules'),d+'/node_modules')  # Playwright do original
-    s=open(d+'/'+arq,encoding='utf8').read()
     A=a if isinstance(a,list) else [a]; B=b if isinstance(b,list) else [b]
+    for cand in [arq]+sorted(glob.glob(d+'/'+arq[:-3]+'-*.js')):  # arquivo partido em porta única + partes: a troca vale na parte que tem o trecho
+        cand=os.path.relpath(cand,d) if cand.startswith(d) else cand
+        if all(x in open(d+'/'+cand,encoding='utf8').read() for x in A): arq=cand; break
+    s=open(d+'/'+arq,encoding='utf8').read()
     if any(x not in s for x in A): print(nome,"TROCA NÃO APLICADA",flush=True); continue
     for x,y in zip(A,B): s=s.replace(x,y,1)
     open(d+'/'+arq,'w',encoding='utf8').write(s)
