@@ -721,10 +721,9 @@ test("M3: o dia que vira é o do fuso do aparelho, não o UTC (22h em São Paulo
 
 // waitForFunction com função async não espera (a Promise conta como verdadeira): repete a consulta até valer.
 async function ateQue(pagina, funcao, arg, { timeout = 8000 } = {}) {
-  const limite = Date.now() + timeout;
-  for (;;) {
+  for (let tentativas = Math.ceil(timeout / 50); tentativas > 0; tentativas--) { // conta tentativas em vez de ler o relógio
     try { if (await pagina.evaluate(funcao, arg)) return; } catch (e) { if (!/Execution context was destroyed|navigation/.test(String(e.message))) throw e; }
-    if (Date.now() > limite) throw new Error("ateQue: a condição não ficou verdadeira em " + timeout + " ms");
     await pagina.waitForTimeout(50);
   }
+  throw new Error("ateQue: a condição não ficou verdadeira em " + timeout + " ms");
 }
