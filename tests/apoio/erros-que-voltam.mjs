@@ -65,9 +65,15 @@ export async function respostaAtrasada(criar, { naoSeAplica = {} } = {}) {
 //    Adaptador: { acao: nome, forcar(resultado) -> Promise<{ frase, marcado }> (resultado: "ok" | "cancelou" | "falhou" | "parcial"), esperado: { ok: { frase: RegExp, marcado }, ... } }.
 //    Além do esperado de cada um: a frase de sucesso nunca aparece nos outros três, frases vazias não passam e "parcial" diz quantos.
 export const RESULTADOS = ["ok", "cancelou", "falhou", "parcial"];
-export async function cadaResultadoSuaFrase({ acao, forcar, esperado }) {
+//    Só "parcial" se dispensa, quando a ação é tudo ou nada: `naoSeAplica: { parcial: "motivo de pelo menos 5 letras" }`. Outro nome ou motivo curto lança; ok, cancelou e falhou são sempre obrigatórios.
+export async function cadaResultadoSuaFrase({ acao, forcar, esperado, naoSeAplica = {} }) {
+  for (const [nome, motivo] of Object.entries(naoSeAplica)) {
+    if (nome !== "parcial") throw new Error(`naoSeAplica: só "parcial" se dispensa, não "${nome}"`);
+    if (typeof motivo !== "string" || motivo.trim().length < 5) throw new Error(`naoSeAplica: o resultado "parcial" precisa de um motivo de pelo menos 5 letras`);
+  }
   const falhas = [], vistos = {};
   for (const r of RESULTADOS) {
+    if (r === "parcial" && naoSeAplica.parcial) continue;
     if (!esperado || !esperado[r]) { falhas.push(`${acao}: falta o esperado para "${r}"`); continue; }
     let saida; try { saida = await forcar(r); } catch (e) { falhas.push(`${acao}/${r}: a ação lançou em vez de contar o resultado: ${e && e.message}`); continue; }
     vistos[r] = saida;
