@@ -20,7 +20,7 @@ async function adaptador() {
     window.__seg = { ligado: true, fila: {}, pedidos: {} };
     const original = Dados.lerItem;
     Dados.lerItem = (id) => window.__seg.ligado
-      ? new Promise((res) => { (window.__seg.fila[id] ||= []).push(res); (window.__seg.pedidos[id] ||= []).push(Date.now()); })
+      ? new Promise((res) => { (window.__seg.fila[id] ||= []).push(res); (window.__seg.pedidos[id] ||= []).push(1); })
       : original(id);
     window.__original = original;
     return ids;
