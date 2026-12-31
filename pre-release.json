@@ -14,6 +14,11 @@
    "id": "B01",
    "arquivo": "src/plano.js",
    "motivo": "usarLoja e usarAmbiente ficam entre as marcas @so-teste do fonte; tools/montar-web.mjs tira o trecho e falha se sobrar gancho (tests/pacote-sem-ganchos.test.mjs), e o portão confere o pacote montado."
+  },
+  {
+   "id": "K08",
+   "arquivo": "src/app.js",
+   "motivo": "O JSON.parse de app.js lê só o localStorage (lerVistas); o arquivo de backup é lido por FileReader e entregue a Backup.importar (src/backup.js), que recusa aninhamento além de PROFUNDO = 100 (tests/conferir2.test.mjs, 20.000 níveis)."
   }
  ],
  "e2e": {
