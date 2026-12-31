@@ -8,8 +8,8 @@
   "theme_color": "#1D6B58",
   "lang": "pt-BR",
   "shortcuts": [
-    { "name": "Novo item", "url": "./#item-texto" },
-    { "name": "Backup", "url": "./#t-backup" }
+    { "name": "Novo item", "url": "./#/item/novo" },
+    { "name": "Backup", "url": "./#/backup" }
   ],
   "icons": [
     {

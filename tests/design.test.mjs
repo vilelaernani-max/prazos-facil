@@ -167,7 +167,9 @@ test("10: os blocos do molde com botão cheio que aparecem por cima da tela (con
   for (const f of ["apagar", "restauro", "guarda", "atualizacao", "instalar", "janela"]) assert.match(lerCodigo(ler("src/" + f + ".js")).codigo, /["']data-tela["']/, f + " precisa de data-tela (a conferência 10 conta um botão cheio por tela)");
   // todo arquivo de src/ que cria `btn primario` está na lista acima, na barra fixa ou na janela (src/janela.js): botão cheio novo exige decidir a que tela ele pertence
   const comCheio = ["apagar", "atualizacao", "barra", "guarda", "instalar", "restauro"];   // a janela (src/janela.js) é um <dialog>: já é outra tela para a conferência
-  for (const f of ["anuncio-de-tela", "app", "armazenamento", "aviso-falado", "backup", "datas", "demo", "dia-vira", "dom", "envio", "erro", "formatos", "idioma", "limite", "limpar-texto", "nome", "novidades", "pais", "persistencia", "rascunho", "tema", "versao"]) assert.doesNotMatch(ler("src/" + f + ".js"), /primario/, f + " cria botão cheio: ponha na lista");
+  for (const f of ["anuncio-de-tela", "app", "armazenamento", "aviso-falado", "backup", "datas", "dia-vira", "dom", "envio", "erro", "formatos", "idioma", "limite", "limpar-texto", "novidades", "pais", "persistencia", "rascunho", "tema", "versao"]) assert.doesNotMatch(ler("src/" + f + ".js"), /primario/, f + " cria botão cheio: ponha na lista");
+  // as telas do app (src/telas.js, tela-chamados.js, tela-itens.js) criam o botão cheio da tela (a conferência 10 conta um por tela em tests/e2e/telas-prazos.e2e.mjs)
+  for (const f of ["telas", "tela-chamados", "tela-itens"]) assert.match(ler("src/" + f + ".js"), /primario/, f);
   assert.deepEqual(comCheio.filter((f) => !/primario/.test(ler("src/" + f + ".js"))), []);
 });
 

@@ -91,13 +91,13 @@
     return { mes: mes, dia: dia };
   }
   var FIXOS = [[1, 1, "feriado.confraternizacao"], [4, 21, "feriado.tiradentes"], [5, 1, "feriado.trabalho"], [9, 7, "feriado.independencia"],
-    [10, 12, "feriado.aparecida"], [11, 2, "feriado.finados"], [11, 15, "feriado.republica"], [11, 20, "feriado.consciencia"], [12, 25, "feriado.natal"]];
+    [10, 12, "feriado.aparecida"], [11, 2, "feriado.finados"], [11, 15, "feriado.republica"], [11, 20, "feriado.consciencia", 2024], [12, 25, "feriado.natal"]];   // 4º item: primeiro ano em que vale (Dia da Consciência Negra: feriado nacional desde a Lei 14.759/2023)
 
   // [{ data: "AAAA-MM-DD" (local), nome }] em ordem de data. Ano fora de 1900 a 2199 devolve lista vazia.
   function feriados(ano) {
     if (typeof ano !== "number" || Math.floor(ano) !== ano || ano < 1900 || ano > 2199) return [];
     var p = pascoa(ano);
-    var lista = FIXOS.map(function (f) { return { data: Datas.hojeLocal(new Date(ano, f[0] - 1, f[1])), chave: f[2] }; });
+    var lista = FIXOS.filter(function (f) { return !f[3] || ano >= f[3]; }).map(function (f) { return { data: Datas.hojeLocal(new Date(ano, f[0] - 1, f[1])), chave: f[2] }; });
     lista.push({ data: Datas.hojeLocal(new Date(ano, p.mes - 1, p.dia - 2)), chave: "feriado.sexta-santa" });
     lista.sort(function (x, y) { return x.data < y.data ? -1 : 1; });
     return lista.map(function (f) { return { data: f.data, nome: Idioma.t(f.chave) }; });

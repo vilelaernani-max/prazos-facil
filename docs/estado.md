@@ -6,7 +6,9 @@ Atualizado em: 2026-12-28 (versão 0.1.0, branch `main`, um commit, sem remoto a
 - Nada publicado. O repositório remoto ainda não existe.
 
 ## Em andamento
-- T-1 do plano (`docs/plano.md`) feita: base do APP-MOLDE 0.13.0 com o nome "Prazos Fácil", versão 0.1.0 nos cinco lugares, spec em `docs/spec/0.1.0.md`. A demonstração do molde segue na tela; as tarefas T-2 em diante a substituem.
+- T-1 do plano (`docs/plano.md`) feita: base do APP-MOLDE 0.13.0 com o nome "Prazos Fácil", versão 0.1.0 nos cinco lugares, spec em `docs/spec/0.1.0.md`. T-2 e T-3 feitas (prazos, dados e backup). T-4, T-5, T-6 e T-7 feitas (a T-7 com a leva de correções do ataque e da revisão visual): as telas reais (Início com Decisões do dia, Chamados, Itens, item com garantias e comprovantes, Mais, Backup, Plano, Ajuda, Meus dados) e o .ics substituíram a demonstração do molde. T-10 feita (Ajuda completa em peça sob demanda `src/ajuda.js`, Meus dados completo, política e termos em RASCUNHO em `docs/juridico/`); a abertura de 3,0 s não foi feita: o molde não a traz, pendente com o sim do Ernani para marca e frase curta (sugestão: "Prazos e protocolos no bolso"). A caixa de aceite dos termos (grava versão e data) é pendência documentada, não implementada. Faltam T-8 (cobrança) e T-9; quando a T-9 entrar, trocar o texto "Drive ainda não existe" na Ajuda, em Meus dados e na política (`tests/ajuda-dados.test.mjs` falha de propósito se o Drive aparecer como disponível). Peso: CASCO 220868 B de 221184 B (margem de 316 B); o dossiê usa o gerador de PDF do molde (sem jsPDF) e `ics.js`, `dossie.js` e o catálogo dele ficam na lista `TARDIO` do `sw.js`: offline só depois da primeira visita online. Limites do dossiê (só jsPDF faria): sem imagens, sem tabelas desenhadas, sem negrito, sem número de página; emoji vira "[emoji]" e o que não é WinAnsi vira "[?]". Os testes e2e antigos do molde rodam contra `tests/apoio/hospedeira/` (cópia do app demonstração de f8b0911). O teste de saídas iguais do dossiê está em `tests/dossie.test.mjs` e `tests/e2e/dossie.e2e.mjs` (prévia = PDF lido de volta).
+
+- T-8 feita (cobrança pela Play, mensal e anual, preço lido da Play; casca Android com Capacitor 8.7.1; workflow `android.yml` só manual ou em tag): ver `docs/android.md`. Não foi compilado o APK (sem Android SDK no ambiente). Falta no aparelho: compra real, acknowledge, restaurar, pendente.
 
 ## Pendências conhecidas
 - Ícone e marca: o desenho é o do molde (mira); só o `aria-label` mudou. Logo e ícone próprios só com o sim do Ernani.
@@ -36,3 +38,13 @@ Uma linha por versão do APP-MOLDE (detalhes no fim do `CHANGELOG.md`); o estado
 - 0.2.1 (2026-11-28): - Erro de campo: o campo nasce com `aria-invalid="false"` e volta a `"false"` quando a pessoa corrige (antes o atributo era removido). No Safari e no Firefox, campo obrigatório sem o atributo é anunci
 - 0.2.0 (2026-11-02): Peças genéricas trazidas do RN Fácil, sem cor, fonte ou tamanho de toque novo. Cada peça tem teste unitário e teste de tela medido (320×640, 390×844, 1280×800, claro e escuro). Mutações em `tests/muta
 - 0.1.0 (2026-11-01): - Primeira versão do molde: PWA sem build, CSP sem inline, service worker versionado que invalida o cache antigo, versão visível e conferida por teste.
+
+## Leva de correções (29/12/2026)
+Revisor de contas e ataque 2 tratados (ver `CHANGELOG.md`, entrada "Leva de correções"). Suíte unitária e e2e novos em `tests/contas.test.mjs`, `tests/e2e/contas.e2e.mjs` e `tests/e2e/android.e2e.mjs`. Não validado em aparelho: Android sem Drive/downloads.
+
+## Leva do Android: salvar e compartilhar (29/12/2026)
+Aprovada pelo Ernani por cartão ("Só salvar e compartilhar"): `@capacitor/filesystem` 8.1.7 e `@capacitor/share` 8.0.4 só na cópia do workflow; o Drive segue escondido no Android. Backup (com e sem senha), Baixar meus dados, dossiê em PDF, .ics e Abrir comprovante saem pela ponte `src/arquivo-nativo.js` (`TARDIO`). Testes: `tests/arquivo-nativo.test.mjs`, `tests/e2e/arquivo-nativo.e2e.mjs`, mutantes AN1 a AN10. Não validado em aparelho: o que está no item 10 de `docs/android.md` (folha de compartilhar, "Salvar em Arquivos", seletor de arquivo do Restaurar, tecla virtual).
+
+## Revisão visual 2 tratada (29/12/2026)
+Itens (a) a (h) do relatório 2 (`/mnt/project-files/prazos-facil/revisao-visual/relatorio-2.md`) com teste de navegador cada (`tests/e2e/visual2.e2e.mjs`). Peso: CASCO 215,6 KB de 216 KB (margem de uns 400 B; o teto não subiu): a próxima mudança no CASCO precisa tirar bytes de outro lugar. Fica para aparelho real: datas dd/mm/aaaa e seletor de arquivo em português no Android (V1), teclado virtual (V3) e a parada do Tab no fim da página (V2, comportamento do navegador).
+

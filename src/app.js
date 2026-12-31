@@ -1,4 +1,4 @@
-// Ponto de entrada. Troque a tela de demonstração (src/demo.js) pelas telas do app novo; mantenha tema e backup.
+// Ponto de entrada: tema, backup e a carga das telas (src/telas.js e as peças que ela usa).
 (function () {
   var APP = "prazos-facil";
   var t = Idioma.t;
@@ -60,31 +60,47 @@
   blocoExportar.addEventListener("keydown", function (ev) {
     if (ev.key === "Enter" && ev.target.tagName === "INPUT") { ev.preventDefault(); if (!btnExportar.disabled) exportar(); }
   });
-  function exportar() {
+  // O texto do backup, o mesmo para baixar e para o Drive; null se a senha tem erro.
+  function gerar() {
     var cifrar = btnSenha.getAttribute("aria-pressed") === "true", senha = senha1.value, erro = cifrar && Backup.erroDaSenha(senha), campo = senha1;
     if (cifrar && !erro && senha !== senha2.value) { erro = t("senha.erro.diferente"); campo = senha2; }
-    if (erro) { erroNoCampo(campo, erro); return Promise.resolve(); }
+    if (erro) { erroNoCampo(campo, erro); return Promise.resolve(null); }
     if (cifrar) { btnExportar.disabled = true; progresso("exportar", t("backup.protegendo")); if (document.activeElement === btnExportar) senha1.focus({ preventScroll: true }); }
-    return Armazenamento.listarItens().then(function (itens) {
-      try { itens = Armazenamento.prepararImportacao({ itens: itens }).itens; } catch (e) { throw new Error(t("backup.recusado", { erro: e.detalhe || e.message })); }   // nunca sai arquivo que o Restaurar recusaria
+    return Armazenamento.listarTudo().then(function (dados) {
+      try { dados = Armazenamento.prepararImportacao(dados); } catch (e) { throw new Error(t("backup.recusado", { erro: e.detalhe || e.message })); }   // nunca sai arquivo que o Restaurar recusaria (itens, garantias, chamados e comprovantes)
       var opcoes = { app: APP, versaoApp: VERSAO, criadoEm: Datas.agoraLocalISO() };
-      return cifrar ? Backup.exportarCifrado({ itens: itens }, opcoes, senha) : Backup.exportar({ itens: itens }, opcoes);
-    }).then(function (texto) {
-      var url = URL.createObjectURL(new Blob([texto], { type: "application/json" }));
-      var a = document.createElement("a");
-      a.href = url;
-      a.download = APP + "-backup-" + Datas.hojeLocal() + (cifrar ? "-com-senha" : "") + ".json";
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
-      guardarAgora(UB); recalcular();
-      progresso("exportar", "");
-      mostrarFim(t(cifrar ? "backup.exportado-senha" : "backup.exportado"));
-      if (cifrar) { btnSenha.setAttribute("aria-pressed", "false"); fecharBloco(blocoExportar); }
+      return cifrar ? Backup.exportarCifrado(dados, opcoes, senha) : Backup.exportar(dados, opcoes);
+    }).then(function (texto) { return { texto: texto, cifrado: cifrar }; });
+  }
+  function fecharSenha() { btnSenha.setAttribute("aria-pressed", "false"); fecharBloco(blocoExportar); }
+  // Entrega o arquivo pronto: na web o download de sempre; no Android empacotado a ponte escreve no cache e abre a folha de compartilhar (src/arquivo-nativo.js, peça sob demanda).
+  // Devolve "feito" ou "cancelado" (a pessoa fechou a folha: nada a avisar); erro vira Error com a frase da tela.
+  function entregar(blob, nome) {
+    if (NATIVO) return pecas(["src/idiomas/sob-demanda/arquivo-nativo.js", "src/arquivo-nativo.js"]).then(function (r) { return pecaPronta(r) ? ArquivoNativo.salvar(blob, nome) : "cancelado"; });
+    var url = URL.createObjectURL(blob), a = document.createElement("a");
+    a.href = url;
+    a.download = nome;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    return Promise.resolve("feito");
+  }
+  function exportar() {
+    return gerar().then(function (r) {
+      if (!r) return;
+      var cifrar = r.cifrado;
+      return entregar(new Blob([r.texto], { type: "application/json" }), APP + "-backup-" + Datas.hojeLocal() + (cifrar ? "-com-senha" : "") + ".json").then(function (fim) {
+        progresso("exportar", "");
+        if (fim === "cancelado") return mostrarFim("");   // fechou a folha: tira o "Protegendo…" e não diz mais nada
+        guardarAgora(UB); recalcular();
+        mostrarFim(t(cifrar ? "backup.exportado-senha" : "backup.exportado"));
+        if (cifrar) fecharSenha();
+      });
     }).catch(function (e) { progresso("exportar", ""); mostrar(e.message || t("backup.erro-exportar"), true); })
       .then(function () { btnExportar.disabled = false; if (document.activeElement === document.body) btnExportar.focus({ preventScroll: true }); });
   }
+  function soltar(r) { progresso("exportar", ""); btnExportar.disabled = false; return r; }
   // Último backup e lembrete: instantes em ms; regra em Backup.situacao.
   var UB = PREFIXO_APP + ":backup:ultimo", LB = PREFIXO_APP + ":backup:lembrete";
   function lido(k) { try { return +localStorage.getItem(k); } catch (e) { return 0; } }
@@ -92,26 +108,38 @@
   function ultimo(d) { return d === null ? t("backup.nunca") : t("backup.ultimo", { n: d }); }
   function mostrarUltimo() { $("ultimo-backup").textContent = ultimo(Backup.situacao(lido(UB), 0, Date.now()).dias); }
   // Sem # (passaria pela Guarda e pelo roteador): só rola e leva o foco.
-  function irParaBackup() { var h = $("t-backup"); h.scrollIntoView({ block: "start" }); h.focus({ preventScroll: true }); }
+  function irParaBackup() { if (location.hash === "#/backup") { var h = $("t-backup"); h.scrollIntoView({ block: "start" }); h.focus({ preventScroll: true }); } else location.hash = "#/backup"; }
   var lembrete = FaixaAvisos.montar({
-    id: "backup",
+    id: "backup", titulo: function () { return t("backup.faixa-titulo"); },
     marcarVisto: function () { guardarAgora(LB); },
     ler: function () {   // "tem dados": troque pelo que o app novo conta
-      return Armazenamento.contarTudo().then(function (c) {
-        var s = Backup.situacao(lido(UB), lido(LB), Date.now(), c.itens > 0);
+      return Armazenamento.contar().then(function (c) {
+        var s = Backup.situacao(lido(UB), lido(LB), Date.now(), c.total > 0);
         return s.lembrar ? [{ id: "backup", nome: t("backup.lembrete"), texto: ultimo(s.dias), aoLer: irParaBackup, rotuloVisto: t("backup.dispensar"), rotuloLer: t("backup.agora") }] : [];
       });
     }
   });
-  $("t-tela").after(lembrete.elemento);
+  $("tela").after(lembrete.elemento);   // só no Início e depois das decisões (estilo.css)
+  // Perto do teto de 50 MB (80%): avisa na tela Backup antes de o Exportar recusar. Só lê os comprovantes quando a tela abre.
+  var avisoPeso = $("aviso-peso-backup");
+  function pesoDoBackup() {
+    if (location.hash !== "#/backup") return;
+    if (!NATIVO) pecas(["src/idiomas/sob-demanda/drive.js", "src/drive.js", "src/drive-tela.js"]).then(function (r) { if (!r) DriveTela.montar($("sec-backup")); });   // Drive (T-9): em silêncio, sem a peça a tela fica como está; no Android fica escondido (aviso acima)
+    Armazenamento.pesoComprovantes().then(function (b) {
+      b = Backup.comSenha(b);
+      avisoPeso.hidden = !Backup.pertoDoTeto(b);
+      avisoPeso.textContent = avisoPeso.hidden ? "" : t("backup.aviso-grande", { mb: Math.ceil(b / 1048576) });
+    }, function () { avisoPeso.hidden = true; });
+  }
+  window.addEventListener("hashchange", pesoDoBackup);
   // Dia vira, aba volta, outra aba exporta ou dados mudam: refaz.
   function recalcular() { mostrarUltimo(); lembrete.atualizar(true); }
   recalcular();
-  VigiarDia.vigiarODia({ hoje: Datas.hojeLocal, aoVirar: recalcular });
+  VigiarDia.vigiarODia({ hoje: Datas.hojeLocal, aoVirar: function () { recalcular(); document.dispatchEvent(new CustomEvent("dia-virou")); } });
   // Gravou ("dados-gravados") ou restaurou ("dados-mudaram"): refaz aqui e nas outras abas (o evento storage não vê o banco).
   var canal = window.BroadcastChannel && new BroadcastChannel(PREFIXO_APP + ":dados");
   ["dados-mudaram", "dados-gravados"].forEach(function (n) { document.addEventListener(n, function () { recalcular(); if (canal) canal.postMessage(1); }); });
-  if (canal) canal.onmessage = recalcular;
+  if (canal) canal.onmessage = function () { recalcular(); document.dispatchEvent(new CustomEvent("dados-de-outra-aba")); };
   window.addEventListener("storage", function (e) { if (!e.key || e.key.indexOf(PREFIXO_APP + ":backup:") === 0) recalcular(); });
 
   // Peças sob demanda (docs/REGRAS-NO-MOLDE.md): cada uma registra PECAS[caminho] = versão no fim. 0 pronta, 1 falhou, 2 versão diferente (aba antiga), 3 sem resposta em 10 s.
@@ -138,6 +166,7 @@
   // Dados guardados de vez (regra 15): o pedido é feito uma vez, depois da primeira gravação (src/demo.js).
   var guardado = document.getElementById("guardado-estado");
   function lerGuardado() {
+    if (NATIVO) { guardado.textContent = t("aparelho.guardado-app"); return Promise.resolve(); }   // app instalado: o Android não apaga como o navegador, e a frase de navegador não vale aqui
     return Persistencia.estado().then(function (e) {
       if (e === "sim") guardado.textContent = t("aparelho.guardado-sim");
       else if (e === "nao") guardado.textContent = t("aparelho.guardado-nao");
@@ -146,27 +175,39 @@
   }
   // Troca de tela (acessibilidade 2): o app novo chama `AppMolde.tela.anunciarTela()` no fim do desenho de cada tela (e `guardarFoco()` antes de navegar por código).
   var tela = AnuncioDeTela.criarAnuncioDeTela({ nomeDoApp: document.title });
-  tela.anunciarTela();
+  // No Android empacotado (Capacitor) o arquivo sai pela ponte (entregar) e o login do Google no Drive ainda não funciona (docs/android.md): o Drive fica escondido, com o aviso honesto.
+  var NATIVO = !!(window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform());
+  if (NATIVO) {
+    var avisoNativo = document.createElement("p"); avisoNativo.className = "banner warn"; avisoNativo.id = "aviso-nativo"; avisoNativo.textContent = t("nativo.backup");
+    $("acoes-backup").before(avisoNativo);
+  }
+  // a primeira tela é anunciada por src/telas.js ao terminar de desenhar (aqui seria cedo: ainda não há tela)
   // `AppMolde.avisar`: lugar único dos avisos falados (acessibilidade 3).
-  window.AppMolde = { exportar: exportar, mostrar: mostrar, lerGuardado: lerGuardado, tela: tela, avisar: AvisoFalado.avisar, carregar: function (lista) { return pecas(lista).then(pecaPronta); } };
+  window.AppMolde = { nativo: NATIVO, exportar: exportar, entregar: entregar, mostrar: mostrar, lerGuardado: lerGuardado, tela: tela, avisar: AvisoFalado.avisar, carregar: function (lista) { return pecas(lista).then(pecaPronta); }, plano: "gratis", gerarBackup: function () { return gerar().then(soltar, function (e) { soltar(); throw e; }); }, fecharSenha: fecharSenha, restaurarTexto: function (texto) { restaurar(new Blob([texto]), CONFERIR); } };   // plano: "gratis" até a Play (só no Android) dizer "pago"; o bloco abaixo o atualiza
 
+  // T-8: cobrança pela Play, só no Android
+  if (NATIVO) AppMolde.carregar(["src/idiomas/sob-demanda/plano.js", "src/plano.js", "src/tela-plano.js"]).then(function (ok) { if (ok) Plano.ligar(AppMolde); });
+
+  function contagens(p) { return { itens: p.itens.length, garantias: p.garantias.length, chamados: p.chamados.length, comprovantes: p.comprovantes.length }; }
   // Depois de importar: conferir e só trocar quando a pessoa confirmar.
   function continuar(r) {
     if (!r.ok) { mostrar(t("backup.recusado", { erro: r.erro }), true); return; }
-    var pacote;
+    var pacote, a = window.BackupConferir && BackupConferir.analisar(r);
+    if (a && a.erro && a.erro !== "itens") { mostrar(BackupConferir.linhas(a)[0], true); return; }   // selo, total e backup sem selo da 0.1.0 em diante: recusa antes de qualquer confirmação
     try { pacote = Armazenamento.prepararImportacao(r.dados); }
     catch (e) { mostrar(t("backup.recusado", { erro: e.detalhe || e.message }), true); return; }
     // Nada muda até a pessoa confirmar na própria página.
     Armazenamento.contarTudo().then(function (atual) {
       Restauro.pedir({
         onde: $("acoes-backup"),
-        arquivo: pacote.itens.length,
-        atual: atual.itens,
+        arquivo: contagens(pacote),
+        atual: atual,
         criadoEm: r.criadoEm,
         aoCancelar: function () { mostrar(t("backup.cancelado")); $("btn-restaurar").focus(); },
         aoConfirmar: function () {
-          return Armazenamento.substituirTudo(pacote).then(function (n) {
-            mostrar(t("backup.restaurado", { itens: t("itens.contagem", { n: n }) }));
+          return Armazenamento.substituirTudo(pacote).then(function () {
+            try { localStorage.removeItem(PREFIXO_APP + ":decisoes-vistas"); } catch (e) { /* sem armazenamento: nada a limpar */ }   // as decisões marcadas valiam para os dados de antes
+            mostrar(t("backup.restaurado", { itens: Restauro.quanto(contagens(pacote)) }));
             avisarMudanca();
           }, function (e) { mostrar(e.message || t("backup.erro-restaurar"), true); throw e; });
         }
@@ -245,8 +286,8 @@
 
   var entrada = document.getElementById("arquivo-backup");
   document.getElementById("btn-exportar").addEventListener("click", exportar);
-  document.getElementById("btn-restaurar").addEventListener("click", function () { RESTAURO.forEach(baixar); entrada.click(); });
-  entrada.addEventListener("change", function () { restaurar(entrada.files[0], RESTAURO); entrada.value = ""; });
+  document.getElementById("btn-restaurar").addEventListener("click", function () { CONFERIR.forEach(baixar); entrada.click(); });
+  entrada.addEventListener("change", function () { restaurar(entrada.files[0], CONFERIR); entrada.value = ""; });
 
   // Conferir um backup (0.12.0): só lê e mostra, nunca grava (src/backup-conferir.js).
   var conferir = $("arquivo-conferir");
@@ -278,6 +319,10 @@
     alvo.focus({ preventScroll: true });
     alvo.scrollIntoView({ block: "start" });
   });
+
+  // As telas (rotas por #) baixam depois da página: ficam fora do peso da página inicial.
+  var TELAS = ["src/idiomas/sob-demanda/prazos.js", "src/prazos.js", "src/idiomas/sob-demanda/telas.js", "src/telas.js", "src/tela-chamados.js", "src/tela-itens.js"];
+  AppMolde.carregar(TELAS).then(function (ok) { if (ok) { Telas.iniciar(); pesoDoBackup(); } });
 
   lerGuardado();
   Persistencia.uso().then(function (u) { if (u && u.fracao > 0.8) mostrar(t("persistencia.pouco-espaco")); });

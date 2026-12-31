@@ -4,7 +4,7 @@
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import http from "node:http";
-import { mkdtempSync, cpSync, readFileSync, writeFileSync, rmSync } from "node:fs";
+import { mkdtempSync, cpSync, readFileSync, writeFileSync, rmSync, readdirSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -21,7 +21,9 @@ function copiaCom(versao) {
   const d = mkdtempSync(path.join(tmpdir(), "molde-atualizacao-"));
   temporarios.push(d);
   cpSync(RAIZ, d, { recursive: true, filter: (o) => !/[\\/](node_modules|test-results|\.git)([\\/]|$)/.test(o) });
-  for (const f of ["sw.js", "src/versao.js", "index.html"]) writeFileSync(path.join(d, f), readFileSync(path.join(d, f), "utf8").split(VERSAO).join(versao));
+  // as peças sob demanda (src/prazos.js, telas.js...) registram a versão do app e o app.js confere: entram na troca também
+  const pecas = readdirSync(path.join(d, "src"), { recursive: true }).filter((f) => f.endsWith(".js")).map((f) => "src/" + f.split(path.sep).join("/"));
+  for (const f of ["sw.js", "index.html", ...pecas]) writeFileSync(path.join(d, f), readFileSync(path.join(d, f), "utf8").split(VERSAO).join(versao));
   return d;
 }
 

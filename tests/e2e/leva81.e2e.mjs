@@ -1,7 +1,7 @@
 // 0.8.1 (docs/spec/0.8.1.md; os tamanhos e o piso de 160 e 195 px passaram para leva82 na 0.8.2), no navegador de verdade: o valor do resumo nunca quebra no meio dos dígitos (CA-1), letra grande (CA-2), fontes carregam (CA-6), atualizar sem escrita à toa (CA-4) e texto torto (CA-5).
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
-import { servir, abrirNavegador } from "./ajuda.mjs";
+import { servirHospedeira as servir, abrirNavegador } from "./ajuda.mjs";
 
 let site, navegador;
 before(async () => { site = await servir(); navegador = await abrirNavegador(); });

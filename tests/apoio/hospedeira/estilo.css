@@ -1,0 +1,234 @@
+/* Identidade da família de apps do Ernani (FAMILIA-VISUAL.md), extraída do Cuida Fácil v1.19.
+   Os tokens abaixo seguem um formato fixo: tests/contraste.test.mjs lê os dois blocos e confere o contraste. */
+
+@font-face{font-family:"Atkinson Hyperlegible";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/atkinson-hyperlegible-400.woff) format("woff")}
+@font-face{font-family:"Atkinson Hyperlegible";font-style:normal;font-weight:700;font-display:swap;src:url(fonts/atkinson-hyperlegible-700.woff) format("woff")}
+@font-face{font-family:"Bricolage Grotesque";font-style:normal;font-weight:700;font-display:swap;src:url(fonts/bricolage-grotesque-700.woff) format("woff")}
+
+:root{--bg:#EEF3F1;--surface:#FFFFFF;--ink:#173F36;--muted:#566A60;--line:#DFE7DF;--accent:#1D6B58;--accent-soft:#E6EFED;--on-accent:#FFFFFF;--ok:#266B44;--warn:#A05D00;--bad:#B0281F;--ok-soft:#E2F0E7;--warn-soft:#FAEEDA;--bad-soft:#F7E2DF;--sos:#B64035}
+:root[data-theme="dark"]{--bg:#111C18;--surface:#1B2922;--ink:#E7EFE8;--muted:#ADBCB0;--line:#34463A;--accent:#98D1AD;--accent-soft:#243C2D;--on-accent:#102519;--ok:#72C996;--warn:#E5AA4E;--bad:#F08A80;--ok-soft:#1A3124;--warn-soft:#33281A;--bad-soft:#3A221F;--sos:#B64035}
+
+:root{
+  --display:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif;
+  --body:"Atkinson Hyperlegible","Segoe UI",system-ui,-apple-system,sans-serif;
+  --r:20px;
+  --gutter:24px;
+  --alvo:44px;
+  accent-color:var(--accent);
+  scrollbar-color:var(--line) transparent;
+  color-scheme:light;
+}
+:root[data-theme="dark"]{color-scheme:dark}
+
+*{box-sizing:border-box}
+html{font-size:17px}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.5 var(--body);-webkit-text-size-adjust:100%}
+::selection{background:var(--accent-soft);color:var(--ink)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+/* Pular para o conteúdo (acessibilidade 1 do Repositório SoluFácil): fora da vista até o primeiro Tab. */
+.pular{position:absolute;z-index:100;left:8px;top:calc(8px + env(safe-area-inset-top));display:inline-flex;align-items:center;min-height:var(--alvo);padding:0 16px;border:2px solid var(--accent);border-radius:12px;background:var(--surface);color:var(--accent);font-weight:700;text-decoration:none;max-width:calc(100vw - 20px);transform:translateY(calc(-100% - 16px - env(safe-area-inset-top)))}
+.pular:focus{transform:none}
+@media (prefers-reduced-motion:no-preference){.pular{transition:transform .15s}}
+#app:focus{outline:none}
+
+.topo{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:16px var(--gutter);border-bottom:1px solid var(--line);background:var(--surface)}
+.topo .marca{margin:0;font:700 1.3rem/1.2 var(--display);letter-spacing:-.04em;color:var(--accent)}
+.versao{font-size:.78rem;color:var(--muted);font-variant-numeric:tabular-nums}
+
+main{padding:var(--gutter);max-width:720px;margin:0 auto}
+@media screen and (max-width:540px){:root{--gutter:16px}}
+
+h1{font:700 1.5rem/1.2 var(--display);letter-spacing:-.03em;margin:0 0 12px}
+h2{font:700 1.25rem/1.25 var(--display);letter-spacing:-.03em;margin:0 0 8px}
+.vazio{margin:0 0 4px;color:var(--muted)}
+
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:24px;margin-top:18px}
+@media screen and (max-width:540px){.card{padding:20px}}
+
+.acoes{display:flex;gap:8px;flex-wrap:wrap}
+.acoes + .acoes{margin-top:12px}
+
+button,input,select,textarea{font:inherit;color:inherit}
+.btn{min-height:48px;max-width:100%;padding:8px 20px;overflow-wrap:anywhere;border:1px solid var(--accent);border-radius:12px;background:transparent;color:var(--accent);font-weight:700;cursor:pointer}
+.btn.sm{min-height:var(--alvo);padding:6px 16px}
+.btn.primario{background:var(--accent);color:var(--on-accent)}
+.btn[aria-pressed="true"]{background:var(--accent);color:var(--on-accent)}
+.btn:disabled,.btn[aria-disabled=true]{opacity:.5;cursor:not-allowed}
+@media (hover:hover){.btn:hover{background:var(--accent-soft)}.btn.primario:hover,.btn[aria-pressed="true"]:hover{background:var(--accent);filter:brightness(1.08)}}
+
+.banner{overflow-wrap:anywhere;border:1px solid color-mix(in srgb,currentColor 35%,transparent);border-radius:14px;padding:12px 16px;margin-top:12px}
+.banner.ok{background:var(--ok-soft);color:var(--ok)}
+.banner.warn{background:var(--warn-soft);color:var(--warn)}
+.banner.bad{background:var(--bad-soft);color:var(--bad)}
+#resultado-conferir.warn{color:var(--ink)}
+
+#status{min-height:1.5em;margin:12px 0 0}
+#btn-senha,#bloco-exportar,#bloco-abrir{margin-bottom:12px}[data-ver],[data-ver]+.acoes{margin-top:12px}
+
+/* ---- Peças do molde 0.2.0 (só tokens da família; nenhuma cor, fonte ou tamanho de toque novo) ---- */
+.btn.perigo{color:var(--bad);border-color:var(--bad)}
+.btn.perigo.primario{background:var(--bad);color:var(--on-accent)}
+.banner p{margin:0}
+/* O que mudou nesta versão (design 98): vazio não aparece. */
+#novidades:empty{display:none}
+#novidades:not(:empty){margin:18px 0 0;padding:12px 16px;border:1px solid var(--line);border-radius:14px;background:var(--accent-soft)}
+#novidades p{margin:0 0 8px;overflow-wrap:anywhere}
+.banner .acoes{margin-top:12px}
+.campo{margin-top:16px}
+.campo:first-child{margin-top:0}
+.rotulo{display:block;margin-bottom:6px;font-weight:700;overflow-wrap:anywhere}
+input:not([type=file]),select,textarea{display:block;width:100%;min-width:0;min-height:48px;padding:10px 12px;border:1px solid var(--muted);border-radius:12px;background:var(--surface)}
+input[aria-invalid="true"],textarea[aria-invalid="true"]{border:2px solid var(--bad)}
+.dica{margin:6px 0 0;color:var(--muted);font-size:.875rem;overflow-wrap:anywhere}
+.erro{margin:6px 0 0;color:var(--bad);font-size:.9rem;font-weight:700;overflow-wrap:anywhere}
+.erro:empty{display:none}
+.lista{list-style:none;margin:12px 0 0;padding:0}
+.item{border-top:1px solid var(--line);padding:12px 0}
+.item-texto{margin:0 0 8px;font-weight:700;overflow-wrap:anywhere}
+.item .acoes + .banner{margin-top:12px}
+
+/* Visual da Agenda Fácil (PR 18): item como cartão com barrinha de situação; a situação nunca é só a cor (selo com a palavra). */
+.item.v-cartao{margin-top:12px;padding:12px 16px;border:1px solid var(--line);border-left:4px solid var(--line);border-radius:16px;background:var(--surface)}
+.lista > .v-cartao:first-child{margin-top:12px}
+.v-cartao.sit-ok{border-left-color:var(--ok)}
+.v-cartao.sit-warn{border-left-color:var(--warn)}
+.v-cartao.sit-bad{border-left-color:var(--bad)}
+.v-cartao.sit-accent{border-left-color:var(--accent)}
+.avatar{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;overflow:hidden;border-radius:50%;background:var(--accent-soft);color:var(--accent);font:700 1rem/1 var(--display)}
+.avatar-m{width:44px;height:44px}
+.destaque{border:2px solid var(--accent);background:var(--accent-soft)}
+.pilula{display:inline-flex;align-items:center;min-height:28px;padding:2px 12px;border-radius:999px;background:var(--accent);color:var(--on-accent);font-size:.9rem;font-weight:700}
+/* Cartão de horário (src/cartao-horario.js): hora à esquerda, nome, valor, serviço e selos; texto dinâmico quebra em qualquer lugar. */
+.horario{display:flex;flex-wrap:wrap;align-items:flex-start;gap:4px 8px}
+.horario-hora{display:flex;flex:none;flex-direction:column;min-width:min(3.5rem,100%);max-width:100%;font-variant-numeric:tabular-nums}
+.horario-ini{font:700 1.1rem/1.2 var(--display);overflow-wrap:anywhere}
+.horario-fim{color:var(--muted);font-size:.875rem;overflow-wrap:anywhere}
+.horario-corpo{flex:1 1 5rem;min-width:0}
+.horario-topo{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 12px}
+.horario-nome,.horario-valor,.horario-servico{margin:0;min-width:0;overflow-wrap:anywhere}
+.horario-nome{font-weight:700}
+.horario-valor{font-variant-numeric:tabular-nums}
+.horario-servico{color:var(--muted);font-size:.9rem}
+.horario-selos{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0}
+.selo{display:inline-flex;max-width:100%;align-items:center;min-height:28px;padding:2px 8px;border-radius:999px;font-size:.875rem;font-weight:700;overflow-wrap:anywhere}
+.selo.ok{background:var(--ok-soft);color:var(--ok)}
+.selo.warn{background:var(--warn-soft);color:var(--warn)}
+.selo.bad{background:var(--bad-soft);color:var(--bad)}
+.selo.accent{background:var(--accent-soft);color:var(--accent)}
+/* Bloco recolhido com a contagem no título (src/blocos.js). */
+.bloco{margin-top:12px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+.bloco > summary{display:flex;align-items:center;gap:12px;min-height:var(--alvo);padding:8px 16px;font-weight:700;cursor:pointer;overflow-wrap:anywhere}
+.bloco > summary::after{content:"";flex:none;width:8px;height:8px;margin:0 4px 4px auto;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.bloco[open] > summary::after{margin-bottom:0;transform:rotate(-135deg)}
+.bloco-corpo{padding:0 16px 12px}
+.bloco-corpo > .lista{margin-top:0}
+/* Resumo no topo (src/resumo.js): o valor só quebra entre o R$ e o número; encolhe até 1rem (piso, --n = tamanho do texto) e, abaixo de 240 px, rola dentro de si; o resto quebra em qualquer lugar. */
+.resumo{container-type:inline-size;min-width:0;margin:12px 0 0;padding:12px 16px;border:1px solid var(--line);border-radius:14px;background:var(--accent-soft)}
+.resumo-titulo,.resumo-valor,.resumo-detalhe,.resumo-periodo{margin:0;min-width:0}
+.resumo-titulo{font-weight:700;overflow-wrap:anywhere}
+.resumo-valor{font:700 2rem/1.15 var(--display);font-size:max(1rem,min(2rem,calc(100cqw / (var(--n,16) * .55))));font-variant-numeric:tabular-nums;white-space:normal;overflow-wrap:normal;overflow-x:auto}
+.resumo-valor > span{white-space:nowrap}
+.resumo-detalhe,.resumo-periodo{color:var(--ink);font-size:.9rem;overflow-wrap:anywhere}
+
+/* Barra fixa de ação (src/barra.js): sempre visível, respeita a área segura; o corpo ganha padding-bottom da altura real da barra. */
+body.com-barra{padding-bottom:calc(var(--barra-h,72px) + 16px)}
+:root:has(.barra-fixa){scroll-padding-bottom:calc(var(--barra-h,72px) + 16px)}
+.barra-fixa{position:fixed;left:0;right:0;bottom:0;z-index:5;padding:8px var(--gutter) calc(8px + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--line)}
+.barra-fixa .barra-miolo{display:flex;flex-wrap:wrap;gap:8px;max-width:720px;margin:0 auto}
+.barra-fixa .btn{flex:1 1 0;min-width:0}
+.barra-fixa .btn.primario{flex:2 1 0}
+/* Teclado aberto ou tela baixa: a barra deixa de ser fixa para não comer a tela. */
+html.barras-soltas :is(.barra-fixa,#aviso-versao,#aviso-instalar,.titulo-grupo,.previa-pdf-acoes){position:static}html.barras-soltas body:is(.com-barra,:has(#aviso-versao),:has(#aviso-instalar)){padding-bottom:0}html.barras-soltas:root{scroll-padding-bottom:0}
+@media screen and (max-height:500px){.barra-fixa{position:static}body.com-barra{padding-bottom:0}:root:has(.barra-fixa){scroll-padding-bottom:0}#aviso-versao,#aviso-instalar{bottom:12px}body:has(#aviso-versao),body:has(#aviso-instalar){padding-bottom:9rem}}
+
+/* ---- Peças do molde 0.5.0, leva 3 (interface): só tokens da família; nenhuma cor, fonte ou tamanho de toque novo ---- */
+/* Avisos fixos (src/atualizacao.js e src/instalar.js): ficam acima da barra fixa, nunca cobrem o fim da página (o corpo ganha folga) e o de instalar cede ao de versão. */
+.aviso-versao{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;padding:8px 8px 8px 16px;border:1px solid var(--accent);border-radius:14px;background:var(--surface)}
+.aviso-versao p{margin:0;font-weight:700;overflow-wrap:anywhere}
+.aviso-versao .btn{flex:none}
+#aviso-versao,#aviso-instalar{position:fixed;z-index:11;left:var(--gutter);right:var(--gutter);bottom:calc(var(--barra-h,72px) + 12px);max-width:720px;margin:0 auto}
+body:has(#aviso-versao),body:has(#aviso-instalar){padding-bottom:calc(var(--barra-h,72px) + 16px + 9rem)}
+body:has(#aviso-versao) #aviso-instalar{display:none}
+.passos-instalar{margin:8px 0 0;padding-left:20px;overflow-wrap:anywhere}
+.passos-instalar li{margin-top:4px}
+/* Janela que o Voltar fecha (src/janela.js). */
+.folha{width:min(560px,100%);max-height:85vh;margin:auto auto 0;border:1px solid var(--line);border-radius:var(--r) var(--r) 0 0;padding:20px var(--gutter) calc(20px + env(safe-area-inset-bottom));background:var(--surface);color:var(--ink)}
+.folha::backdrop{background:rgb(0 0 0 / .45)}
+.folha-topo{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:8px}
+.folha-topo h2{margin:0;min-width:0;overflow-wrap:anywhere}
+.folha-topo .btn{flex:none;white-space:nowrap}
+@media screen and (min-width:700px){.folha{margin:auto;border-radius:var(--r)}}
+/* Campo com limite (src/limite.js): o contador só aparece depois de 80%; o aviso falado fica fora da vista. */
+.so-leitor{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+.contador-limite{margin:6px 0 0;font-size:.875rem;font-variant-numeric:tabular-nums;color:var(--muted)}
+input[aria-invalid="true"]~.contador-limite{color:var(--bad);font-weight:700}
+/* Aviso do nome arrumado (src/nome.js). */
+.nome-aviso:not(:empty){display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.nome-aviso button{min-height:var(--alvo);padding:6px 16px;border:1px solid var(--accent);border-radius:12px;background:transparent;color:var(--accent);font-weight:700;cursor:pointer}
+
+/* ---- Peças do molde 0.5.0, leva 4 (acessibilidade): só tokens da família ---- */
+/* Regiões dos avisos falados (src/aviso-falado.js): fora da vista, mas dentro da janela (o .so-leitor comum tem margem de -1px). */
+#aviso-falado,#alerta-falado{margin:0}
+/* Campo preenchido pelo navegador (acessibilidade 73): texto e fundo seguem o tema. */
+:is(input,textarea,select):-webkit-autofill{-webkit-text-fill-color:var(--ink);caret-color:var(--ink);box-shadow:0 0 0 1000px var(--surface) inset}
+
+/* ---- Peças do molde 0.6.0 ---- */
+/* Resposta ao lado do botão tocado (src/aviso-perto.js, acessibilidade 74): na barra fixa ocupa uma linha acima do botão, onde a lupa e o zoom estão. */
+.aviso-perto{display:inline-flex;align-items:center;gap:.25em;max-width:100%;margin-inline-start:.75rem;font-size:1rem;font-weight:600;color:var(--ink);overflow-wrap:anywhere}
+.aviso-perto[data-tipo="erro"]{color:var(--bad)}
+.aviso-perto[hidden]{display:none}
+.barra-fixa .aviso-perto{order:-2;flex:none;max-width:min(300px,100%);margin:0 auto;text-align:center;justify-content:center}
+.barra-fixa .barra-miolo:has(.aviso-perto:not([hidden]))::before{content:"";order:-1;flex:0 0 100%;height:0}
+/* Título de grupo fixo (Design 41) e trecho achado na busca (Design 68). Uso: docs/PADRAO-VISUAL-AGENDA.md */
+.titulo-grupo{position:sticky;top:0;z-index:2;margin:0;padding:14px 0 6px;background:var(--bg);font:700 1rem/1.25 var(--display)}
+mark.achado{background:var(--accent-soft);color:inherit;font-weight:700;border-radius:4px;padding:0 2px}
+/* Página não encontrada (404.html). */
+.nao-achou .acoes{margin-top:16px}
+.nao-achou .btn{display:inline-flex;align-items:center;text-decoration:none}
+
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+/* ---- Peças do molde 0.9.0 (src/comece-por-aqui.js, faixa-avisos.js, item-menu.js e a lista de cartões): só tokens da família; nenhuma cor, fonte ou tamanho de toque novo ---- */
+a.btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+/* Comece por aqui e faixa de avisos: cartão com título, lista e botões de 44 px; o texto do usuário quebra em qualquer lugar. */
+.comece,.faixa-avisos{min-width:0;margin:12px 0 0;padding:12px 16px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+.faixa-avisos{border-color:var(--accent)}
+.comece-titulo,.faixa-titulo{margin:0 0 4px;overflow-wrap:anywhere}
+.comece-progresso{margin:0}
+.comece-lista{list-style:decimal;margin-top:8px;padding-left:1.5rem}
+.comece-passo-topo{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 8px}
+.comece-passo-titulo,.faixa-nome{margin:0;min-width:0;font-weight:700;overflow-wrap:anywhere}
+.comece-passo .acoes,.faixa-avisos .acoes{margin-top:8px}
+.faixa-avisos .lista{margin-top:4px}
+.faixa-texto{margin:2px 0 0}
+.faixa-avisos .item:first-child{border-top:0}
+/* Item de menu com linha de dica: título em negrito e a dica em --muted (4,5:1 ou mais nos dois temas). */
+.menu-lista{list-style:none;margin:12px 0 0;padding:0}
+.item-menu{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:8px;min-height:var(--alvo);padding:8px 4px;border-top:1px solid var(--line);color:var(--ink);text-decoration:none;overflow-wrap:anywhere}
+.item-menu::after{content:"";grid-column:2;grid-row:1 / span 2;width:8px;height:8px;border:solid var(--muted);border-width:2px 2px 0 0;transform:rotate(45deg)}
+.item-menu > span{grid-column:1}
+.menu-lista > li:first-child > .item-menu{border-top:0}
+.item-menu-titulo{font-weight:700}
+.item-menu-dica{color:var(--muted);font-size:.875rem}
+.menu-lista + .acoes{margin-top:24px}
+@media (hover:hover){.item-menu:hover{background:var(--accent-soft)}}
+/* Lista de cartões no lugar de tabela (.item.v-cartao): título e valor na 1ª linha, pares rótulo e valor embaixo; valor e data não quebram (abaixo de ~240 px rolam dentro de si). */
+.cartao-topo{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 12px}
+.cartao-titulo,.cartao-campos{margin:0;min-width:0}
+.cartao-titulo{font-weight:700;overflow-wrap:anywhere}
+.cartao-num{margin:0;max-width:100%;font-variant-numeric:tabular-nums;white-space:nowrap;overflow-x:auto}
+.cartao-campos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(8rem,100%),1fr));gap:4px 12px;margin-top:6px;font-size:.9rem}
+.cartao-campos dt{color:var(--muted)}
+.cartao-campos dd{margin:0;overflow-wrap:anywhere}
+.titulo-secao{margin:24px 0 0;font:700 1.1rem/1.25 var(--display);overflow-wrap:anywhere}
+/* Tela estreita (abaixo de 200 px: zoom de 400% em 640 px ou mais): menos recuo para o botão e o valor caberem sem partir palavra. */
+@media screen and (max-width:200px){:root{--gutter:8px}.card{padding:12px}.comece,.faixa-avisos,.resumo{padding:8px}.comece-lista{padding-left:1.25rem}.item.v-cartao{padding:8px}.btn,.btn.sm{padding-left:8px;padding-right:8px}.bloco > summary{padding:8px}}
+/* Peças do molde 0.11.0: janela com a prévia do PDF (src/previa-pdf.js), só tokens da família. */
+.previa-pdf{width:min(720px,100%);overflow-x:hidden;overflow-y:auto;padding-top:0;padding-bottom:0}
+.previa-pdf-nome{margin:0 0 8px;overflow-wrap:anywhere}
+.previa-pdf-quadro{margin:0 0 12px;min-width:0}
+.previa-pdf-iframe{display:block;width:100%;height:min(60vh,520px);border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.previa-pdf-paginas{max-height:min(60vh,520px);overflow:auto;border:1px solid var(--line);border-radius:12px}
+.previa-pdf-paginas canvas{display:block;max-width:100%;height:auto}
+.previa-pdf .folha-topo,.previa-pdf-acoes{position:sticky;z-index:1;margin:0;padding:12px 0;background:var(--surface)}
+.previa-pdf .folha-topo{top:0}
+.previa-pdf-acoes{bottom:0;padding-bottom:calc(12px + env(safe-area-inset-bottom))}

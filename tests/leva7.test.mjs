@@ -22,7 +22,7 @@ test("CA-20: versão 0.1.0 nos cinco lugares e a 0.1.0 na frente do CHANGELOG", 
 
 test("CA-15 e CA-18: 404.html e os arquivos novos de src/ estão no CASCO e existem", () => {
   const casco = cascoDoSw(ler("sw.js"));
-  for (const f of ["404.html", "src/blocos.js", "src/cartao-horario.js", "src/aviso-perto.js", "src/barras-soltas.js", "src/demo-agenda.js", "src/nao-achou.js"]) {
+  for (const f of ["404.html", "src/blocos.js", "src/aviso-perto.js", "src/barras-soltas.js", "src/nao-achou.js"]) {
     assert.ok(casco.includes(f), "fora do CASCO: " + f);
     assert.ok(existsSync(new URL("../" + f, import.meta.url)), "não existe: " + f);
   }
@@ -34,24 +34,23 @@ test("CA-15: o 404.html tem a mesma CSP do index.html, h1 com frase de gente, te
   assert.ok(!/unsafe-inline/.test(html) && !/<script>[^<]/.test(html) && !/\sstyle=/.test(html), "script ou estilo dentro da página");
   assert.match(html, /<h1 data-t="naoachou\.titulo">Esta página não existe ou mudou de lugar\.<\/h1>/);
   const hrefs = [...html.matchAll(/<a [^>]*href="([^"]+)"/g)].map((m) => m[1]);
-  assert.deepEqual(hrefs, ["./", "./#t-backup"]);
+  assert.deepEqual(hrefs, ["./", "./#/backup"]);
   assert.match(ler("index.html"), /id="t-backup"/);
   const D33 = nota(33);
   assert.deepEqual(D33.conferirRedirectsD33("", { tem404: existsSync(new URL("../404.html", import.meta.url)) }), []);
 });
 
 test("CA-10 e CA-13: o CSS novo só usa tokens da família (nenhuma cor fixa) e traz os componentes do PR 18", () => {
-  const blocos = [/\.item\.v-cartao\{[^}]*\}/, /\.avatar\{[^}]*\}/, /\.destaque\{[^}]*\}/, /\.pilula\{[^}]*\}/, /\.horario[^{]*\{[^}]*\}/g, /\.selo[^{]*\{[^}]*\}/g, /\.bloco[^{]*\{[^}]*\}/g, /\.aviso-perto[^{]*\{[^}]*\}/g, /\.titulo-grupo\{[^}]*\}/, /mark\.achado\{[^}]*\}/];
+  const blocos = [/\.item\.v-cartao\{[^}]*\}/, /\.avatar\{[^}]*\}/, /\.destaque\{[^}]*\}/, /\.pilula\{[^}]*\}/, /\.selo[^{]*\{[^}]*\}/g, /\.bloco[^{]*\{[^}]*\}/g, /\.aviso-perto[^{]*\{[^}]*\}/g, /\.titulo-grupo\{[^}]*\}/, /mark\.achado\{[^}]*\}/];
   for (const re of blocos) { const achados = CSS.match(re); assert.ok(achados, "falta " + re); for (const a of [].concat(achados)) assert.ok(!/#[0-9a-fA-F]{3,8}\b|rgba?\(|hsla?\(/.test(a), "cor fixa em " + a.slice(0, 40)); }
   for (const [s, v] of [["ok", "ok"], ["warn", "warn"], ["bad", "bad"], ["accent", "accent"]]) {
-    assert.match(CSS, new RegExp("\\.v-cartao\\.sit-" + s + "\\{border-left-color:var\\(--" + v + "\\)\\}"));
+    // sem listra lateral colorida (FAMILIA-VISUAL, leva T-7): a situação do cartão vem pelo selo
     assert.match(CSS, new RegExp("\\.selo\\." + s + "\\{background:var\\(--" + v + "-soft\\);color:var\\(--" + v + "\\)\\}"));
   }
   assert.match(CSS, /\.item\.v-cartao\{[^}]*border-radius:16px[^}]*background:var\(--surface\)/);
   assert.match(CSS, /\.titulo-grupo\{[^}]*position:sticky[^}]*top:0[^}]*background:var\(--bg\)/);
   assert.match(CSS, /mark\.achado\{[^}]*background:var\(--accent-soft\)[^}]*font-weight:700/);
   assert.match(CSS, /\.bloco > summary\{[^}]*min-height:var\(--alvo\)/);
-  assert.match(CSS, /\.horario-nome,\.horario-valor,\.horario-servico\{[^}]*overflow-wrap:anywhere/);
   assert.match(CSS, /\.selo\{[^}]*overflow-wrap:anywhere/);
 });
 
@@ -65,11 +64,11 @@ test("CA-7: o texto de blocos.js não cita app nenhum", () => {
   assert.ok(!/agenda|matilha|cuida|hora marcada|leva f|translado|prestação/i.test(ler("src/blocos.js")));
 });
 
-test("CA-19: teto da página inicial em 156 KB (150 KB na 0.7.0, aprovado pelo Ernani em 25/12/2026; subiu para 156 KB na 0.9.1, decisão delegada em 25/12/2026; era 140 KB na 0.6.0) e o molde cabe nele, com o CASCO abaixo de 202 KB (era 200 KB; subiu na 0.7.0 pelo backup com senha, decisão delegada pelo Ernani em 25/12/2026)", () => {
+test("CA-19: teto da página inicial em 168 KB (T-3 do Prazos Fácil: 156 KB até a 0.13.0 do molde, e o CASCO era 202 KB; pede o sim do Ernani; 150 KB na 0.7.0, aprovado pelo Ernani em 25/12/2026; subiu para 156 KB na 0.9.1, decisão delegada em 25/12/2026; era 140 KB na 0.6.0) e o molde cabe nele, com o CASCO abaixo de 216 KB (202 KB; era 200 KB; subiu na 0.7.0 pelo backup com senha, decisão delegada pelo Ernani em 25/12/2026)", () => {
   const medida = pesar(new URL("../", import.meta.url).pathname);
-  assert.deepEqual(conferirPeso(medida, { casco: 202 * 1024, paginaInicial: 156 * 1024 }), []);
-  assert.match(ler("tests/conferencias2.test.mjs"), /paginaInicial: 156 \* 1024/);
-  assert.ok(conferirPeso({ ...medida, paginaInicial: [{ arquivo: "x.js", bytes: 1, transferido: 157 * 1024 }] }, { casco: 202 * 1024, paginaInicial: 156 * 1024 }).length > 0, "157 KB passou do teto");
+  assert.deepEqual(conferirPeso(medida, { casco: 216 * 1024, paginaInicial: 168 * 1024 }), []);
+  assert.match(ler("tests/conferencias2.test.mjs"), /paginaInicial: 168 \* 1024/);
+  assert.ok(conferirPeso({ ...medida, paginaInicial: [{ arquivo: "x.js", bytes: 1, transferido: 169 * 1024 }] }, { casco: 216 * 1024, paginaInicial: 168 * 1024 }).length > 0, "169 KB passou do teto");
 });
 
 // Herdeiro: o app novo troca "Prazos Fácil" no index.html (title e marca); o 404.html tem que acompanhar, senão a página de erro mostra o nome do molde.

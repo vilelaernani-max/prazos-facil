@@ -1,0 +1,5 @@
+/* Páginas da política e dos termos (RASCUNHO): só o que o estilo.css da família não cobre. Texto longo, e-mail e CNPJ quebram em vez de estourar a tela; listas com recuo. */
+.texto-legal :is(h1, h2, p, li) { overflow-wrap: anywhere; }
+.texto-legal ul, .texto-legal ol { margin: 8px 0 0; padding-inline-start: 1.25rem; }
+.texto-legal li + li { margin-top: 6px; }
+.texto-legal .acoes { margin-top: 18px; }

@@ -99,12 +99,12 @@ test("CA-100-12: app herdeiro que acrescenta termos (termos-proibidos-do-app.jso
     const termos = listaDoApp(dir);
     assert.deepEqual(conferirLista(termos), []);
     assert.ok(termos.length > molde().length);
-    const catalogo = { "viagem.nova": "Nova corrida", "viagem.ok": "Nova viagem", "viagem.velha": "Clique na incorrida", "app.vazio": "O cliente aceita", "app.cliente": "O cliente chegou" };
+    const catalogo = { "viagem.nova": "Nova corrida", "viagem.ok": "Nova viagem", "viagem.velha": "Clique na incorrida", "nav.inicio": "O cliente aceita", "app.cliente": "O cliente chegou" };
     const msg = formatarTermos(acharTermos(textosDoCatalogo("pt-BR.js", "pt-BR", catalogo), termos));
     assert.match(msg, /"corrida" em pt-BR\.js, chave "viagem\.nova": use "viagem"/);
     assert.match(msg, /"clique" em pt-BR\.js, chave "viagem\.velha"/, "o termo do molde continua valendo");
     assert.match(msg, /"cliente" em pt-BR\.js, chave "app\.cliente"/);
-    assert.ok(!msg.includes("viagem.ok") && !msg.includes("incorrida") && !msg.includes('"app.vazio"'), msg);
+    assert.ok(!msg.includes("viagem.ok") && !msg.includes("incorrida") && !msg.includes('"nav.inicio"'), msg);
     assert.equal(msg.split("\n").length, 3);
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
@@ -135,9 +135,9 @@ test("CA-100-10: erro de configuração acusa e diz o arquivo: nome parecido, JS
     com("termos-proibidos-do-app.json", termo({ idiomas: ["pt-br", "pt-BR"] }));
     assert.match(erros(), /idioma "pt-br" não existe em src\/idiomas \(.*pt-BR/, "código de idioma que não existe");
     assert.ok(!erros().includes('"pt-BR" não existe'));
-    com("termos-proibidos-do-app.json", termo({ exceto: ["app.vazio", "app.nao-existe"] }));
+    com("termos-proibidos-do-app.json", termo({ exceto: ["nav.inicio", "app.nao-existe"] }));
     assert.match(erros(), /"app\.nao-existe" não existe em nenhum catálogo/);
-    assert.ok(!erros().includes('"app.vazio" não existe'));
+    assert.ok(!erros().includes('"nav.inicio" não existe'));
     com("termos-proibidos-do-app.json", "{ \"termos\": [ ");
     assert.match(erros(), /^termos-proibidos-do-app\.json: JSON inválido/, "JSON inválido diz qual arquivo");
     assert.throws(() => listaDoApp(dir), /termos-proibidos-do-app\.json: JSON inválido/);

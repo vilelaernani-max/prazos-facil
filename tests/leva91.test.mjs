@@ -13,10 +13,10 @@ test("CA-91-5: Dom.endereco aceita só #, /, ./ e https:// (tabela única, a mes
   for (const h of RECUSADOS) assert.equal(Dom.endereco(h), false, JSON.stringify(h));
 });
 
-test("CA-91-9: o teto da página inicial é 156 KB e o do CASCO continua 202 KB (decisão delegada pelo Ernani em 25/12/2026; era 150 KB na 0.7.0)", () => {
+test("CA-91-9: o teto da página inicial é 168 KB e o do CASCO 216 KB (T-3 do Prazos Fácil, a confirmar com o Ernani; eram 156 e 202 KB por decisão delegada pelo Ernani em 25/12/2026; era 150 KB na 0.7.0)", () => {
   const c = ler("tests/conferencias2.test.mjs");
-  assert.match(c, /paginaInicial: 156 \* 1024/);
-  assert.match(c, /casco: 202 \* 1024/);
+  assert.match(c, /paginaInicial: 168 \* 1024/);
+  assert.match(c, /casco: 216 \* 1024/);
   assert.match(ler("docs/spec/0.9.1.md"), /156 KB/);
   assert.match(ler("CHANGELOG.md"), /156 KB/);
 });

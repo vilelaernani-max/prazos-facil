@@ -2,7 +2,7 @@
 // 160, 195, 320, 390 e 1280 px, claro e escuro; peças montadas direto no <main> (é onde um app as põe), com texto de 120 letras sem espaço.
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
-import { servir, abrirNavegador } from "./ajuda.mjs";
+import { servirHospedeira as servir, abrirNavegador } from "./ajuda.mjs";
 
 let site, navegador;
 before(async () => { site = await servir(); navegador = await abrirNavegador(); });

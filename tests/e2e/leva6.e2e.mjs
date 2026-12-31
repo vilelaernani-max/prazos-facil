@@ -6,7 +6,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { servir, abrirNavegador } from "./ajuda.mjs";
+import { servirHospedeira as servir, abrirNavegador } from "./ajuda.mjs";
 
 const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const PREFIXO = /PREFIXO_APP = "([^"]+)"/.exec(readFileSync(path.join(RAIZ, "src/versao.js"), "utf8"))[1];

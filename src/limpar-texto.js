@@ -64,7 +64,7 @@ function limparAoColar(campo) {
 
 // Quantas letras (code points) tem o texto depois de limpo. É a conta do contador da tela (src/limite.js) e da validação de gravação (src/armazenamento.js): a mesma, para os dois dizerem sim ou não juntos.
 // Conta code points, não grafemas: é o que o `char_length` do Postgres conta num CHECK de banco, e a tela nunca pode aceitar o que o banco recusa.
-const contar = (texto) => [...limparTexto(texto, { umaLinha: true })].length;
+const contar = (texto, { umaLinha = true } = {}) => [...limparTexto(texto, { umaLinha })].length;   // umaLinha: false nos campos de várias linhas (a gravação os limpa assim)
 
 function valoresLimpos(form) {
   const dados = {};

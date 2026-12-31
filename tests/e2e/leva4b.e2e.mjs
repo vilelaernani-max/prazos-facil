@@ -5,7 +5,7 @@
 // (3) nos casos de uso da própria peça (o que o Repositório prova), para o app que copiar a nota para `src/` saber o que esperar.
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
-import { servir, abrirNavegador, TELAS } from "./ajuda.mjs";
+import { servirHospedeira as servir, abrirNavegador, TELAS } from "./ajuda.mjs";
 import { carregar, chamar, textoDeCarga } from "../apoio/acessibilidade/carregar.mjs";
 
 let site, navegador;

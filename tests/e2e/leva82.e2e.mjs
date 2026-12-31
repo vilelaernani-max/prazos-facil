@@ -1,7 +1,7 @@
 // 0.8.2 (docs/spec/0.8.2.md), no navegador de verdade: o valor do resumo nunca fica menor que 1rem, nunca quebra dentro do número e nunca passa do cartão (160 a 1280 px, claro e escuro).
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
-import { servir, abrirNavegador } from "./ajuda.mjs";
+import { servirHospedeira as servir, abrirNavegador } from "./ajuda.mjs";
 
 let site, navegador;
 before(async () => { site = await servir(); navegador = await abrirNavegador(); });

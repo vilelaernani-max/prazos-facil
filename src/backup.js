@@ -43,10 +43,15 @@
     var o = { app: opcoes.app, formato: FORMATO_ATUAL, versaoApp: opcoes.versaoApp || "", criadoEm: opcoes.criadoEm || "", totais: totais(dados), dados: dados };
     o.selo = selo(o);
     var texto = JSON.stringify(o);
-    if (new TextEncoder().encode(texto).length > LIMITE_BYTES) throw new Error(t("backup.erro.exportar-grande"));   // em bytes, como o Restaurar mede o arquivo
+    var bytes = new TextEncoder().encode(texto).length;
+    if (bytes > LIMITE_BYTES) throw new Error(t("backup.erro.exportar-grande", { mb: Math.ceil(bytes / 1048576) }));   // em bytes, como o Restaurar mede o arquivo
     return texto;
   }
 
+  // Aviso antes do teto: a partir de 80% do que o Restaurar aceita.
+  function pertoDoTeto(bytes) { return bytes >= LIMITE_BYTES * 0.8; }
+  // O arquivo com senha pesa 4/3 do claro (base64 do cifrado): o aviso conta assim, para falar antes de o Exportar com senha recusar.
+  function comSenha(bytes) { return Math.ceil(bytes * 4 / 3); }
   // Lembrete: instantes em ms (lixo, futuro além de 1 dia ou antes de 2014 = nunca), `agora` de fora; lembra só com dados, após 7 dias ou nunca, sem dispensa nos últimos 7.
   function situacao(ultimo, dispensado, agora, temDados) {
     function ok(v) { return Number.isSafeInteger(v) && v > 1.4e12 && v <= agora + 864e5 ? v : null; }
@@ -139,5 +144,5 @@
     });
   }
 
-  return { exportar: exportar, importar: importar, selo: selo, totais: totais, situacao: situacao, exportarCifrado: exportarCifrado, importarCifrado: importarCifrado, erroDaSenha: erroDaSenha, temSenha: function () { return !!sub(); }, SENHA_MIN: SENHA_MIN, FORMATO_ATUAL: FORMATO_ATUAL, LIMITE_BYTES: LIMITE_BYTES };
+  return { pertoDoTeto: pertoDoTeto, comSenha: comSenha, exportar: exportar, importar: importar, selo: selo, totais: totais, situacao: situacao, exportarCifrado: exportarCifrado, importarCifrado: importarCifrado, erroDaSenha: erroDaSenha, temSenha: function () { return !!sub(); }, SENHA_MIN: SENHA_MIN, FORMATO_ATUAL: FORMATO_ATUAL, LIMITE_BYTES: LIMITE_BYTES };
 });

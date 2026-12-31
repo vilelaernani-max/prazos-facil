@@ -116,7 +116,7 @@ test("feriados nacionais: fixos e Sexta-feira Santa, em data local AAAA-MM-DD, c
   for (let ano = 1990; ano <= 2060; ano++) {
     const d = datas(ano);
     assert.deepEqual(d, [...d].sort(), String(ano));
-    assert.equal(new Set(BR.feriados(ano).map((f) => f.data + f.nome)).size, 10, String(ano));
+    assert.equal(new Set(BR.feriados(ano).map((f) => f.data + f.nome)).size, ano >= 2024 ? 10 : 9, String(ano));   // Consciência Negra só desde 2024
   }
   for (const ruim of [NaN, 2026.5, "2026", null, undefined, 0, -1, Infinity]) assert.deepEqual(BR.feriados(ruim), [], String(ruim));
 });

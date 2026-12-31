@@ -22,13 +22,20 @@
     return t("restauro.data-hora", { data: data, hora: Formatos.hora(new Date(Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5])), "UTC") });
   }
 
-  // Texto do aviso. `arquivo` e `atual` são contagens de itens.
+  // A contagem por tipo ("1 item, 2 garantias e 1 chamado"; só o que existe). `c` é um número (só itens) ou { itens, garantias, chamados, comprovantes }.
+  function quanto(c) {
+    if (typeof c === "number") return t("itens.contagem", { n: c });
+    var p = ["itens", "garantias", "chamados", "comprovantes"].filter(function (k) { return c[k] > 0; }).map(function (k) { return t(k + ".contagem", { n: c[k] }); });
+    return p.length ? new Intl.ListFormat(Idioma.localidade(), { type: "conjunction" }).format(p) : t("itens.contagem", { n: 0 });
+  }
+  function vazio(c) { return typeof c === "number" ? c === 0 : ["itens", "garantias", "chamados", "comprovantes"].every(function (k) { return !c[k]; }); }
+  // Texto do aviso. `arquivo` e `atual` são contagens (número ou por tipo).
   function descrever(arquivo, atual, criadoEm) {
-    var valores = { itens: t("itens.contagem", { n: arquivo }), data: formatarData(criadoEm), atual: t("itens.contagem", { n: atual }) };
-    return t(atual === 0 ? "restauro.descricao-vazio" : "restauro.descricao-cheio", valores);
+    var valores = { itens: quanto(arquivo), data: formatarData(criadoEm), atual: quanto(atual) };
+    return t(atual === 0 || atual.total === 0 ? "restauro.descricao-vazio" : vazio(arquivo) ? "restauro.descricao-apaga" : "restauro.descricao-cheio", valores);
   }
 
-  var R = { formatarData: formatarData, descrever: descrever };
+  var R = { formatarData: formatarData, descrever: descrever, quanto: quanto };
   var doc = raiz.document;
   if (!doc) return R;
 
@@ -48,7 +55,9 @@
     var cancelar = doc.createElement("button");
     cancelar.type = "button"; cancelar.className = "btn primario"; cancelar.id = "btn-cancelar-restauro"; cancelar.textContent = t("comum.cancelar");
     var substituir = doc.createElement("button");
-    substituir.type = "button"; substituir.className = "btn perigo"; substituir.id = "btn-substituir"; substituir.textContent = t("restauro.substituir");
+    substituir.type = "button"; substituir.className = "btn perigo"; substituir.id = "btn-substituir";
+    var rotulo = vazio(opcoes.arquivo) && opcoes.atual !== 0 && opcoes.atual.total !== 0 ? "restauro.substituir-vazio" : "restauro.substituir";
+    substituir.textContent = t(rotulo);
     var usado = false;
     cancelar.addEventListener("click", function () { if (usado) return; usado = true; R.fechar(); if (opcoes.aoCancelar) opcoes.aoCancelar(); });
     substituir.addEventListener("click", function () {

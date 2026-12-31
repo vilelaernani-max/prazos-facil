@@ -1,7 +1,7 @@
 // 0.8.0 (docs/spec/0.8.0.md), no navegador de verdade: ícones sem perda (CA-2), resumo no topo (CA-4 a CA-9). 320, 390x844, 1280, claro e escuro, e letra grande em 160 a 320 px.
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
-import { servir, abrirNavegador, TELAS } from "./ajuda.mjs";
+import { servirHospedeira as servir, abrirNavegador, TELAS } from "./ajuda.mjs";
 import { readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 

@@ -135,21 +135,24 @@ test("CA-12: a cópia gerada pela 0.12.0 (fixture) ainda tem o selo certo: se um
 const conferirTexto = (texto, opcoes = {}) => {
   const r = Backup.importar(texto, { app: APP });
   if (!r.ok) return { recusado: r.erro };
-  return Conferir.analisar(r, { ...Conferir.ponto, ...opcoes });
+  return Conferir.analisar(r, { ...Conferir.ponto, semAntigo: false, ...opcoes });   // semAntigo:false = o ponto admite cópia de antes do selo (a do molde); no app de verdade é true
 };
+
+// As cópias do molde (0.6.1) provam o formato antigo; o Prazos Fácil grava selo desde a 0.1.0, então para a conferência elas valem como "de antes do selo" (versão 0.0.6) e a conta do restauro não muda.
+const antesDoSelo = (texto) => { const o = JSON.parse(texto); o.versaoApp = "0.0.6"; return JSON.stringify(o); };
 
 test("CA-8: conta o que o arquivo traz, nunca o total declarado (arquivo com total falso e selo refeito, e com selo ausente)", () => {
   const base = JSON.parse(Backup.exportar({ itens: itensDe(3) }, OPCOES));
   const forjar = (f, refazer) => { const c = JSON.parse(JSON.stringify(base)); f(c); if (refazer) c.selo = Backup.selo(c); return JSON.stringify(c); };
   const a = conferirTexto(forjar((c) => { c.totais.itens = 99; }, true));
   assert.equal(a.erro, "totais", "total declarado falso, selo refeito: acusa");
-  assert.equal(conferirTexto(forjar((c) => { c.totais.itens = 99; delete c.selo; c.versaoApp = "0.11.0"; }, false)).erro, "totais", "sem selo também (cópia de antes do selo)");
+  assert.equal(conferirTexto(forjar((c) => { c.totais.itens = 99; delete c.selo; c.versaoApp = "0.0.9"; }, false)).erro, "totais", "sem selo também (cópia de antes do selo)");
   assert.equal(conferirTexto(forjar((c) => { c.totais = []; }, true)).erro, "totais", "totais que não é objeto");
   assert.equal(conferirTexto(forjar((c) => { c.totais = null; }, true)).erro, "totais");
   assert.equal(conferirTexto(forjar((c) => { c.totais.extra = 1; }, true)).erro, "totais", "total de lista que não existe");
   const certo = conferirTexto(forjar(() => {}, false));
-  assert.deepEqual([certo.erro, certo.total, certo.tipos.map((x) => x.n)], ["", 3, [3]]);
-  const semTotais = conferirTexto(forjar((c) => { delete c.totais; delete c.selo; c.versaoApp = "0.11.0"; }, false));
+  assert.deepEqual([certo.erro, certo.total, certo.tipos.map((x) => x.n)], ["", 3, [3, 0, 0, 0]]);
+  const semTotais = conferirTexto(forjar((c) => { delete c.totais; delete c.selo; c.versaoApp = "0.0.9"; }, false));
   assert.deepEqual([semTotais.erro, semTotais.total, semTotais.selo], ["", 3, "ausente"], "cópia sem totais nem selo: conta e diz que não tem selo");
 });
 
@@ -222,7 +225,7 @@ test("CA-8: as frases dizem a contagem e a comparação com o aparelho; sem selo
   assert.match(l(0), /há 0 itens; o backup tem 3 itens/);
   assert.match(l(false), /Não foi possível contar o que há neste aparelho agora\./);
   assert.match(l(3), /Nada foi gravado nem restaurado\./);
-  const velho = conferirTexto(ler("tests/fixtures/copia-0.6.1.json"));
+  const velho = conferirTexto(antesDoSelo(ler("tests/fixtures/copia-0.6.1.json")));
   assert.equal(velho.selo, "ausente");
   assert.match(Conferir.linhas(velho, 2)[0], /não tem selo de integridade[\s\S]*Não dá para saber se foi alterado depois/);
   assert.match(Conferir.linhas(velho, 2).join("\n"), /Itens: 2/);
@@ -236,13 +239,16 @@ test("CA-8: as frases dizem a contagem e a comparação com o aparelho; sem selo
 });
 
 test("CA-7: backup da 0.6.1 (fixture) e da 0.7.0 com senha (fixture) são conferidos; senha errada e arquivo mexido não passam", async () => {
-  const velho = Backup.importar(ler("tests/fixtures/copia-0.6.1.json"), { app: APP });
-  assert.deepEqual([Conferir.analisar(velho).erro, Conferir.analisar(velho).total, Conferir.analisar(velho).selo], ["", 2, "ausente"]);
+  const velho = Backup.importar(antesDoSelo(ler("tests/fixtures/copia-0.6.1.json")), { app: APP });
+  const admite = { ...Conferir.ponto, semAntigo: false };
+  assert.equal(Conferir.analisar(velho).erro, "sem-selo", "no app de verdade, sem selo não passa");
+  assert.deepEqual([Conferir.analisar(velho, admite).erro, Conferir.analisar(velho, admite).total, Conferir.analisar(velho, admite).selo], ["", 2, "ausente"]);
   const cifrado = ler("tests/fixtures/copia-0.7.0-com-senha.json");
   assert.equal(Backup.importar(cifrado, { app: APP }).cifrado, true);
   const certo = await Backup.importarCifrado(cifrado, "senha de teste 0.7.0", { app: APP });
   assert.equal(certo.ok, true);
-  assert.deepEqual([Conferir.analisar(certo).erro, Conferir.analisar(certo).total], ["", 2]);
+  const doMolde = { ...Conferir.ponto, selo: "0.12.0", semAntigo: false };   // a cópia cifrada é da 0.7.0 do molde e não pode ser refeita: vale com o limite do selo do molde
+  assert.deepEqual([Conferir.analisar(certo, doMolde).erro, Conferir.analisar(certo, doMolde).total], ["", 2]);
   const errada = await Backup.importarCifrado(cifrado, "senha de teste 0.7.1", { app: APP });
   assert.deepEqual([errada.ok, errada.senhaErrada], [false, true]);
   const mexido = JSON.parse(cifrado); mexido.dados = mexido.dados.slice(0, -4) + "AAAA";
@@ -285,7 +291,7 @@ test("CA-18: propriedade (500 casos): exportar -> conferir mostra EXATAMENTE a c
     const dados = criarCaso(sorteio), aparelho = contaDoAparelho(dados);
     const a = PIPE(Backup.exportar(dados, OPCOES));
     semUsar(tudoCerto(a), "o arquivo certo não foi aceito: " + JSON.stringify(a).slice(0, 200), SEMENTE, i);
-    semUsar(a.total === dados.itens.length && a.total === aparelho && a.tipos.length === 1 && a.tipos[0].n === dados.itens.length, "total diferente do aparelho: " + a.total + " x " + dados.itens.length, SEMENTE, i);
+    semUsar(a.total === dados.itens.length && a.total === aparelho && a.tipos.length === 4 && a.tipos[0].n === dados.itens.length, "total diferente do aparelho: " + a.total + " x " + dados.itens.length, SEMENTE, i);
     const frases = Conferir.linhas(a, aparelho).join("\n");
     semUsar(frases.includes(t("conferir.total", { itens: t("itens.contagem", { n: dados.itens.length }) })) && frases.includes(t("conferir.aparelho-igual", { itens: t("itens.contagem", { n: aparelho }) })), "frases sem a contagem exata", SEMENTE, i);
     const outro = aparelho + 1 + Math.floor(sorteio() * 5);   // aparelho com outra quantidade: a diferença aparece, informativa
