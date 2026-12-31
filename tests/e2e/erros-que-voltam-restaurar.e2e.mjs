@@ -40,15 +40,15 @@ async function coletar() {
 
   ({ contexto, pagina } = await abrir());
   await pagina.setInputFiles("#arquivo-backup", FIXTURE); await pagina.waitForSelector("#btn-cancelar-restauro"); await pagina.click("#btn-cancelar-restauro");
-  await pagina.waitForFunction(() => document.getElementById("status").textContent.trim() !== ""); saida.cancelou = await status(pagina); await contexto.close();
+  await pagina.waitForTimeout(700); saida.cancelou = await status(pagina); await contexto.close();
 
   ({ contexto, pagina } = await abrir());
   await pagina.setInputFiles("#arquivo-backup", cifrado); await pagina.waitForSelector("#senha-abrir", { state: "visible" }); await pagina.click("#btn-cancelar-senha");
-  await pagina.waitForFunction(() => document.getElementById("status").textContent.trim() !== ""); saida.cancelou_senha = await status(pagina); await contexto.close();
+  await pagina.waitForTimeout(700); saida.cancelou_senha = await status(pagina); await contexto.close();
 
   ({ contexto, pagina } = await abrir());
   await pagina.setInputFiles("#arquivo-backup", ruim);
-  await pagina.waitForFunction(() => document.getElementById("status").textContent.trim() !== ""); saida.falhou = await status(pagina); await contexto.close();
+  await pagina.waitForTimeout(700); saida.falhou = await status(pagina); await contexto.close();
   return saida;
 }
 
