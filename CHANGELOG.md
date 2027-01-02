@@ -11,6 +11,7 @@ Correções dos dois leitores de código (por ação, A1 a A25; por regra, R1 a 
 - **Plano:** relógio (R12, R28), anual sem data de fim vale 370 dias sem conferir (R13), a frase dos 30 dias só aparece quando é verdade (R11), erro de visita anterior não volta (E5), Apagar tudo sem internet avisa o assinante (A25), "ainda não está à venda" igual em todas as telas (R15).
 - **Base:** arquivo lento na abertura ganha "Tentar de novo" (A4); conexão do banco fechada pelo navegador reabre sozinha (A5); a primeira gravação pede armazenamento permanente (A10, R10); digitar durante a gravação não duplica o registro (A16); peça sob demanda entra no cache (A18); aviso não fica preso em outra tela (A19); o valor preenchido passa no próprio leitor em cada idioma (E2); `novidades.json` só com versões deste app (A22); ordem alfabética com acento, contagens e aviso de limite sem "o que você digitou" quando nada foi digitado (R24, R29).
 - **Teto do relógio (02/01/2027):** passada a vida da compilação (2 anos) o plano pago não vence sozinho e a tela do plano pede para atualizar o app; só a Play dizendo "nenhuma" tira o pago.
+- **Decisões do dia (02/01/2027):** a garantia que venceu ontem fica mais um dia, dita "venceu ontem"; a virada do dia com texto digitado e não salvo avisa com o botão "Já é DD/MM. Ver o dia de hoje" em vez de mexer na tela.
 - **Testes antigos ajustados:** número da versão (`leva7`, `sw`, `conferir`, `leva3`, `leva5`); cor do musgo (`leva9`, já vermelho antes); piso de novidades (`termos`, A22); lembrete `-P30D` para `-P1D` com 7 dias de prazo (`contas` M1, A17); Drive recusa cópia vazia (`drive`, R16) e só convida quando está configurado (`visual2` d, R15); espera a trava de 800 ms do Exportar (`conferir` Z1, A24); ajudantes que corriam na frente da tela (`aba-velha`, `ajuda-dados`).
 
 ## Leva B da auditoria da Muse (30/12/2026, ainda na 0.1.1: a versão não subiu)
@@ -34,6 +35,13 @@ Pacote, textos e bordas. Sem dependência nova, sem token novo, formato do backu
 - **Novidades (35):** a busca tem prazo de 10 s.
 - **Documentos e CI (21, 26):** o CI roda em PR que muda o que os testes leem em `docs/` e nos `.md`; README, spec e ficha da Play sem preço velho, com o limite do grátis e sem dizer que a cobrança "ainda não existe".
 - **Só apontado, sem mudar:** 6, 15, 38 (desenho do aviso), 14 (decisão já escrita), 18 (código morto), 19, 20, 36, 37: ver `docs/decisoes.md`.
+
+## Terceira revisão do atacante (02/01/2027, ainda na 0.1.1: a versão não subiu)
+Cada item com teste que falhava antes (`tests/plano.test.mjs`, `tests/e2e/plano.e2e.mjs`, `tests/e2e/telas-prazos.e2e.mjs`, `tests/e2e/dia-vira.e2e.mjs`); mutantes LR17 a LR26 (`python3 tools/mutar.py LR17 ... LR26`, suíte `rv2`).
+- **Grupo de garantias:** se todas venceram ontem o cartão diz "Garantias de X venceram ontem" (produto e serviço), sem mandar testar; grupo misto segue "acabando".
+- **Plano, aviso de atualizar o app:** só para quem paga, no Android, contado pelo dia de referência e não pelo relógio do aparelho (antes aparecia para quem nunca pagou e culpava o app por relógio errado).
+- **Plano, depois do teto:** a data de fim da Play continua valendo (fim + 3 dias); só o registro sem data de fim, conferido a partir do teto, segue pago até a Play dizer "nenhuma".
+- **Aviso da virada do dia:** botão dentro de uma região de status (antes o botão tinha `role="status"` e perdia o papel de botão); ao tocar o foco vai à tela; texto "Já é 23/12. Toque para fechar este aviso"; some na hora ao salvar ou sair sem salvar; a segunda virada deixa um aviso só.
 
 ## Revisão do atacante nas levas A, B e C (30/12/2026, ainda na 0.1.1: a versão não subiu)
 Sem dependência nova, sem token novo, formato do backup igual. Cada item com teste que falhava antes (`tests/plano.test.mjs`, `cobranca-real`, `drive`, `dados`, `leva-b`, `leva-c`; mutações LR1 a LR13).

@@ -82,7 +82,7 @@
     // O pago vale até a data de fim que a Play informou + GRACA_ATE dias; sem data de fim, até DIAS_SEM_FIM dias depois da última conferência. Passou disso sem a Play confirmar, volta a "gratis" (os itens ficam).
     var viva = !!(play && (play.estado === "ativo" || play.estado === "carencia"));
     // Passada a vida da compilação (PISO + VIDA_DA_COMPILACAO), `play.em` fica preso no teto e o pago venceria para quem ainda paga (decisão de 02/01/2027: avisar para atualizar, sem cortar quem paga). Só a resposta "nenhuma" da Play tira o pago depois disso.
-    var tetoVida = maisDias(PISO, VIDA_DA_COMPILACAO), velha = dias(tetoVida, hoje) > 0, preso = viva && velha && play.em >= tetoVida;
+    var tetoVida = maisDias(PISO, VIDA_DA_COMPILACAO), velha = dias(tetoVida, ref) > 0, preso = viva && velha && !play.ate && play.em >= tetoVida;   // com data de fim da Play, ela vale (ate + GRACA_ATE) mesmo passado o teto
     var venceu = viva && !preso && (play.ate ? dias(play.ate, ref) > GRACA_ATE : dias(play.em, ref) > (play.plano === "anual" ? DIAS_SEM_FIM_ANUAL : DIAS_SEM_FIM));
     if (viva && !venceu) estado = play.estado;
     var pago = estado === "ativo" || estado === "carencia";
@@ -91,7 +91,7 @@
       plano: pago ? "pago" : "gratis",
       precisaConectar: pago && (salto || dias(play.em, ref) > DIAS_SEM_PLAY || !!(play.ate && dias(play.ate, ref) > 0)),
       relogioSuspeito: suspeito,
-      atualizarApp: velha,   // compilação com mais de VIDA_DA_COMPILACAO dias: a tela pede para atualizar o app
+      atualizarApp: pago && velha,   // só quem paga: compilação com mais de VIDA_DA_COMPILACAO dias (pelo dia de referência, não pelo relógio do aparelho); a tela pede para atualizar o app
       ate: pago ? play.ate : undefined,
       ciclo: pago ? play.plano : undefined,
       ref: ref

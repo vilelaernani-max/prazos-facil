@@ -18,8 +18,9 @@ after(async () => { await navegador?.close(); await site?.fechar(); });
 const LARGO = "R$ 99.999.999,99" + "X".repeat(90);   // preço lido da Play com 100+ caracteres e sem espaço: não pode estourar
 const PRECOS = { mensal: { texto: LARGO, micros: 11110000, moeda: "BRL" }, anual: { texto: "R$ 99,00", micros: 99000000, moeda: "BRL" } };
 
-async function abrir({ largura = 390, altura = 844, android = false, tema = "claro" } = {}) {
+async function abrir({ largura = 390, altura = 844, android = false, tema = "claro", relogio = null } = {}) {
   const contexto = await navegador.newContext({ viewport: { width: largura, height: altura }, serviceWorkers: "block", timezoneId: "America/Sao_Paulo", locale: "pt-BR" });
+  if (relogio) await contexto.clock.install({ time: relogio });
   await contexto.addInitScript((t) => { try { if (!localStorage.getItem("familia:tema")) localStorage.setItem("familia:tema", t); } catch (e) {} }, tema);
   if (android) await contexto.addInitScript(() => { window.Capacitor = { isNativePlatform: () => true, getPlatform: () => "android", Plugins: {} }; });
   const pagina = await contexto.newPage(), problemas = [], pedidos = [];
@@ -147,4 +148,22 @@ test("CA-17 no navegador: quem era pago com 8 itens e perde a assinatura vê os 
     assert.equal(await pagina.locator('[data-acao="dossie"]').count() >= 0, true);
     assert.deepEqual(problemas, []);
   } finally { await contexto.close(); }
+});
+
+// Revisão do atacante (02/01/2027), X7: passado o teto da compilação (PISO + 730 dias = 29/12/2028) o aviso "Atualize pela Google Play" é só de quem paga; quem nunca pagou não o lê.
+test("android em 15/06/2029: quem paga vê 'Atualize pela Google Play' no plano e segue pago; quem não paga não vê o aviso", async () => {
+  const relogio = new Date(Date.UTC(2029, 5, 15, 13, 0));
+  for (const [consulta, pago] of [[{ estado: "ativo", ate: "2029-07-15", plano: "mensal", precos: PRECOS }, true], [{ estado: "nenhuma", precos: PRECOS }, false]]) {
+    const { contexto, pagina, problemas } = await abrir({ android: true, relogio });
+    try {
+      await loja(pagina, { consulta });
+      await pagina.evaluate(() => Plano.conferir());
+      await pagina.waitForFunction((p) => AppMolde.plano === (p ? "pago" : "gratis"), pago);
+      await ir(pagina, "#/plano");
+      await pagina.waitForSelector("#cartao-plano, #plano-assinar-mensal");
+      assert.equal(await pagina.locator("#plano-atualizar").count(), pago ? 1 : 0, pago ? "pago: o aviso aparece" : "grátis: sem aviso");
+      if (pago) assert.match(await pagina.innerText("#plano-atualizar"), /Atualize pela Google Play/);
+      assert.deepEqual(problemas, []);
+    } finally { await contexto.close(); }
+  }
 });

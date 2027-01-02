@@ -628,11 +628,41 @@ test("Teto do relógio (02/01/2027): quem paga, com relógio certo e conferênci
     r = Plano.aplicarResposta(r, { estado: "ativo", plano: "mensal" }, h);
     assert.equal(sit(r, h).plano, "pago", "conferido em " + h + " com a Play dizendo ativo");
     assert.equal(sit(r, dia(20, h)).plano, "pago", "20 dias depois, sem conferir, em " + dia(20, h));
-    if (h > teto) assert.equal(sit(r, h).atualizarApp, true, "depois do teto o app pede atualização: " + h);
+    if (h > teto && !Plano.relogioSuspeito(r, h)) assert.equal(sit(r, h).atualizarApp, true, "depois do teto o app pede atualização: " + h);   // 02/01/2027: o aviso conta pelo dia de referência; com o relógio além do salto (mais de 400 dias do último visto) a referência não avança e o aviso espera
   }
   const anual = Plano.aplicarResposta(null, { estado: "ativo", plano: "anual" }, dia(800, Plano.PISO));
   assert.equal(sit(anual, dia(900, Plano.PISO)).plano, "pago", "anual em compilação velha segue pago");
   assert.equal(sit({ v: 1, maior: h, play: { estado: "nenhuma", em: h } }, h).plano, "gratis", "quem não paga continua grátis");
+});
+
+test("Revisão do atacante (02/01/2027), X2/X4/X7: o aviso de atualizar o app só existe para quem paga, no Android, e conta pelo dia de referência (não pelo relógio do aparelho): no dia do teto não; no seguinte sim", () => {
+  const teto = dia(730, Plano.PISO);
+  const grat = { v: 1, maior: teto, play: { estado: "nenhuma", em: dia(-10, teto) } }, pg = { v: 1, maior: teto, play: { estado: "ativo", em: teto, plano: "mensal" } };
+  assert.equal(sit(grat, dia(40, teto)).atualizarApp, false, "grátis passado o teto: sem aviso (nunca pagou ou já cancelou)");
+  assert.equal(sit(null, dia(40, teto)).atualizarApp, false, "quem nunca abriu a Play: sem aviso");
+  assert.equal(sit(pg, dia(1, teto)).atualizarApp, true, "pago: o dia seguinte ao teto avisa");
+  assert.equal(sit(pg, teto).atualizarApp, false, "pago: no dia exato do teto ainda não");
+  assert.ok(!sit(pg, dia(40, teto), false).atualizarApp, "fora do Android não há aviso");
+  assert.ok(!sit(null, dia(40, teto), false).atualizarApp, "web sem registro também não");
+  assert.equal(sit(pg, "2099-01-01").atualizarApp, false, "relógio absurdo (2099): a referência não passa do visto, e o app não culpa a si mesmo");
+});
+
+test("Revisão do atacante (02/01/2027), X1/X3: a data de fim da Play vale passado o teto, e só o registro preso NO teto (sem data de fim) segue pago offline", () => {
+  const teto = dia(730, Plano.PISO);
+  // conferências reais a cada 20 dias, com a data de fim informada, até passar o teto; depois cancela e fica offline
+  let r = null, h = dia(1, Plano.PISO);
+  while (h < dia(60, teto)) { r = Plano.aplicarResposta(r, { estado: "ativo", plano: "mensal", ate: dia(30, h) }, h); h = dia(20, h); }
+  const ate = r.play.ate;
+  assert.equal(sit(r, dia(3, ate)).plano, "pago", "dentro da graça de 3 dias");
+  assert.equal(sit(r, dia(4, ate)).plano, "gratis", "depois de ate + 3 dias, offline, volta a grátis (o teto não esconde a data de fim)");
+  assert.equal(sit(r, dia(40, ate)).plano, "gratis");
+  // sem data de fim, com a última conferência DENTRO da vida da compilação: 40 dias offline depois do teto é grátis
+  const dentro = { v: 1, maior: "2028-12-01", play: { estado: "ativo", em: "2028-12-01", plano: "mensal" } };
+  assert.equal(sit(dentro, dia(40, teto)).plano, "gratis", "em 2028-12-01 e 40 dias offline: vence pelos 35 dias");
+  // decisão do Ernani de 02/01/2027: conferência exatamente no teto, sem data de fim, e cancelou depois: segue pago até a Play dizer 'nenhuma'
+  const noTeto = { v: 1, maior: teto, play: { estado: "ativo", em: teto, plano: "mensal" } };
+  assert.equal(sit(noTeto, dia(40, teto)).plano, "pago", "em igual ao teto, sem data de fim: pago");
+  assert.equal(sit(Plano.aplicarResposta(noTeto, { estado: "nenhuma" }, dia(40, teto)), dia(40, teto)).plano, "gratis");
 });
 
 test("M2: com o ciclo da assinatura desconhecido (celular novo), assinar o outro ciclo manda o token da compra conhecida à Play; a troca vale, e o 'já assina' sem ciclo conhecido nunca vira 'aprovada'", async () => {

@@ -1001,7 +1001,20 @@ M=[
  ("LR11 Dom sem cite e longdesc (M12)","src/dom.js","|cite|longdesc|","|","rv1"),
  ("LR12 Dom sem ping, background e data (M12)","src/dom.js","|poster|data|ping|background|","|poster|","rv1"),
  ("LR14 pago corta de novo passado o teto (02/01/2027)","src/plano.js","var venceu = viva && !preso && (","var venceu = viva && (","rv1"),
+ ("LR15 virada do dia sem olhar o formulário sujo (achado 38)","src/app.js","return !!(window.Guarda && Guarda.temTrabalho && Guarda.temTrabalho());","return false;","diavira"),
+ ("LR16 garantia some no dia seguinte de novo (achado 6)","src/prazos.js","if (falta < -1 || falta >","if (falta < 0 || falta >","unit"),
  ("LR13 frase ambígua de volta (Gerenciar ou cancelar)","src/idiomas/sob-demanda/plano.js","Para mudar de ciclo, abra a assinatura na Google Play pelo botão Gerenciar ou cancelar, aqui na tela. Se a Play não oferecer a troca, cancele a atual e assine o outro ciclo quando o período pago terminar.","Para mudar de ciclo, toque em Gerenciar ou cancelar na Google Play.","rv1"),
+ ("LR17 preso ignora a data de fim da Play (X1, 02/01/2027)","src/plano.js","velha && !play.ate && play.em >= tetoVida","velha && play.em >= tetoVida","rv2u"),
+ ("LR18 o dia exato do teto já pede atualizar (X2)","src/plano.js","velha = dias(tetoVida, ref) > 0","velha = dias(tetoVida, ref) >= 0","rv2u"),
+ ("LR19 preso vale para qualquer conferência, mesmo dentro da vida da compilação (X3)","src/plano.js","!play.ate && play.em >= tetoVida","!play.ate && play.em > PISO","rv2u"),
+ ("LR20 aviso de atualizar também fora do Android (X4)","src/plano.js","precisaConectar: false, relogioSuspeito: false, ref: ref };","precisaConectar: false, relogioSuspeito: false, atualizarApp: dias(maisDias(PISO, VIDA_DA_COMPILACAO), hoje) > 0, ref: ref };","rv2u"),
+ ("LR21 a tela do plano nunca mostra o aviso de atualizar (X7)","src/tela-plano.js","if (s.atualizarApp) corpo","if (false) corpo","rv2p"),
+ ("LR22 cartão de grupo que venceu ontem volta a dizer 'acabando' (X8)","src/telas.js",'(ontem ? "decisao.grupo-ontem" : "decisao.grupo")','"decisao.grupo"',"rv2g"),
+ ("LR23 salvar ou sair sem salvar não tira o aviso da virada (X11)","src/app.js",['window.addEventListener("hashchange", function () { vigiaDia.conferir(); });','document.addEventListener("dados-gravados", function () { vigiaDia.conferir(); });'],["",""],"rv2d"),
+ ("LR24 tocar no aviso não vira o dia (X12)","src/app.js","$(\"app\").focus({ preventScroll: true }); vigiaDia.virarAgora(); }","$(\"app\").focus({ preventScroll: true }); }","rv2d"),
+ ("LR25 a segunda virada empilha avisos (X13)","src/app.js","    avisar: function (dia) {\n      tirarAvisoDia();\n","    avisar: function (dia) {\n","rv2d"),
+ ("LR26 a região de status some do aviso (X16)","index.html",'<div id="aviso-dia-area" role="status">','<div id="aviso-dia-area">',"rv2d"),
+ ("LR27 o foco cai no BODY ao tocar no aviso","src/app.js","tirarAvisoDia(); $(\"app\").focus({ preventScroll: true }); vigiaDia","tirarAvisoDia(); vigiaDia","rv2d"),
 ]
 res=[]
 only=sys.argv[1:] 
@@ -1088,6 +1101,19 @@ for nome,arq,a,b,suites in M:
     if suites=="rv1":   # revisão das levas A, B e C (30/12/2026): precisa de CDV_PURCHASE_DIR com a peça real
         r=subprocess.run("CDV_PURCHASE_DIR=${CDV_PURCHASE_DIR:-/tmp/cdv/package} node --import ./tests/apoio/preparo.mjs --test tests/plano.test.mjs tests/cobranca-real.test.mjs tests/drive.test.mjs tests/dados.test.mjs tests/leva-b.test.mjs tests/leva-c.test.mjs 2>&1 | grep -E '^not ok' ",shell=True,cwd=d,capture_output=True,text=True)
         out.append("unit: "+(r.stdout.strip().replace("\n"," | ")[:150] or "PASSOU (não pegou)"))
+    if suites.startswith("rv2"):   # terceira revisão do atacante (02/01/2027): u = plano.test.mjs, p = e2e plano, g = e2e telas-prazos (grupo), d = e2e dia-vira
+        alvo={"rv2p":("plano","15/06/2029"),"rv2g":("telas-prazos","Grupo de garantias"),"rv2d":("dia-vira","")}.get(suites)
+        if suites=="rv2u":
+            r=subprocess.run("CDV_PURCHASE_DIR=${CDV_PURCHASE_DIR:-/tmp/cdv/package} node --import ./tests/apoio/preparo.mjs --test tests/plano.test.mjs 2>&1 | grep -E '^not ok' ",shell=True,cwd=d,capture_output=True,text=True)
+            out.append("unit: "+(r.stdout.strip().replace("\n"," | ")[:150] or "PASSOU (não pegou)"))
+        else:
+            r=subprocess.run("node --test --test-concurrency=1 %s tests/e2e/%s.e2e.mjs 2>&1 | grep -E '^not ok' "%(("--test-name-pattern='%s'"%alvo[1]) if alvo[1] else "",alvo[0]),shell=True,cwd=d,capture_output=True,text=True)
+            nots=r.stdout.strip().split("\n") if r.stdout.strip() else []
+            out.append("e2e: "+(str(len(nots))+" falhas, ex.: "+nots[0][:110] if nots else "PASSOU (não pegou)"))
+    if suites=="diavira":   # aviso de virada do dia com formulário sujo (achado 38, 02/01/2027): só o e2e pega
+        r=subprocess.run("node --test --test-concurrency=1 tests/e2e/dia-vira.e2e.mjs 2>&1 | grep -E '^not ok' ",shell=True,cwd=d,capture_output=True,text=True)
+        nots=r.stdout.strip().split("\n") if r.stdout.strip() else []
+        out.append("e2e: "+(str(len(nots))+" falhas, ex.: "+nots[0][:110] if nots else "PASSOU (não pegou)"))
     if suites=="lb":   # leva B da Muse
         r=subprocess.run("node --import ./tests/apoio/preparo.mjs --test tests/leva-b.test.mjs tests/rascunho.test.mjs 2>&1 | grep -E '^not ok' ",shell=True,cwd=d,capture_output=True,text=True)
         out.append("unit: "+(r.stdout.strip().replace("\n"," | ")[:150] or "PASSOU (não pegou)"))

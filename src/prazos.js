@@ -150,9 +150,9 @@
     (Array.isArray(itens) ? itens : []).forEach(function (item) {
       garantiasDoItem(item).forEach(function (g) {
         var falta = diasEntreDatas(hoje, g.fim);
-        if (falta < 0 || falta > Math.min(ANTECEDENCIA, Math.floor(diasEntreDatas(g.inicio, g.fim) * 2 / 3))) return;   // garantia curta (30 dias) só vira decisão depois do primeiro terço, não no dia em que começa
+        if (falta < -1 || falta > Math.min(ANTECEDENCIA, Math.floor(diasEntreDatas(g.inicio, g.fim) * 2 / 3))) return;   // garantia curta (30 dias) só vira decisão depois do primeiro terço, não no dia em que começa
         var nome = typeof item.nome === "string" && item.nome ? item.nome : t("garantia.item-sem-nome");
-        r.push({ tipo: "garantia", garantia: g.tipo, garantiaId: g.id, data: g.fim, itemId: item.id, texto: t(item.tipo === "servico" ? "decisao.garantia-servico" : "decisao.garantia", { tipo: (g.tipo === "legal" ? t("garantia.tipo.legal") : g.tipo === "contratual" ? t("garantia.tipo.contratual") : t("garantia.tipo.estendida")), item: nome, data: dataTela(g.fim) }) });
+        r.push({ tipo: "garantia", garantia: g.tipo, garantiaId: g.id, data: g.fim, itemId: item.id, venceuOntem: falta < 0 ? true : undefined, texto: t(falta < 0 ? "decisao.garantia-ontem" : item.tipo === "servico" ? "decisao.garantia-servico" : "decisao.garantia", { tipo: (g.tipo === "legal" ? t("garantia.tipo.legal") : g.tipo === "contratual" ? t("garantia.tipo.contratual") : t("garantia.tipo.estendida")), item: nome, data: dataTela(g.fim) }) });
       });
     });
     return r.map(function (d, i) { return { d: d, i: i }; }).sort(function (a, b) {

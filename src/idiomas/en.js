@@ -245,5 +245,6 @@
   "previa-pdf.erro": "",
   "previa-pdf.erro-compartilhar": "",
 
-  "dia.aviso": ""
+  "dia.aviso": "",
+  "dia.aviso-aberto": ""
 });

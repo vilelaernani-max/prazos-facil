@@ -1157,4 +1157,22 @@ Antes/depois: os testes novos e os alterados de `plano`, `cobranca-real`, `drive
 | LR9 | `criarGarantia` aceita a segunda legal | unit `dados` (M10) |
 | LR10 a LR12 | `Dom` sem `srcset`, sem `cite` e `longdesc`, sem `ping`, `background` e `data` | unit `leva-c` (M12) |
 | LR14 | o pago vence de novo passado PISO + 730 dias (quem paga vira grátis em 2029) | unit `plano` (teto do relógio) |
+| LR15 | a virada do dia ignora o formulário com texto não salvo (muda a tela sem avisar) | e2e `dia-vira` (`python3 tools/mutar.py LR15`) |
+| LR16 | a garantia que venceu ontem some no dia seguinte, sem dizer "venceu ontem" | unit `prazos` (CA-6) |
 | LR13 | frase ambígua "toque em Gerenciar ou cancelar na Google Play" de volta | unit `plano` (M2) |
+
+## Terceira revisão do atacante (02/01/2027; `python3 tools/mutar.py LR17 ... LR27`, suíte `rv2`)
+Todas pegas. Antes/depois: os testes novos (unit `plano` x2; e2e `plano` 15/06/2029, `telas-prazos` "Grupo de garantias", `dia-vira` x5) falham no HEAD 4faadbf e passam agora. X8 = LR22, X11 = LR23, X12 = LR24, X13 = LR25, X16 = LR26.
+| id | defeito plantado | quem pegou |
+|---|---|---|
+| LR17 (X1) | `preso` ignora a data de fim da Play (o teto esconde `ate + 3`) | unit `plano` |
+| LR18 (X2) | o dia exato do teto já pede atualizar o app | unit `plano` |
+| LR19 (X3) | `preso` vale para conferência dentro da vida da compilação | unit `plano` |
+| LR20 (X4) | aviso de atualizar também na web e no Windows | unit `plano` |
+| LR21 (X7) | a tela do plano nunca mostra o aviso | e2e `plano` |
+| LR22 (X8) | cartão de grupo que venceu ontem volta a dizer "acabando" | e2e `telas-prazos` |
+| LR23 (X11) | salvar ou sair sem salvar não tira o aviso da virada | e2e `dia-vira` |
+| LR24 (X12) | tocar no aviso não vira o dia | e2e `dia-vira` |
+| LR25 (X13) | a segunda virada empilha avisos | e2e `dia-vira` |
+| LR26 (X16) | a região de status some (botão solto) | e2e `dia-vira` |
+| LR27 | o foco cai no BODY ao tocar no aviso | e2e `dia-vira` |
