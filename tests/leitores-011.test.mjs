@@ -42,9 +42,9 @@ test("R18: a estendida que começa no dia seguinte ao fim da contratual conta os
 test("R21: garantia de 30 dias (não durável) não vira decisão no dia do recebimento; entra nos últimos 20 dias. A de 90 dias segue nos últimos 30", () => {
   const em = (it, hoje) => Prazos.decisoesDosRegistros([it], [], [], hoje).length;
   const racao = item({ duravel: false, dataRecebimento: "2026-12-30" });
-  assert.deepEqual([0, 9, 10, 30, 31].map((n) => em(racao, dia("2026-12-30", n))), [0, 0, 1, 1, 0]);
+  assert.deepEqual([0, 9, 10, 30, 31, 32].map((n) => em(racao, dia("2026-12-30", n))), [0, 0, 1, 1, 1, 0]);   // 31 = venceu ontem (ainda aparece, 02/01/2027)
   const tv = item({ dataRecebimento: "2026-10-01" });   // legal até 30/12/2026
-  assert.deepEqual([59, 60, 90].map((n) => em(tv, dia("2026-10-01", n))), [0, 1, 1]);
+  assert.deepEqual([59, 60, 90, 91, 92].map((n) => em(tv, dia("2026-10-01", n))), [0, 1, 1, 1, 0]);
 });
 test("R22: a decisão da garantia de um serviço fala do serviço, não do produto; a da compra não muda", () => {
   const texto = (tipo) => Prazos.decisoesDosRegistros([item({ tipo, dataRecebimento: "2026-10-01" })], [], [], "2026-12-20")[0].texto;

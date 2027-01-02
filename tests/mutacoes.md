@@ -1157,4 +1157,6 @@ Antes/depois: os testes novos e os alterados de `plano`, `cobranca-real`, `drive
 | LR9 | `criarGarantia` aceita a segunda legal | unit `dados` (M10) |
 | LR10 a LR12 | `Dom` sem `srcset`, sem `cite` e `longdesc`, sem `ping`, `background` e `data` | unit `leva-c` (M12) |
 | LR14 | o pago vence de novo passado PISO + 730 dias (quem paga vira grátis em 2029) | unit `plano` (teto do relógio) |
+| LR15 | a virada do dia ignora o formulário com texto não salvo (muda a tela sem avisar) | e2e `dia-vira` (`python3 tools/mutar.py LR15`) |
+| LR16 | a garantia que venceu ontem some no dia seguinte, sem dizer "venceu ontem" | unit `prazos` (CA-6) |
 | LR13 | frase ambígua "toque em Gerenciar ou cancelar na Google Play" de volta | unit `plano` (M2) |

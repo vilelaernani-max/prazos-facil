@@ -246,13 +246,20 @@ test("exemplo 3 e CA-2: o prazo prometido para hoje aparece hoje, não amanhã; 
   assert.deepEqual(depois.map((d) => d.chamadoId), ["c1", "c2", "c3"], "atrasado continua até resolver");
 });
 
-test("CA-6: garantia que acaba em até 30 dias gera a Decisão; 31 dias não; acabou ontem não; dia do fim sim", () => {
+test("CA-6: garantia que acaba em até 30 dias gera a Decisão; 31 dias não; dia do fim sim; acabou ontem ainda aparece, dito 'venceu ontem'; 2 dias depois some", () => {
   const item = { id: "i1", nome: "Geladeira", recebidoEm: "2026-03-10", duravel: true, garantias: [{ tipo: "contratual", meses: 12 }] };   // legal até 2026-06-08
   const dec = (hoje) => Prazos.decisoesDoDia([item], [], hoje);
   assert.equal(dec("2026-05-08").length, 0, "31 dias antes");
   assert.equal(dec("2026-05-09").length, 1, "30 dias antes");
   assert.equal(dec("2026-06-08").length, 1, "no dia");
-  assert.equal(dec("2026-06-09").length, 0, "acabou ontem");
+  assert.equal(dec("2026-06-09").length, 1, "acabou ontem: fica por mais um dia (achado 6 da Muse)");
+  assert.equal(dec("2026-06-09")[0].texto, "Garantia legal de Geladeira venceu ontem, em 08/06/2026", "diz 'venceu ontem', sem mandar testar o que já acabou");
+  assert.equal(dec("2026-06-09")[0].venceuOntem, true);
+  assert.equal(dec("2026-06-08")[0].venceuOntem, undefined, "no dia do fim ainda não venceu");
+  assert.equal(dec("2026-06-10").length, 0, "dois dias depois some");
+  const serv = { id: "s1", nome: "Instalação", tipo: "servico", recebidoEm: "2026-03-10", duravel: false, garantias: [{ tipo: "contratual", meses: 3 }] };
+  const ds = Prazos.decisoesDoDia([serv], [], "2026-06-11").filter((d) => d.venceuOntem);
+  assert.ok(ds.length >= 1 && ds.every((d) => /venceu ontem/.test(d.texto)), "serviço também diz 'venceu ontem': " + JSON.stringify(ds));
   assert.equal(dec("2026-05-09")[0].texto, "Garantia legal de Geladeira acaba em 08/06/2026: testar o produto agora");
   assert.equal(dec("2026-05-09")[0].tipo, "garantia");
   assert.equal(dec("2026-05-09")[0].itemId, "i1");

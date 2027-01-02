@@ -146,6 +146,7 @@
   };
 
   G.pedirSaida = pedirSaida;
+  G.temTrabalho = function () { return !!algumSujo(); };   // há texto digitado e não salvo (a virada do dia espera em vez de mexer na tela)
   G.irPara = irPara;
   return G;
 });

@@ -205,7 +205,7 @@
     var garantia = !chamado && item ? (raiz.Prazos.garantiasDoItem(raiz.Prazos.paraCalculo(item, dados.garantias)).filter(function (g) { return d.garantiaId ? g.id === d.garantiaId : g.tipo === d.garantia && g.fim === d.data; })[0]) : null;
     var botaoAgenda = chamado ? T.botaoAgenda(ag, sub) : garantia ? T.botaoAgenda(T.agendaDaGarantia(item, garantia), item.texto) : null;
     var li = el("li", { classe: linha ? "item" : "item v-cartao", "data-decisao": d.chave },
-      el("p", { classe: linha ? "item-texto" : "cartao-titulo", texto: linha ? t("decisao.garantia-linha", { tipo: T.tipoGarantia(d.garantia), data: dataTela(d.data) }) : d.texto }),
+      el("p", { classe: linha ? "item-texto" : "cartao-titulo", texto: linha ? t(d.venceuOntem ? "decisao.garantia-linha-ontem" : "decisao.garantia-linha", { tipo: T.tipoGarantia(d.garantia), data: dataTela(d.data) }) : d.texto }),
       sub ? el("p", { classe: "dica", texto: sub }) : null,
       el("div", { classe: "horario-selos" }, T.selo(d.tipo === "prazo" ? t("decisao.selo-prazo") : t("decisao.selo-garantia"), d.tipo === "prazo" ? "warn" : "accent"), atrasado ? T.selo(t("decisao.selo-passou"), "bad") : d.data === hoje0 ? T.selo(t("decisao.selo-hoje"), "warn") : null),
       el("div", { classe: "acoes" }, linha ? null : abrir, botaoAgenda, visto));

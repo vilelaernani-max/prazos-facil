@@ -148,7 +148,17 @@
   // Dia vira, aba volta, outra aba exporta ou dados mudam: refaz.
   function recalcular() { mostrarUltimo(); lembrete.atualizar(true); }
   recalcular();
-  VigiarDia.vigiarODia({ hoje: Datas.hojeLocal, aoVirar: function () { recalcular(); document.dispatchEvent(new CustomEvent("dia-virou")); } });
+  // Virou o dia com texto digitado e não salvo: a tela não muda sozinha; o aviso "Já é 23/12. Ver o dia de hoje" fica até a pessoa tocar (achado 38 da Muse).
+  var vigiaDia = VigiarDia.vigiarODia({
+    hoje: Datas.hojeLocal,
+    aoVirar: function () { tirarAvisoDia(); recalcular(); document.dispatchEvent(new CustomEvent("dia-virou")); },
+    formularioAberto: function () { return !!(window.Guarda && Guarda.temTrabalho && Guarda.temTrabalho()); },
+    avisar: function (dia) {
+      tirarAvisoDia();
+      $("tela").parentNode.insertBefore(Dom.el("button", { type: "button", classe: "btn", id: "aviso-dia", role: "status", texto: VigiarDia.textoDoAviso(dia), onclick: function () { tirarAvisoDia(); vigiaDia.virarAgora(); } }), $("tela"));
+    }
+  });
+  function tirarAvisoDia() { var a = $("aviso-dia"); if (a) a.remove(); }
   // Gravou ("dados-gravados") ou restaurou ("dados-mudaram"): refaz aqui e nas outras abas (o evento storage não vê o banco).
   var canal = window.BroadcastChannel && new BroadcastChannel(PREFIXO_APP + ":dados");
   ["dados-mudaram", "dados-gravados"].forEach(function (n) { document.addEventListener(n, function () { recalcular(); if (canal) canal.postMessage(1); }); });
