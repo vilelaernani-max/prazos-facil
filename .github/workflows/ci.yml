@@ -39,7 +39,17 @@ jobs:
       - uses: actions/setup-node@39370e3970a6d050c480ffad4ff0ed4d3fdee5af # v4.1.0
         with:
           node-version: 22
+      # A peça de compra do teste cobranca-real: capacitor-plugin-cdv-purchase 13.20.0 baixada com hash fixo, só para o teste, fora do package.json.
+      - name: Peça de compra para o teste (hash fixo)
+        run: |
+          set -euo pipefail
+          curl -fsSL -o "$RUNNER_TEMP/cdv.tgz" https://registry.npmjs.org/capacitor-plugin-cdv-purchase/-/capacitor-plugin-cdv-purchase-13.20.0.tgz
+          echo "9f4d89fbbb7c93395cfa0722fe29a852e7773ee9df965821dc77eabcfea26fc1  $RUNNER_TEMP/cdv.tgz" | sha256sum -c -
+          mkdir "$RUNNER_TEMP/cdv" && tar xzf "$RUNNER_TEMP/cdv.tgz" -C "$RUNNER_TEMP/cdv"
+          echo "CDV_PURCHASE_DIR=$RUNNER_TEMP/cdv/package" >> "$GITHUB_ENV"
       - run: npm test
+        env:
+          CDV_EXIGIR: 1
       - if: github.event_name != 'pull_request' || !github.event.pull_request.draft
         run: npm install --no-audit --no-fund
       - if: github.event_name != 'pull_request' || !github.event.pull_request.draft
