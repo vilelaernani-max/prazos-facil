@@ -36,6 +36,13 @@ Pacote, textos e bordas. Sem dependência nova, sem token novo, formato do backu
 - **Documentos e CI (21, 26):** o CI roda em PR que muda o que os testes leem em `docs/` e nos `.md`; README, spec e ficha da Play sem preço velho, com o limite do grátis e sem dizer que a cobrança "ainda não existe".
 - **Só apontado, sem mudar:** 6, 15, 38 (desenho do aviso), 14 (decisão já escrita), 18 (código morto), 19, 20, 36, 37: ver `docs/decisoes.md`.
 
+## Terceira revisão do atacante (02/01/2027, ainda na 0.1.1: a versão não subiu)
+Cada item com teste que falhava antes (`tests/plano.test.mjs`, `tests/e2e/plano.e2e.mjs`, `tests/e2e/telas-prazos.e2e.mjs`, `tests/e2e/dia-vira.e2e.mjs`); mutantes LR17 a LR26 (`python3 tools/mutar.py LR17 ... LR26`, suíte `rv2`).
+- **Grupo de garantias:** se todas venceram ontem o cartão diz "Garantias de X venceram ontem" (produto e serviço), sem mandar testar; grupo misto segue "acabando".
+- **Plano, aviso de atualizar o app:** só para quem paga, no Android, contado pelo dia de referência e não pelo relógio do aparelho (antes aparecia para quem nunca pagou e culpava o app por relógio errado).
+- **Plano, depois do teto:** a data de fim da Play continua valendo (fim + 3 dias); só o registro sem data de fim, conferido a partir do teto, segue pago até a Play dizer "nenhuma".
+- **Aviso da virada do dia:** botão dentro de uma região de status (antes o botão tinha `role="status"` e perdia o papel de botão); ao tocar o foco vai à tela; texto "Já é 23/12. Toque para fechar este aviso"; some na hora ao salvar ou sair sem salvar; a segunda virada deixa um aviso só.
+
 ## Revisão do atacante nas levas A, B e C (30/12/2026, ainda na 0.1.1: a versão não subiu)
 Sem dependência nova, sem token novo, formato do backup igual. Cada item com teste que falhava antes (`tests/plano.test.mjs`, `cobranca-real`, `drive`, `dados`, `leva-b`, `leva-c`; mutações LR1 a LR13).
 - **Relógio (M1):** `maior` e `play.em` nunca passam de `PISO + 730 dias` por conferência com a Play: dez conferências com o relógio em 2099 não deixam mais o pago offline até 2037.

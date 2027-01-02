@@ -222,9 +222,9 @@
 
   // Várias garantias do mesmo item acabando juntas: um cartão só, com a data de cada uma e o "Já resolvi" de cada uma.
   function cartaoGrupo(ds, dados) {
-    var item = dados.itens.filter(function (i) { return i.id === ds[0].itemId; })[0], nome = item ? item.texto : t("garantia.item-sem-nome");
+    var item = dados.itens.filter(function (i) { return i.id === ds[0].itemId; })[0], nome = item ? item.texto : t("garantia.item-sem-nome"), ontem = ds.every(function (d) { return d.venceuOntem; });   // todas venceram ontem: nada a testar
     return el("li", { classe: "item v-cartao", "data-grupo": ds[0].itemId },
-      el("p", { classe: "cartao-titulo", texto: t(item && item.tipo === "servico" ? "decisao.grupo-servico" : "decisao.grupo", { item: nome }) }),
+      el("p", { classe: "cartao-titulo", texto: t(item && item.tipo === "servico" ? (ontem ? "decisao.grupo-servico-ontem" : "decisao.grupo-servico") : (ontem ? "decisao.grupo-ontem" : "decisao.grupo"), { item: nome }) }),
       el("ul", { classe: "lista" }, ds.map(function (d) { return cartaoDecisao(d, dados, true); })),
       el("div", { classe: "acoes" }, el("a", { classe: "btn sm", href: "#/item/" + encodeURIComponent(ds[0].itemId), texto: t("decisao.abrir-item"), "aria-label": t("decisao.abrir-item") + ": " + nome })));   // link-ok: rota do app com id do banco codificado
   }

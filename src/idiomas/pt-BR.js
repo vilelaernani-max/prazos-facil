@@ -247,5 +247,6 @@
   "previa-pdf.erro": "Não foi possível gerar o PDF. Tente de novo.",
   "previa-pdf.erro-compartilhar": "Não foi possível compartilhar. Salve o PDF e envie o arquivo.",
 
-  "dia.aviso": "Já é {dia}. Ver o dia de hoje"
+  "dia.aviso": "Já é {dia}. Ver o dia de hoje",
+  "dia.aviso-aberto": "Já é {dia}. Toque para fechar este aviso"
 });

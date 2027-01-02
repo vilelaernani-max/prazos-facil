@@ -155,10 +155,13 @@
     formularioAberto: function () { return !!(window.Guarda && Guarda.temTrabalho && Guarda.temTrabalho()); },
     avisar: function (dia) {
       tirarAvisoDia();
-      $("tela").parentNode.insertBefore(Dom.el("button", { type: "button", classe: "btn", id: "aviso-dia", role: "status", texto: VigiarDia.textoDoAviso(dia), onclick: function () { tirarAvisoDia(); vigiaDia.virarAgora(); } }), $("tela"));
+      $("aviso-dia-area").appendChild(Dom.el("button", { type: "button", classe: "btn", id: "aviso-dia", texto: t("dia.aviso-aberto", { dia: dia.slice(8, 10) + "/" + dia.slice(5, 7) }), onclick: function () { tirarAvisoDia(); $("app").focus({ preventScroll: true }); vigiaDia.virarAgora(); } }));   // o botão fica numa região de status (lida ao aparecer) e, ao tocar, o foco vai à tela
     }
   });
   function tirarAvisoDia() { var a = $("aviso-dia"); if (a) a.remove(); }
+  // Salvou ou saiu sem salvar: o formulário não está mais sujo, então o aviso velho sai já (conferir faz o resto), sem esperar o minuto.
+  window.addEventListener("hashchange", function () { vigiaDia.conferir(); });
+  document.addEventListener("dados-gravados", function () { vigiaDia.conferir(); });
   // Gravou ("dados-gravados") ou restaurou ("dados-mudaram"): refaz aqui e nas outras abas (o evento storage não vê o banco).
   var canal = window.BroadcastChannel && new BroadcastChannel(PREFIXO_APP + ":dados");
   ["dados-mudaram", "dados-gravados"].forEach(function (n) { document.addEventListener(n, function () { recalcular(); if (canal) canal.postMessage(1); }); });

@@ -733,3 +733,23 @@ test("atalhos do ícone (manifest): 'Novo item' abre o formulário do item e 'Ba
     assert.deepEqual(problemas, []);
   } finally { await contexto.close(); }
 });
+
+// Revisão do atacante (02/01/2027), achado médio: o cartão de GRUPO dizia "acabando: testar o produto agora" quando todas as garantias do item tinham vencido ontem.
+test("Grupo de garantias: todas venceram ontem (31/12/2026, hoje 01/01/2027) diz 'venceram ontem' e não manda testar (produto e serviço); grupo misto segue 'acabando'", async () => {
+  const { contexto, pagina, problemas } = await abrir({ relogio: sp(2027, 0, 1, 10, 0) });
+  try {
+    await semear(pagina, `
+      for (const [texto, tipo, fim2] of [['Geladeira', 'compra', '2026-12-31'], ['Pintura', 'servico', '2026-12-31'], ['Fogão', 'compra', '2027-01-05']]) {
+        const i = await Dados.criarItem({ tipo, texto, duravel: false, dataRecebimento: '2025-06-01' }, { plano: 'pago' });
+        await Dados.criarGarantia(i.id, { tipo: 'contratual', inicio: '2026-06-01', fim: '2026-12-31' });
+        await Dados.criarGarantia(i.id, { tipo: 'estendida', inicio: '2026-06-01', fim: fim2 });
+      }`);
+    await pagina.reload(); await pagina.waitForSelector('html[data-pronto="1"]'); await pagina.waitForSelector("#lista-decisoes");
+    const titulo = (nome) => pagina.locator("#lista-decisoes > li[data-grupo]", { hasText: nome }).locator(".cartao-titulo").first().innerText();
+    assert.equal((await titulo("Geladeira")).trim(), "Garantias de Geladeira venceram ontem");
+    assert.equal((await titulo("Pintura")).trim(), "Garantias de Pintura venceram ontem");
+    assert.equal((await titulo("Fogão")).trim(), "Garantias de Fogão acabando: testar o produto agora", "misto: uma ainda não venceu");
+    for (const nome of ["Geladeira", "Pintura"]) assert.doesNotMatch(await pagina.locator("#lista-decisoes > li[data-grupo]", { hasText: nome }).innerText(), /testar|conferir o serviço|acabando/);
+    assert.deepEqual(problemas, []);
+  } finally { await contexto.close(); }
+});
