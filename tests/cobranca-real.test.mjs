@@ -36,7 +36,7 @@ function aparelho(op) {
   g.localStorage = { getItem: (k) => (mem.has(k) ? mem.get(k) : null), setItem: (k, v) => mem.set(k, String(v)), removeItem: (k) => mem.delete(k) };
   const ouvintes = {}, chamadas = [], emitir = (ev, data) => (ouvintes[ev] || []).forEach((f) => f(data));
   const compra = (extra) => Object.assign({ orderId: "GPA.1", purchaseToken: "tok-1", productIds: [ASSINATURA], getPurchaseState: 1, acknowledged: true, autoRenewing: true, purchaseTime: Date.now() - 86400000, quantity: 1, productId: ASSINATURA }, extra || {}); // relógio-livre: a peça real e os prazos dela rodam em tempo de verdade
-  const fases = { mensal: ["R$ 9,90", 9900000], anual: ["R$ 79,90", 79900000] };
+  const fases = { mensal: ["R$ 49,90", 49900000], anual: ["R$ 479,04", 479040000] };
   const produto = () => ({ product_format: "v12.0", product_type: "subs", productId: ASSINATURA, title: "t", description: "", offers: ["mensal", "anual"].filter((p) => op.planos[p]).map((p) => ({ base_plan_id: p, offer_id: null, token: "tk-" + p, pricing_phases: [{ formatted_price: fases[p][0], price_amount_micros: fases[p][1], price_currency_code: "BRL", billing_period: op.planos[p], billing_cycle_count: 0, recurrence_mode: "INFINITE_RECURRING" }] })) });
   const rejeita = (message, code) => Promise.reject(Object.assign(new Error(message), { code }));
   const naPlay = op.compras.map((c) => (c && typeof c === "object" ? c : {})); // o que a Play tem nesta conta (cresce quando a compra passa)
@@ -93,8 +93,8 @@ t("peça real: assinante com a Play respondendo bem fica ativo, e o preço é o 
   const ap = aparelho({ compras: ["x"] }); guardar(ap, ASSINANTE);
   await ap.P.iniciar();
   assert.equal(ap.P.estado().estado, "ativo");
-  assert.equal(ap.P.precos().mensal.texto, "R$ 9,90");
-  assert.equal(ap.P.precos().anual.texto, "R$ 79,90");
+  assert.equal(ap.P.precos().mensal.texto, "R$ 49,90");
+  assert.equal(ap.P.precos().anual.texto, "R$ 479,04");
 });
 
 t("C1: a consulta da Play falha em silêncio (o Java só faz Log.d: nenhum evento, nenhum erro): conferir diz 'não consegui conferir' e quem era ativo continua ativo", async () => {
@@ -214,7 +214,7 @@ t("5: o ciclo vem do período da Play: base plan 'mensal' cobrando P3M não apar
   const ap = aparelho({ planos: { mensal: "P3M", anual: "P1Y" } }); guardar(ap, SEM_PLANO);
   await ap.P.iniciar();
   assert.equal(ap.P.precos().mensal, undefined);
-  assert.equal(ap.P.precos().anual.texto, "R$ 79,90");
+  assert.equal(ap.P.precos().anual.texto, "R$ 479,04");
   assert.equal(ap.P.economiaAnual(ap.P.precos()), null);
   assert.equal((await ap.P.assinar("mensal")).resultado, "erro");
 });

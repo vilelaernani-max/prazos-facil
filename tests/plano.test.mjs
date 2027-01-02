@@ -109,7 +109,7 @@ test("CA-16: preço e ciclo vêm da Play; a economia do anual sai dos dois preç
   assert.equal(Plano.economiaAnual({ mensal: precos.mensal }), null);
 });
 
-test("CA-16: o preço do plano NÃO está escrito em nenhum arquivo do app (nem 9,90, nem 79,90, nem 9.90, nem 79.90)", () => {
+test("CA-16: o preço do plano NÃO está escrito em nenhum arquivo do app (nem 9,90, 39,90, 49,90, 79,90, 383,04, 479,04, nem o mesmo com ponto)", () => {
   const arquivos = [];
   const varrer = (dir) => readdirSync(new URL("../" + dir, import.meta.url)).forEach((n) => {
     const rel = dir + n;
@@ -119,7 +119,7 @@ test("CA-16: o preço do plano NÃO está escrito em nenhum arquivo do app (nem 
   ["index.html", "404.html", "sw.js", "manifest.webmanifest", "novidades.json", "estilo.css", "capacitor.config.json"].forEach((f) => arquivos.push(f));
   varrer("docs/juridico/");
   assert.ok(arquivos.length > 40);
-  for (const f of arquivos) assert.doesNotMatch(ler(f), /\b(?:9|79)[.,]90\b/, f + " traz preço escrito");
+  for (const f of arquivos) assert.doesNotMatch(ler(f), /\b(?:9|39|49|79)[.,]90\b|\b(?:383|479)[.,]04\b/, f + " traz preço escrito");
 });
 
 // ---------- a Play falsa ----------
