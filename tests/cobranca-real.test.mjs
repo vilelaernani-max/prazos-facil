@@ -14,9 +14,10 @@ import { join } from "node:path";
 const DIR = process.env.CDV_PURCHASE_DIR;
 const PECA = DIR ? join(DIR, "www", "store.js") : "";
 const TEM = !!PECA && existsSync(PECA);
+const EXIGIR = process.env.CDV_EXIGIR === "1"; // o CI define CDV_EXIGIR=1: sem a peça o teste falha, não pula
 if (!TEM) {
   console.warn("AVISO: tests/cobranca-real.test.mjs PULADO: defina CDV_PURCHASE_DIR com o pacote capacitor-plugin-cdv-purchase@13.20.0 desempacotado (veja o topo do arquivo).");
-  if (process.env.CDV_EXIGIR === "1") test("a peça capacitor-plugin-cdv-purchase está disponível (CDV_EXIGIR=1)", () => assert.fail("CDV_PURCHASE_DIR não aponta para o pacote"));
+  if (EXIGIR) test("a peça capacitor-plugin-cdv-purchase está disponível (CDV_EXIGIR=1)", () => assert.fail("CDV_PURCHASE_DIR não aponta para o pacote"));
 }
 const dados = (f) => readFileSync(new URL("../src/" + f, import.meta.url), "utf8");
 const esperar = (ms) => new Promise((r) => setTimeout(r, ms));
