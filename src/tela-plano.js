@@ -31,6 +31,7 @@
       var s = P.estado(), precos = P.precos();
       corpo.textContent = "";
       if (s.relogioSuspeito) corpo.appendChild(el("p", { classe: "banner warn", id: "plano-relogio", texto: t("plano.relogio") }));
+      if (s.atualizarApp) corpo.appendChild(el("p", { classe: "banner warn", id: "plano-atualizar", texto: t("plano.atualizar-app") }));
       if (s.plano === "pago") {
         var acabou = !!s.ate && s.ate < s.ref;   // o período pago terminou e a renovação ainda não foi conferida (folga de 3 dias)
         corpo.appendChild(el("p", { classe: "plano-linha", id: "plano-estado", texto: s.ate && !acabou ? t("plano.ativo-ate", { data: dataTela(s.ate) }) : t("plano.ativo") }));
