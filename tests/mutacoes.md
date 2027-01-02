@@ -1156,4 +1156,5 @@ Antes/depois: os testes novos e os alterados de `plano`, `cobranca-real`, `drive
 | LR8 | oferta com fase grátis escolhida | unit `plano` (MA2) |
 | LR9 | `criarGarantia` aceita a segunda legal | unit `dados` (M10) |
 | LR10 a LR12 | `Dom` sem `srcset`, sem `cite` e `longdesc`, sem `ping`, `background` e `data` | unit `leva-c` (M12) |
+| LR14 | o pago vence de novo passado PISO + 730 dias (quem paga vira grátis em 2029) | unit `plano` (teto do relógio) |
 | LR13 | frase ambígua "toque em Gerenciar ou cancelar na Google Play" de volta | unit `plano` (M2) |

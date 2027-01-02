@@ -608,12 +608,31 @@ test("M1: o teto de avanço vale no TOTAL: 10 conferências com o relógio em 20
   let c = Plano.aplicarResposta(null, { estado: "ativo", plano: "mensal" }, "2027-01-10");
   for (let i = 0, h = "2027-01-10"; i < 30; i++) { h = dia(399, h); c = Plano.aplicarResposta(c, { estado: "ativo", plano: "mensal" }, h); }
   assert.ok(c.maior <= teto && c.play.em <= teto, "passos de 399 dias: " + JSON.stringify(c));
-  assert.equal(sit(r, dia(40, teto)).plano, "gratis", "com o relógio certo, quem cancelou e segue offline deixa de ser pago no mais tardar 35 dias depois do teto (antes: 2037)");
-  assert.equal(sit(c, dia(40, teto)).plano, "gratis");
+  // Decisão de 02/01/2027 (avisar para atualizar, sem cortar quem paga): passado o teto o pago NÃO vence sozinho; quem cancelou e segue offline fica pago até a Play responder "nenhuma".
+  assert.equal(sit(r, dia(40, teto)).plano, "pago", "passado o teto o pago segue (não corta quem paga)");
+  assert.equal(sit(c, dia(40, teto)).atualizarApp, true, "e a tela pede para atualizar o app");
+  assert.equal(sit(Plano.aplicarResposta(r, { estado: "nenhuma" }, dia(40, teto)), dia(40, teto)).plano, "gratis", "a Play dizendo 'nenhuma' tira o pago");
   const ok = Plano.aplicarResposta(null, { estado: "ativo", plano: "mensal" }, dia(100, Plano.PISO));
   assert.equal(ok.maior, dia(100, Plano.PISO), "uma data dentro do teto continua valendo inteira");
   const nenhuma = Plano.aplicarResposta({ v: 1, maior: Plano.PISO }, { estado: "nenhuma" }, "2099-01-01");
   assert.ok(nenhuma.maior <= teto, "resposta 'nenhuma' com relógio absurdo também respeita o teto: " + nenhuma.maior);
+});
+
+test("Teto do relógio (02/01/2027): quem paga, com relógio certo e conferência normal, segue pago depois de PISO + 730 dias, com o aviso de atualizar o app; antes do teto não há aviso", () => {
+  const teto = dia(730, Plano.PISO);
+  let r = null, h = dia(1, Plano.PISO);
+  r = Plano.aplicarResposta(r, { estado: "ativo", plano: "mensal" }, h);
+  assert.equal(sit(r, h).atualizarApp, false, "antes do teto: sem aviso");
+  for (let i = 0; i < 40; i++) {
+    h = dia(30, h);   // 40 conferências mensais: passa de 2029 para 2030 com o relógio certo
+    r = Plano.aplicarResposta(r, { estado: "ativo", plano: "mensal" }, h);
+    assert.equal(sit(r, h).plano, "pago", "conferido em " + h + " com a Play dizendo ativo");
+    assert.equal(sit(r, dia(20, h)).plano, "pago", "20 dias depois, sem conferir, em " + dia(20, h));
+    if (h > teto) assert.equal(sit(r, h).atualizarApp, true, "depois do teto o app pede atualização: " + h);
+  }
+  const anual = Plano.aplicarResposta(null, { estado: "ativo", plano: "anual" }, dia(800, Plano.PISO));
+  assert.equal(sit(anual, dia(900, Plano.PISO)).plano, "pago", "anual em compilação velha segue pago");
+  assert.equal(sit({ v: 1, maior: h, play: { estado: "nenhuma", em: h } }, h).plano, "gratis", "quem não paga continua grátis");
 });
 
 test("M2: com o ciclo da assinatura desconhecido (celular novo), assinar o outro ciclo manda o token da compra conhecida à Play; a troca vale, e o 'já assina' sem ciclo conhecido nunca vira 'aprovada'", async () => {

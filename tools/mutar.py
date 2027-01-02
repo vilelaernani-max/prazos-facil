@@ -1000,6 +1000,7 @@ M=[
  ("LR10 Dom sem srcset (M12)","src/dom.js","(href|src|srcset|action","(href|src|action","rv1"),
  ("LR11 Dom sem cite e longdesc (M12)","src/dom.js","|cite|longdesc|","|","rv1"),
  ("LR12 Dom sem ping, background e data (M12)","src/dom.js","|poster|data|ping|background|","|poster|","rv1"),
+ ("LR14 pago corta de novo passado o teto (02/01/2027)","src/plano.js","var venceu = viva && !preso && (","var venceu = viva && (","rv1"),
  ("LR13 frase ambígua de volta (Gerenciar ou cancelar)","src/idiomas/sob-demanda/plano.js","Para mudar de ciclo, abra a assinatura na Google Play pelo botão Gerenciar ou cancelar, aqui na tela. Se a Play não oferecer a troca, cancele a atual e assine o outro ciclo quando o período pago terminar.","Para mudar de ciclo, toque em Gerenciar ou cancelar na Google Play.","rv1"),
 ]
 res=[]
