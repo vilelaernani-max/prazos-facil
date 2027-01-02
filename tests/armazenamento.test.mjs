@@ -134,7 +134,7 @@ function bancoFalso() {
 }
 function carregarComBanco() {
   const fake = bancoFalso();
-  const raiz = { indexedDB: fake.indexedDB, crypto: globalThis.crypto, LimparTexto: require("../src/limpar-texto.js") };
+  const raiz = { indexedDB: fake.indexedDB, crypto: globalThis.crypto, LimparTexto: require("../src/limpar-texto.js"), ArmazenamentoValidar: require("../src/armazenamento-validar.js"), ArmazenamentoRegras: require("../src/armazenamento-regras.js"), ArmazenamentoGravar: require("../src/armazenamento-gravar.js") };
   const fonte = readFileSync(fileURLToPath(new URL("../src/armazenamento.js", import.meta.url)), "utf8");
   const modulo = { exports: {} };
   new Function("module", fonte).call(raiz, modulo);

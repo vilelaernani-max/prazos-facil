@@ -78,7 +78,7 @@ function aparelho(op) {
   g.document = { addEventListener() {}, readyState: "complete" }; g.navigator = { userAgent: "Android", language: "pt-BR", languages: ["pt-BR"] }; g.location = { href: "x" };
   vm.createContext(g);
   vm.runInContext(readFileSync(PECA, "utf8"), g);
-  for (const f of ["idiomas/pt-BR.js", "idiomas/en.js", "idiomas/es.js", "idioma.js", "datas.js", "idiomas/sob-demanda/plano.js", "plano.js"]) vm.runInContext(dados(f), g);
+  for (const f of ["idiomas/pt-BR.js", "idiomas/en.js", "idiomas/es.js", "idioma.js", "datas.js", "idiomas/sob-demanda/plano.js", "plano-loja.js", "plano.js"]) vm.runInContext(dados(f), g);
   g.Plano.usarAmbiente({ armazenamento: g.localStorage, android: true });
   return { g, P: g.Plano, chamadas, subscribes, mem, reg: () => JSON.parse(mem.get(g.Plano.CHAVE)), conta: (a) => chamadas.filter((x) => x === a).length };
 }

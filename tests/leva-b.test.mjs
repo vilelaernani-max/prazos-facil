@@ -119,7 +119,7 @@ test("B4 (trava do portão): se o Drive ganhar CLIENT_ID de verdade, tem de exis
   const Drive = require("../src/drive.js");
   const ligado = Drive.configurado(Drive.CLIENT_ID);   // hoje o ID é de exemplo: o app diz "ainda não está ligado" e os textos são honestos
   const app = readFileSync(new URL("../src/app.js", import.meta.url), "utf8");
-  const driveSoForaDoAndroid = /if \(!NATIVO\) pecas\(\["src\/idiomas\/sob-demanda\/drive\.js"/.test(app), planoSoNoAndroid = /if \(NATIVO\) AppMolde\.carregar\(\["src\/idiomas\/sob-demanda\/plano\.js"/.test(app);
+  const driveSoForaDoAndroid = /if \(!(?:E\.)?NATIVO\) pecas\(\["src\/idiomas\/sob-demanda\/drive\.js"/.test(app), planoSoNoAndroid = /if \((?:E\.)?NATIVO\) AppMolde\.carregar\(\["src\/idiomas\/sob-demanda\/plano\.js"/.test(app);
   assert.ok(driveSoForaDoAndroid && planoSoNoAndroid, "os dois trincos existem hoje no app.js (se mudaram, esta trava precisa acompanhar)");
   assert.equal(ligado && driveSoForaDoAndroid && planoSoNoAndroid, false, "Drive e plano pago nunca se encontram: decidir o canal (docs/drive-configuracao.md) antes de ligar");
 });

@@ -49,8 +49,8 @@ test("M2: o arquivo com senha com dados fundos demais também vira erro (importa
   assert.equal(r.ok, false); assert.match(r.erro, /backup válido/);
 });
 test("M2: o leitor do app nunca deixa a tela vazia: erro 'Arquivo inválido' no padrão (faixa vermelha) quando a leitura lança", () => {
-  const app = ler("src/app.js");
-  const onload = /leitor\.onload = function \(\) \{([\s\S]*?)\n    \};/.exec(app)[1];
+  const app = ler("src/app.js") + ler("src/app-restaurar.js");
+  const onload = /leitor\.onload = function \(\) \{([\s\S]*?)\n {4,6}\};/.exec(app)[1];
   assert.match(onload, /try \{[\s\S]*Backup\.importar[\s\S]*\} catch \(e\) \{ mostrar\(t\("backup\.recusado", \{ erro: t\("backup\.erro\.invalido"\) \}\), true\); \}/);
   assert.equal(t("backup.recusado", { erro: t("backup.erro.invalido") }), "Backup recusado: arquivo inválido.");
 });

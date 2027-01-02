@@ -270,10 +270,10 @@ test("CA-14: o inventário de escritores (docs/INVENTARIO-DE-ESCRITORES.md) list
   assert.ok(linhas.length >= 7, "linhas do inventário: " + linhas.length);
   for (const l of linhas) assert.ok(l.length === 7 && l.every(Boolean), "linha incompleta: " + l.join(" | "));
   // todo `api.<nome> = ...` do armazenamento (função comum ou de seta) que escreve, e nenhum outro arquivo de src/ mexe no IndexedDB
-  const escritores = escritoresDoArmazenamento(ler("src/armazenamento.js"));
+  const escritores = escritoresDoArmazenamento(ler("src/armazenamento.js") + "\n" + ler("src/armazenamento-gravar.js"));
   assert.deepEqual(escritores.sort(), ["apagarItem", "apagarRegistro", "apagarTudo", "desfazerApagar", "salvarItem", "salvarRegistro", "substituirTudo"], "escritores achados no código");
   for (const nome of escritores) assert.ok(linhas.some((l) => l[1].includes("Armazenamento." + nome)), "escritor fora do inventário: " + nome);
-  for (const f of arquivosDeSrc().filter((x) => x !== "src/armazenamento.js")) assert.deepEqual(escritaFora(ler(f)), [], f + ": escreve no banco fora do escritor listado (Armazenamento)");
+  for (const f of arquivosDeSrc().filter((x) => x !== "src/armazenamento.js" && x !== "src/armazenamento-gravar.js")) assert.deepEqual(escritaFora(ler(f)), [], f + ": escreve no banco fora do escritor listado (Armazenamento)");
   // quem escreve em localStorage além do rascunho é só preferência do aparelho (docs/guardado-no-aparelho.json): o rascunho é o único que guarda texto da pessoa
   assert.ok(linhas.some((l) => l[1].includes("src/rascunho.js")), "rascunho no inventário");
   assert.ok(linhas.some((l) => /Desfazer/i.test(l[0])), "Desfazer no inventário (mesmo que não exista no molde)");

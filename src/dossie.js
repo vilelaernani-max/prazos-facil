@@ -71,7 +71,7 @@
       par(t("item.tipo"), item.tipo && t(item.tipo === "compra" ? "item.tipo-compra" : "item.tipo-servico")); par(t("item.loja"), item.loja);
       par(t("item.data-compra"), item.dataCompra && dia(item.dataCompra)); par(t("item.data-recebimento"), item.dataRecebimento && dia(item.dataRecebimento));
       par(t("item.duravel-rotulo"), typeof item.duravel === "boolean" && t(item.duravel ? "comum.sim" : "comum.nao"));
-      par(t("item.valor"), item.valor !== undefined && Formatos.moeda(item.valor / 100)); par(t("item.nota"), item.nota);
+      par(t("item.valor"), item.valor !== undefined && Formatos.moedaDeCentavos(item.valor)); par(t("item.nota"), item.nota);
       esp(8); lin(t("dossie.garantias"), 12, 1);
       var gs = Prazos.garantiasDoItem(Prazos.paraCalculo(item, e.garantias)).sort(function (a, b) { return a.fim < b.fim ? -1 : a.fim > b.fim ? 1 : 0; });
       gs.forEach(function (g) { lin(t("dossie.garantia", { tipo: t(TIPO[g.tipo]), inicio: dia(g.inicio), fim: dia(g.fim) }) + (g.quem ? " " + t("dossie.garantia-quem", { quem: g.quem }) : "")); });
