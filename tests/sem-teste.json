@@ -6,5 +6,6 @@
   "src/nao-achou.js": "uma linha que traduz o 404.html no navegador, coberta por tests/e2e/leva7.e2e.mjs (404.html)",
   "src/faixa-avisos.js": "módulo de navegador que precisa de DOM e de Idioma, coberto por tests/e2e/leva9.e2e.mjs (faixa de avisos)",
   "src/item-menu.js": "módulo de navegador que precisa de DOM e de Idioma, coberto por tests/e2e/leva9.e2e.mjs (item de menu com dica)",
-  "src/tela-plano.js": "desenha o cartão do plano no Android (precisa de DOM e da peça Plano), coberto por tests/e2e/plano.e2e.mjs; a regra mora em src/plano.js (tests/plano.test.mjs)"
+  "src/tela-plano.js": "desenha o cartão do plano no Android (precisa de DOM e da peça Plano), coberto por tests/e2e/plano.e2e.mjs; a regra mora em src/plano.js (tests/plano.test.mjs)",
+  "src/abertura.js": "módulo de navegador que mede o tempo da página e mexe no DOM, coberto por tests/e2e/abertura.e2e.mjs (3,0 s, versão curta, toque, reduzir movimento)"
 }

@@ -58,12 +58,13 @@ test("Meus dados: diz onde ficam os dados, como baixar, apagar um, apagar tudo d
   assert.ok(telas.includes('t("dados.apagar-tudo")'));
 });
 
-test("e-mail de contato: só contato@gruposolufacil.com.br (sem alias próprio); o alias do app não entra no código nem nos textos", () => {
+test("e-mail de contato: só contato.prazosfacil@gruposolufacil.com.br (alias do app); o geral e o antigo não voltam", () => {
   const fontes = ["src/telas.js", "src/ajuda.js", "docs/juridico/politica-de-privacidade.html", "docs/juridico/termos-de-uso.html", "README.md"].map(ler).join("\n");
-  assert.ok(fontes.includes("contato@gruposolufacil.com.br"));
-  assert.ok(!/contato\.prazosfacil@|contato\.prazos/.test(fontes), "alias que ainda não existe");
+  assert.ok(fontes.includes("contato.prazosfacil@gruposolufacil.com.br"));
+  assert.ok(!/contato@gruposolufacil|contato\.(?!prazosfacil)\w+@gruposolufacil/.test(fontes), "e-mail geral ou com prefixo que o app não usa");
   assert.ok(!/@gmail\.com/.test(fontes), "e-mail pessoal");
-  assert.match(ler("CLAUDE.md"), /contato\.prazosfacil@[^\n]*só o Ernani cria/);
+  assert.match(ler("CLAUDE.md"), /E-mail de contato: `contato.prazosfacil@gruposolufacil\.com\.br`/);
+  assert.ok(!/provisório/i.test([ler("CLAUDE.md"), ler("README.md"), ler("docs/juridico/termos-de-uso.html")].join("\n").replace(/appId[^\n]*/g, "")), "nome fechado");
 });
 
 for (const [nome, caminho] of Object.entries(JURIDICOS)) {
@@ -108,8 +109,12 @@ test("os links da Ajuda e do Meus dados apontam para arquivos que existem e que 
   for (const a of [...alvos, "docs/juridico/juridico.css", "src/ajuda.js", "src/idiomas/sob-demanda/ajuda.js"]) { assert.ok(existsSync(new URL("../" + a, import.meta.url)), a); assert.ok(tardio.includes(a), a + " em TARDIO"); assert.ok(!casco.includes(a), a + " fora do CASCO"); }
 });
 
-test("abertura de 3,0 s: o molde (0.13.0) não traz a abertura; nada foi inventado e a pendência está escrita no estado", () => {
-  const html = ler("index.html"), src = ler("src/app.js");
-  assert.ok(!/abertura|splash/i.test(html + src), "se o molde passar a trazer a abertura, troque só nome e frase (até 32 caracteres) e atualize este teste");
-  assert.match(ler("docs/estado.md"), /abertura de 3,0 s[^\n]*(não|pendente)/i);
+test("abertura de 3,0 s (padrão da família): está no index.html, no CASCO e no app.js, a frase cabe em 32 caracteres e o estado diz que existe", () => {
+  const html = ler("index.html"), pt = require("../src/idiomas/pt-BR.js");
+  assert.match(html, /<div id="abertura" aria-hidden="true" data-fixa-ok>/);
+  assert.ok(html.indexOf('src="src/abertura.js"') > html.indexOf('id="abertura"') && html.indexOf('src="src/abertura.js"') < html.indexOf('src="src/app.js"'));
+  assert.ok(lista("CASCO").includes("src/abertura.js"), "abertura.js no CASCO");
+  assert.match(ler("src/app.js"), /Abertura\.pronto\(\)/);
+  assert.ok(pt["abertura.frase"].length > 0 && pt["abertura.frase"].length <= 32, pt["abertura.frase"]);
+  assert.ok(!/abertura de 3,0 s[^\n]*(não feita|pendente)/i.test(ler("docs/estado.md")), "estado ainda diz que a abertura está pendente");
 });

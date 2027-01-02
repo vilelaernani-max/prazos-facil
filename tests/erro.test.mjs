@@ -43,8 +43,8 @@ test("limparTexto tira e-mail, documento, telefone, token, senha e o que vem dep
 });
 
 test("o link do suporte leva o código, a tela e a versão, sem dado pessoal", () => {
-  const u = new URL(E.linkSuporte("contato@gruposolufacil.com.br", "A7K2", "Lançamento & vistoria", "1.2.0"));
-  assert.equal(u.protocol, "mailto:"); assert.equal(u.pathname, "contato@gruposolufacil.com.br");
+  const u = new URL(E.linkSuporte("contato.prazosfacil@gruposolufacil.com.br", "A7K2", "Lançamento & vistoria", "1.2.0"));
+  assert.equal(u.protocol, "mailto:"); assert.equal(u.pathname, "contato.prazosfacil@gruposolufacil.com.br");
   assert.equal(u.searchParams.get("subject"), "Erro A7K2");
   assert.match(u.searchParams.get("body"), /Código A7K2\nTela: Lançamento & vistoria\nVersão: 1.2.0/);
 });
@@ -131,7 +131,7 @@ test("M6: a tela entra limpa no registro e no link do suporte", async (t) => {
   const r = montarRegistro(t);
   await r.registrar(new Error("x"), "ficha/12345678901 ana@exemplo.test", 0);
   assert.ok(!/12345678901|ana@exemplo/.test(r.linhas[0].tela), r.linhas[0].tela);
-  const u = new URL(E.linkSuporte("contato@gruposolufacil.com.br", "A7K2", "ficha/12345678901 ana@exemplo.test", "1.2.0"));
+  const u = new URL(E.linkSuporte("contato.prazosfacil@gruposolufacil.com.br", "A7K2", "ficha/12345678901 ana@exemplo.test", "1.2.0"));
   assert.ok(!/12345678901|ana@exemplo/.test(u.searchParams.get("body")), u.searchParams.get("body"));
 });
 

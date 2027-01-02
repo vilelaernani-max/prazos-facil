@@ -17,6 +17,7 @@
   "aviso-falado.nasce-com-texto": "Aviso que nasce com texto não é lido:",
 
   "pular.texto": "Pular para o conteúdo",
+  "abertura.frase": "Prazos e protocolos no bolso",
 
   "tema.titulo": "Aparência",
   "tema.claro": "Claro",

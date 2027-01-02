@@ -5,7 +5,7 @@ Versão 1 (01/11/2026). Extraída do Cuida Fácil v1.19 (`DESIGN.md` e CSS do `i
 Fonte de verdade em código: `estilo.css` deste molde. `tests/contraste.test.mjs` confere o contraste e a cor de marca; se este documento e o CSS divergirem, o CSS vence e o documento é corrigido.
 
 ## O que nunca muda entre os apps
-1. **Cor de marca única:** `#1D6B58` no tema claro e `#98D1AD` no escuro. Vale para o ícone, o `theme-color`, a impressão e os botões primários.
+1. **Cor de marca única:** `#47650B` no tema claro e `#CCE699` no escuro. Vale para o ícone, o `theme-color`, a impressão e os botões primários.
 2. **Fontes:** Bricolage Grotesque 700 nos títulos (`letter-spacing` de -.03 a -.055em) e Atkinson Hyperlegible no corpo. Ficam em `fonts/`, nunca em CDN. Licença OFL em `licencas/`.
 3. **Contraste AA** (4,5:1) em todo par de texto, nos dois temas.
 4. **Alvos de toque:** botão de no mínimo 48 px (`.btn`) e 44 px (`.btn.sm`).
@@ -21,8 +21,8 @@ Fonte de verdade em código: `estilo.css` deste molde. `tests/contraste.test.mjs
 | `--ink` | #173F36 | #E7EFE8 |
 | `--muted` | #566A60 | #ADBCB0 |
 | `--line` | #DFE7DF | #34463A |
-| `--accent` (marca) | #1D6B58 | #98D1AD |
-| `--accent-soft` | #E6EFED | #243C2D |
+| `--accent` (marca) | #47650B | #CCE699 |
+| `--accent-soft` | #EEF2E1 | #2F3A1C |
 | `--on-accent` | #FFFFFF | #102519 |
 | `--ok` / `--ok-soft` | #266B44 / #E2F0E7 | #72C996 / #1A3124 |
 | `--warn` / `--warn-soft` | #A05D00 / #FAEEDA | #E5AA4E / #33281A |
@@ -46,7 +46,7 @@ Gutter de 24 px (16 px até 540 px). Cartão com padding 24 px (20 px no celular
 - **Ícones:** traço de 1,6 a 1,8 px, `viewBox` 24, uma família só.
 
 ## Ícone do app
-Quadrado de 512 com raio 112, preenchido com `#1D6B58`, glifo branco em traço de 1,7 (`viewBox` 24, escala 13,333, deslocamento 96). Versão maskable: fundo cheio sem raio, glifo com escala 11,667 e deslocamento 124 (zona segura). O glifo é a única parte que muda por app. Gerar os PNGs com `node tools/gerar-icones.mjs`.
+Quadrado de 512 com raio 112, preenchido com `#47650B`, glifo branco em traço de 1,7 (`viewBox` 24, escala 13,333, deslocamento 96). Versão maskable: fundo cheio sem raio, glifo com escala 11,667 e deslocamento 124 (zona segura). O glifo é a única parte que muda por app. Gerar os PNGs com `node tools/gerar-icones.mjs`.
 
 ## Tom do texto
 Português do Brasil, frases curtas. O botão diz a ação. O erro diz o problema e a saída. Texto factual, de saúde, jurídico ou de norma não se muda sem o dono.

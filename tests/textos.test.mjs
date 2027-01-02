@@ -344,7 +344,7 @@ test("5e: HTML: value de botão, aria-description e afins sem data-t, meta descr
     '  <input type="hidden" value="x">',                                     // 11 passa
     '  <input type="submit" value="">',                                      // 12 passa
     '  <div aria-description="Detalhe" data-t-aria-description="a.d"></div>', // 13 passa
-    '  <meta name="theme-color" content="#1D6B58">',                         // 14 passa
+    '  <meta name="theme-color" content="#47650B">',                         // 14 passa
     "</main>"
   ].join("\n");
   const r = acharTextoSoltoHtml("index.html", html, pt, "0.3.0");

@@ -125,7 +125,7 @@ test("tema: padrão claro mesmo com o sistema em escuro; o botão Escuro troca e
       escuro: document.getElementById("tema-escuro").getAttribute("aria-pressed")
     }));
     const a = await estado();
-    assert.deepEqual([a.tema, a.fundo, a.meta, a.claro, a.escuro], ["light", "rgb(238, 243, 241)", "#1D6B58", "true", "false"]);
+    assert.deepEqual([a.tema, a.fundo, a.meta, a.claro, a.escuro], ["light", "rgb(238, 243, 241)", "#47650B", "true", "false"]);
     await pagina.click("#tema-escuro");
     const b = await estado();
     assert.deepEqual([b.tema, b.fundo, b.meta, b.claro, b.escuro], ["dark", "rgb(17, 28, 24)", "#111C18", "false", "true"]);

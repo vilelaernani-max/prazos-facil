@@ -59,6 +59,8 @@ export async function abrirNavegador() {
   const navegador = await chromium.launch(opcoes);
   // E2E_TIMEOUT (ms): só para triagem rápida de falhas; sem a variável nada muda (padrão do Playwright, 30 s por ação).
   if (process.env.E2E_TIMEOUT) { const nova = navegador.newContext.bind(navegador); navegador.newContext = async (...a) => { const c = await nova(...a); c.setDefaultTimeout(+process.env.E2E_TIMEOUT); return c; }; }
+  // A abertura de 3,0 s (src/abertura.js) cobre a tela e atrasa cada teste: aqui ela sai do DOM assim que a página carrega (e a marca de sessão fica posta). Só tests/e2e/abertura.e2e.mjs a testa inteira ("teste-limpou" na sessão desliga a retirada).
+  const nova2 = navegador.newContext.bind(navegador); navegador.newContext = async (...a) => { const c = await nova2(...a); await c.addInitScript(() => { try { sessionStorage.setItem("prazos-facil:abertura", "1"); } catch (e) {} document.addEventListener("DOMContentLoaded", () => { try { if (!sessionStorage.getItem("teste-limpou")) document.getElementById("abertura")?.remove(); } catch (e) {} }); }); return c; };
   return navegador;
 }
 

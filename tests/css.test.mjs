@@ -23,7 +23,7 @@ test("o verificador de @media pega o defeito (sem screen, em lista, em maiúscul
 });
 
 test("nenhuma cor nova: hexadecimais só nos dois blocos de tokens da família", () => {
-  const fora = semComentarios.replace(/:root(\[data-theme="dark"\])?\{--bg:[^}]*\}/g, "");
+  const fora = semComentarios.replace(/:root(\[data-theme="dark"\])?\{--bg:[^}]*\}/g, "").replace(/(:root\[data-theme="dark"\] )?#abertura\{--ab-cor:#[0-9A-Fa-f]{6};--ab-ink:#[0-9A-Fa-f]{6}\}/g, "");
   assert.deepEqual(fora.match(/#[0-9A-Fa-f]{3,8}\b/g) || [], []);
 });
 

@@ -60,7 +60,7 @@ M=[
  ("N34 texto-tecnico com motivo curto","src/guarda.js","// texto-tecnico: seletor CSS passado ao querySelector","// texto-tecnico: seletor","unit"),
  ("N35 content: com texto no CSS","estilo.css",".vazio{margin:0 0 4px",".vazio::after{content:\"Fechar\"}\n.vazio{margin:0 0 4px","unit"),
  ("N36 value de botão com texto no HTML","index.html","<input type=\"file\" id=\"arquivo-backup\"","<input type=\"button\" value=\"Enviar\" hidden><input type=\"file\" id=\"arquivo-backup\"","unit"),
- ("N37 meta description com texto no HTML","index.html","<meta name=\"theme-color\" content=\"#1D6B58\">","<meta name=\"theme-color\" content=\"#1D6B58\"><meta name=\"description\" content=\"App legal\">","unit"),
+ ("N37 meta description com texto no HTML","index.html","<meta name=\"theme-color\" content=\"#47650B\">","<meta name=\"theme-color\" content=\"#47650B\"><meta name=\"description\" content=\"App legal\">","unit"),
  ("N38 data-marca com texto que não é o nome nem a versão","index.html","<h1 data-marca>Prazos Fácil</h1>","<h1 data-marca>Meu App</h1>","unit"),
  ("N39 frase solta no sw.js","sw.js","const PREFIXO = \"prazos-facil-\";","const PREFIXO = \"prazos-facil-\"; const AVISO = \"Sem conexão\";","unit"),
  ("N40 chave de t() montada por soma","src/app.js","var status = document.getElementById(\"status\");","var status = document.getElementById(\"status\"); var k2 = t(\"item.\" + \"salvo\");","unit"),

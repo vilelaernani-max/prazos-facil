@@ -47,16 +47,16 @@ for (const [nome, t] of [["claro", CLARO], ["escuro", ESCURO]]) {
 }
 
 test("a cor de marca é a da família nos dois temas (e no theme-color)", () => {
-  assert.equal(CLARO.accent, "#1D6B58");
-  assert.equal(ESCURO.accent, "#98D1AD");
+  assert.equal(CLARO.accent, "#47650B");
+  assert.equal(ESCURO.accent, "#CCE699");
   const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
-  assert.match(html, /name="theme-color" content="#1D6B58"/);
+  assert.match(html, /name="theme-color" content="#47650B"/);
   const m = JSON.parse(readFileSync(new URL("../manifest.webmanifest", import.meta.url), "utf8"));
-  assert.equal(m.theme_color, "#1D6B58");
+  assert.equal(m.theme_color, "#47650B");
 });
 
-test("o ícone usa a cor de marca da família", () => {
+test("o ícone usa o musgo do Prazos Fácil (marca aprovada em 29/12/2026; os tokens do app seguem os da família, ver docs/decisoes.md)", () => {
   for (const f of ["icones/icone.svg", "icones/icone-maskable.svg"]) {
-    assert.match(readFileSync(new URL("../" + f, import.meta.url), "utf8"), /fill="#1D6B58"/, f);
+    assert.match(readFileSync(new URL("../" + f, import.meta.url), "utf8"), /fill="#47650B"/, f);
   }
 });

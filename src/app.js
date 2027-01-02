@@ -322,7 +322,7 @@
 
   // As telas (rotas por #) baixam depois da página: ficam fora do peso da página inicial.
   var TELAS = ["src/idiomas/sob-demanda/prazos.js", "src/prazos.js", "src/idiomas/sob-demanda/telas.js", "src/telas.js", "src/tela-chamados.js", "src/tela-itens.js"];
-  AppMolde.carregar(TELAS).then(function (ok) { if (ok) { Telas.iniciar(); pesoDoBackup(); } });
+  AppMolde.carregar(TELAS).then(function (ok) { if (ok) { Telas.iniciar(); pesoDoBackup(); } if (window.Abertura) Abertura.pronto(); });
 
   lerGuardado();
   Persistencia.uso().then(function (u) { if (u && u.fracao > 0.8) mostrar(t("persistencia.pouco-espaco")); });

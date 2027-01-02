@@ -1,4 +1,4 @@
-# Prazos Fácil (nome provisório)
+# Prazos Fácil
 
 Regras gerais do Ernani: `modelos/CLAUDE-pessoal.md` no JERVIS-CRADIO (no PC, `~/.claude/CLAUDE.md`).
 
@@ -11,7 +11,7 @@ Para a pessoa física que compra produto e contrata serviço, no celular Android
 ## Regras do projeto
 - Deste app: registrar chamado é sempre grátis e sem limite; o plano grátis guarda 5 itens; quem sai do pago mantém o que cadastrou. Garantia legal, contratual e estendida: texto de lei só com advogado, em RASCUNHO. Ajuda, Meus dados, política e termos não prometem o que o app não faz (sem preço escrito, Drive só como futuro até a T-9, nenhuma afirmação de conformidade); `tests/ajuda-dados.test.mjs` confere. A caixa de aceite dos termos (grava versão e data) ainda não existe: pendência para antes de lançar para cliente. Feriados e moeda só em `src/paises/BR.js`. Usar os nomes do Vocabulário da spec. Só entra o que está em `docs/spec/0.1.0.md`; funcionalidade nova vai primeiro para a spec. Tarefas em `docs/plano.md`.
 - Não renomear (compatibilidade de dados e backups): o banco IndexedDB `prazos-facil`, as chaves `prazos-facil:*`, o `"app": "prazos-facil"` do backup e o prefixo `prazos-facil-` do cache. O molde se chamava `app-molde`; os testes de restauração usam cópias de backup refeitas com o nome do app (`tests/fixtures/LEIAME.md`).
-- Nome provisório: busca de INPI, domínio, alias de e-mail, logo e ícone próprio só com o sim do Ernani (o ícone ainda é o do molde; só o `aria-label` mudou).
+- Nome fechado em 29/12/2026: Prazos Fácil. Logo e ícone: opção A (selo de garantia com visto, musgo `#47650B`), aprovada pelo Ernani em 29/12. Busca de INPI e domínio ainda só com o sim dele.
 - Regras da fábrica herdadas do molde:
 - Regras comuns da fábrica: antes de construir tela, formulário ou teste, usar a skill `regras-universais-dos-apps` (texto completo no Repositório SoluFácil).
 - Linha de montagem: `docs/ROTEIRO-DE-SOFTWARE.md` no JERVIS-CRADIO. Ciclo completo onde há dinheiro, dado pessoal, backup, integridade ou permissão; ciclo leve no resto. Quem constrói não aprova; commit e publicação só pelo gerente.
@@ -41,7 +41,7 @@ Ainda não publica. Android pela Google Play (casca Capacitor, tarefa T-8 do pla
 ## Links
 - Repositório: https://github.com/vilelaernani-max/prazos-facil
 - MONITOR DEV: ainda sem id (cadastrar na primeira entrega, grupo `ecvv` ou `ernani`)
-- E-mail de contato: `contato@gruposolufacil.com.br` (sem alias próprio; o alias `contato.prazosfacil@` só o Ernani cria, e só depois de o nome fechar: o nome do app é provisório). Está na Ajuda (`src/telas.js`), na política e nos termos (`docs/juridico/`) e no README.
+- E-mail de contato: `contato.prazosfacil@gruposolufacil.com.br` (alias criado no Zoho, sem o prefixo "contato."). Está na Ajuda (`src/telas.js`), na política e nos termos (`docs/juridico/`) e no README.
 
 ## Mais detalhes
 Estado atual: `docs/estado.md` · Decisões: `docs/decisoes.md` · Próximos passos: `docs/proximos-passos.md` · Spec: `docs/spec/0.1.0.md` · Plano: `docs/plano.md`

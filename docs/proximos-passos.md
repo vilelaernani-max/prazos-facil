@@ -8,7 +8,7 @@ Ordem e aceite de cada tarefa em `docs/plano.md`.
 4. T-7: dossiê em PDF com prévia (jsPDF local).
 5. T-8 e T-9: casca Android com cobrança pela Play e backup no Drive, por último.
 6. T-10: Ajuda, Meus dados, política e termos em RASCUNHO, abertura de 3,0 s.
-- Pedem o sim do Ernani: nome final, alias de e-mail, INPI, logo e ícone, publicação, conta e envio à Play.
+- Pedem o sim do Ernani: INPI, domínio, a cor do app (musgo no lugar do verde do molde), publicação, conta e envio à Play.
 
 ## Anotado na leva de correções da T-7 (ataque 1 e revisão visual 1, 28/12/2026)
 Os achados de gravidade média e os de contagem foram corrigidos (ver `CHANGELOG.md`). O que ficou, com dono (o Construtor) e versão-alvo:

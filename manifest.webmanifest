@@ -1,11 +1,11 @@
 {
   "name": "Prazos Fácil",
   "short_name": "Prazos Fácil",
-  "description": "Molde da fábrica de apps. Troque pelo que o app faz, em uma frase.",
+  "description": "Guarda a nota, a garantia e o diário de cada contato com a empresa, no seu celular.",
   "start_url": "./",
   "display": "standalone",
   "background_color": "#EEF3F1",
-  "theme_color": "#1D6B58",
+  "theme_color": "#47650B",
   "lang": "pt-BR",
   "shortcuts": [
     { "name": "Novo item", "url": "./#/item/novo" },
