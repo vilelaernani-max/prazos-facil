@@ -17,7 +17,10 @@ permissions:
   contents: read
 
 jobs:
+  testes:
+    uses: ./.github/workflows/ci.yml   # os mesmos testes do CI: pacote sem teste verde não sai
   teste:
+    needs: testes
     if: github.event_name == 'push' || inputs.modo == 'teste'
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -32,11 +35,12 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
-      - name: Montar a pasta do app e instalar o Capacitor e os plugins de compras e de arquivo (só aqui, versões exatas)
+      - name: Montar a pasta do app e instalar o Capacitor e os plugins de compras e de arquivo (só aqui, travadas por tools/android-plugins/package-lock.json com as transitivas)
         run: |
           node tools/montar-web.mjs
+          npm ci --prefix tools/android-plugins --no-audit --no-fund --ignore-scripts
+          mkdir -p node_modules && cp -a tools/android-plugins/node_modules/. node_modules/
           node tools/preparar-android.mjs plugins
-          npm install --omit=dev --no-audit --no-fund --ignore-scripts
       - run: npx cap add android
       - name: Ícone, versão, permissões e a peça de compras
         run: node tools/preparar-android.mjs aplicar teste
@@ -50,6 +54,7 @@ jobs:
           retention-days: 14
 
   producao:
+    needs: testes
     if: github.event_name == 'workflow_dispatch' && inputs.modo == 'producao'
     runs-on: ubuntu-latest
     environment: producao   # os 4 segredos ficam no Environment "producao" (restrito ao main, com revisor): docs/android.md
@@ -85,11 +90,12 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
-      - name: Montar a pasta do app e instalar o Capacitor e os plugins de compras e de arquivo (só aqui, versões exatas)
+      - name: Montar a pasta do app e instalar o Capacitor e os plugins de compras e de arquivo (só aqui, travadas por tools/android-plugins/package-lock.json com as transitivas)
         run: |
           node tools/montar-web.mjs
+          npm ci --prefix tools/android-plugins --no-audit --no-fund --ignore-scripts
+          mkdir -p node_modules && cp -a tools/android-plugins/node_modules/. node_modules/
           node tools/preparar-android.mjs plugins
-          npm install --omit=dev --no-audit --no-fund --ignore-scripts
       - run: npx cap add android
       - name: Decodificar a chave em pasta temporária (fora do repositório)
         env:

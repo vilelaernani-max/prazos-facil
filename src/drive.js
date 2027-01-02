@@ -125,13 +125,15 @@
         return erro(Object.prototype.hasOwnProperty.call(PLANOS_RAZAO, r) ? PLANOS_RAZAO[r] : "negado");
       }, function () { return erro("negado"); });
     }
+    // Prazo da chamada de rede sem AbortSignal.timeout (Safari 15): o relógio é do ambiente, o fim aborta o pedido.
+    function prazo(ms) { var c = new AbortController(), r = setTimeout(function () { c.abort(); }, ms); if (r && r.unref) r.unref(); return c.signal; }
     function chamar(metodo, caminho, opcoes) {
       if (!temToken()) return Promise.reject(erro("expirou"));
       if (!d.online()) return Promise.reject(erro("sem-rede"));
       var h = { Authorization: "Bearer " + token.valor }, o = opcoes || {};   // texto-tecnico: cabeçalho de autorização do Google
       if (o.tipo) h["Content-Type"] = o.tipo;   // texto-tecnico: cabeçalho HTTP do corpo
       var pedido;
-      try { pedido = d.fetch(API + caminho, { method: metodo, headers: h, body: o.corpo, credentials: "omit", cache: "no-store", referrerPolicy: "no-referrer" }); } catch (e) { return Promise.reject(erro("sem-rede")); }
+      try { pedido = d.fetch(API + caminho, { method: metodo, headers: h, body: o.corpo, credentials: "omit", cache: "no-store", referrerPolicy: "no-referrer", signal: prazo(20000) }); } catch (e) { return Promise.reject(erro("sem-rede")); }
       return Promise.resolve(pedido).then(function (res) {
         if (!res || typeof res.status !== "number") throw erro("resposta");
         if (res.status < 200 || res.status > 299) return falha(res).then(function (e) { throw e; });
@@ -223,7 +225,7 @@
       var tok = token && token.valor;
       cancelarEntrada(); esquecer();
       loja.tirar(K_LIGADO); loja.tirar(K_ULTIMO);
-      if (tok && d.online()) { try { Promise.resolve(d.fetch(REVOGAR, { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: "token=" + encodeURIComponent(tok), credentials: "omit", cache: "no-store", referrerPolicy: "no-referrer" })).catch(function () {}); } catch (e) { /* sem rede: o token vence sozinho */ } }   // texto-tecnico: cabeçalho HTTP do pedido de cancelamento
+      if (tok && d.online()) { try { Promise.resolve(d.fetch(REVOGAR, { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: "token=" + encodeURIComponent(tok), credentials: "omit", cache: "no-store", referrerPolicy: "no-referrer", signal: prazo(8000) })).catch(function () { /* sem rede: o token vence sozinho */ }); } catch (e) { /* sem rede: o token vence sozinho */ } }   // texto-tecnico: cabeçalho HTTP do pedido de cancelamento
     }
     function ultimo() { var v = Number(loja.ler(K_ULTIMO)); return Backup.situacao(v, 0, d.agora()).dias; }
 

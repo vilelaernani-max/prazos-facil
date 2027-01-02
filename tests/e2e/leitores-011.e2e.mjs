@@ -227,7 +227,7 @@ caso("A6, irmãos: datas do item, da garantia e do prazo pela metade também sã
   await ir(p, "#/item/novo"); await p.fill("#f-texto", "Sofá"); await p.selectOption("#f-duravel", "sim"); await p.focus("#f-dataRecebimento"); await p.keyboard.type("02312026"); await p.click("#salvar-item"); await p.waitForTimeout(400);
   assert.equal((await contar(p)).itens, 0); assert.equal(await p.getAttribute("#f-dataRecebimento", "aria-invalid"), "true");
   await p.fill("#f-dataRecebimento", "2026-12-20"); await p.click("#salvar-item"); await p.waitForFunction(() => /#\/item\/(?!novo)/.test(location.hash));
-  await p.evaluate(() => { document.getElementById("form-garantia").closest("details").open = true; });
+  await quando(p, "#form-garantia"); await p.evaluate(() => { document.getElementById("form-garantia").closest("details").open = true; });
   await p.fill("#f-gmeses", "12"); await p.focus("#f-gfim"); await p.keyboard.type("1231"); await enviar(p, "#form-garantia"); await p.waitForTimeout(400);
   assert.equal((await contar(p)).garantias, 0); assert.equal(await p.getAttribute("#f-gfim", "aria-invalid"), "true");
   await p.fill("#f-gfim", ""); await enviar(p, "#form-garantia"); await p.waitForTimeout(500); assert.equal((await contar(p)).garantias, 1);

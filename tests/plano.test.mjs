@@ -425,7 +425,12 @@ test("casca: o workflow só roda por 'Run workflow' e em tag v* (nunca a cada pu
   assert.doesNotMatch(y, /echo[^\n]*\$\{\{ ?secrets\./);
   assert.doesNotMatch(y, /echo[^\n]*\$ANDROID_(KEYSTORE_SENHA|CHAVE_SENHA|KEYSTORE_BASE64)/);
   assert.match(y, /rm -f "\$RUNNER_TEMP\/prazos-facil-upload\.jks"/);
-  assert.match(y, /npm install --omit=dev[^\n]*--ignore-scripts/, "sem scripts de instalação");
+  assert.doesNotMatch(y, /npm install/, "o workflow que assina não resolve versões na hora: instala do lockfile com npm ci");
+  assert.equal((y.match(/npm ci --prefix tools\/android-plugins [^\n]*--ignore-scripts/g) || []).length, 2, "os dois modos instalam do lockfile, sem scripts de instalação");
+  const pk = JSON.parse(readFileSync("tools/android-plugins/package.json", "utf8")), lock = JSON.parse(readFileSync("tools/android-plugins/package-lock.json", "utf8"));
+  assert.deepEqual(pk.dependencies, { ...BASE, ...PLUGINS, ...PLUGINS_ARQUIVO }, "o package.json do lock tem as mesmas versões de tools/preparar-android.mjs");
+  assert.deepEqual(lock.packages[""].dependencies, pk.dependencies, "o lock é do mesmo package.json");
+  for (const [caminho, info] of Object.entries(lock.packages)) if (caminho) assert.ok(/^https:\/\/registry\.npmjs\.org\//.test(info.resolved) && /^sha512-/.test(info.integrity), "sem endereço fixo ou integridade: " + caminho);
 });
 
 test("casca: AndroidManifest ganha BILLING uma vez só e desliga o backup do Android; build.gradle ganha versão e, só na produção, a assinatura por variáveis de ambiente; API 36", () => {

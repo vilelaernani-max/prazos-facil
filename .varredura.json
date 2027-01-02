@@ -1,0 +1,19 @@
+{
+ "excecoes": [
+  {
+   "arquivo": "src/idiomas/sob-demanda/",
+   "regra": "rascunho-juridico",
+   "motivo": "Aviso de rascunho deliberado: garantia legal só com advogado (CLAUDE.md); app ainda não lançado para cliente"
+  },
+  {
+   "arquivo": "docs/juridico/",
+   "regra": "rascunho-juridico",
+   "motivo": "Política e termos aguardam revisão de advogado e a caixa de aceite; o app não lança antes (CLAUDE.md)"
+  },
+  {
+   "arquivo": "docs/android.md",
+   "regra": "preco-em-doc-operacional",
+   "motivo": "Preços conferidos contra docs/precos.json por tests/precos-no-doc.test.mjs (decisão do Ernani de 30/12)"
+  }
+ ]
+}

@@ -1,0 +1,14 @@
+{
+  "name": "prazos-facil-android-plugins",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Só para travar, com lockfile, o Capacitor e as peças do Android (mesmas versões de BASE, PLUGINS e PLUGINS_ARQUIVO em tools/preparar-android.mjs). O workflow instala com npm ci aqui e copia para node_modules; não é dependência do app.",
+  "dependencies": {
+    "@capacitor/cli": "8.7.1",
+    "@capacitor/core": "8.7.1",
+    "@capacitor/android": "8.7.1",
+    "@capacitor/filesystem": "8.1.7",
+    "@capacitor/share": "8.0.4",
+    "capacitor-plugin-cdv-purchase": "13.20.0"
+  }
+}
